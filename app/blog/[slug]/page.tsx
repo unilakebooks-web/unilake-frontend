@@ -12,6 +12,7 @@ import Image from "next/image";
 import { MoveLeft } from "lucide-react";
 import type { Metadata } from "next";
 import { toImageUrl } from "@/lib/imageUrl";
+import { getErrorCode } from "@/lib/utils";
 import {
   absoluteUrl,
   clampDescription,
@@ -25,6 +26,19 @@ import {
 } from "@/lib/seo";
 
 const ENABLE_YOUTUBE_EMBEDS = false;
+
+// Each post is built on its first visit and then served from the cache. A visit that finds the cached
+// page older than 60 seconds still gets it, and starts a refresh in the background, so an edit or an
+// unpublish shows from the next visit after that. Without this every visit waited for a fresh server
+// render (and, after a deploy or a quiet spell, for the server to start). No post is built during the
+// deploy, so a deploy never depends on the backend answering for each post. A refresh whose post call
+// fails keeps the last good page, because loadBlog and the metadata throw on errors (the site settings
+// call does not throw, so its fallback can be kept until the next refresh).
+export const revalidate = 60;
+
+export function generateStaticParams() {
+  return [];
+}
 
 interface BlogDetailPageProps {
   params: Promise<{
@@ -55,8 +69,9 @@ function blogSeoParts(blog: Awaited<ReturnType<typeof fetchPublicBlogBySlug>>) {
  * nor an SEO description still gets something meaningful rather than the
  * generic site blurb.
  *
- * Never throws: an unpublished slug returns generic metadata, and the page
- * body below still calls notFound() for the actual 404.
+ * An unpublished slug returns generic metadata, and the page body below still
+ * calls notFound() for the actual 404. Any other failure is thrown, like the page
+ * body does, so a cached post is never refreshed with the generic title.
  */
 export async function generateMetadata({
   params,
@@ -102,7 +117,8 @@ export async function generateMetadata({
         ...(shareImage && { images: [shareImage] }),
       },
     };
-  } catch {
+  } catch (error: unknown) {
+    if (getErrorCode(error) !== "NOT_FOUND") throw error;
     return {
       title: "Blog",
       description: DEFAULT_DESCRIPTION,
