@@ -2,6 +2,8 @@ import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tansta
 import { fetchCouponOffers } from "@/app/actions/session";
 import {
   fetchCoupons,
+  fetchCouponBatch,
+  setCouponBatchStatus,
   createCoupon,
   createBulkCoupons,
   updateCoupon,
@@ -17,6 +19,26 @@ export function useCoupons(filters?: CouponListFilters) {
     queryFn: () => fetchCoupons(filters),
     // Keep showing the last list while a search or page change loads, instead of flashing skeletons.
     placeholderData: keepPreviousData,
+  });
+}
+
+/** The codes of one batch, for an opened batch row. Under "coupons", so every coupon change refreshes it. */
+export function useCouponBatch(batchId: string) {
+  return useQuery({
+    queryKey: ["coupons", "batch", batchId],
+    queryFn: () => fetchCouponBatch(batchId),
+  });
+}
+
+export function useSetCouponBatchStatus() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ batchId, isActive }: { batchId: string; isActive: boolean }) =>
+      setCouponBatchStatus(batchId, isActive),
+    // Also after a failure: the batch may have changed or gone in another tab.
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["coupons"] });
+    },
   });
 }
 

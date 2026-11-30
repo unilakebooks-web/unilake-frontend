@@ -70,9 +70,47 @@ export interface Coupon {
   usage: { redeemed: number; reserved: number };
 }
 
+/** A batch of single-use codes made in one go, shown as one row of the admin list. */
+export interface CouponBatch {
+  id: string;
+  name: string;
+  kind: CouponKind;
+  createdAt: string;
+  codeCount: number;
+  activeCount: number;
+  /** Codes whose paid uses have reached their limit. */
+  usedUpCount: number;
+  /** Codes past their end date and not used up. */
+  expiredCount: number;
+  /** Paid uses and live reservations, over every code of the batch. */
+  redeemed: number;
+  reserved: number;
+  /** One code of the batch: the codes share their rules, so it describes the discount and dates. */
+  sample: Coupon;
+}
+
+/** A row of the admin list: a coupon made on its own, or a whole batch. */
+export type CouponListItem =
+  | { type: "coupon"; coupon: Coupon }
+  | { type: "batch"; batch: CouponBatch };
+
 export interface CouponListResponse {
-  coupons: Coupon[];
+  items: CouponListItem[];
   pagination: { page: number; pageSize: number; total: number; totalPages: number };
+}
+
+export interface CouponBatchDetail {
+  batch: CouponBatch;
+  coupons: Coupon[];
+}
+
+export interface CouponBatchStatusResult {
+  /** How many codes actually changed. */
+  changed: number;
+  /** Used-up codes left off when the batch was switched on. */
+  skippedUsedUp: number;
+  /** Codes past their end date left off when the batch was switched on. */
+  skippedExpired: number;
 }
 
 export interface CouponListFilters {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   useCoupons,
   useCreateCoupon,
@@ -8,13 +8,15 @@ import {
   useUpdateCoupon,
   useToggleCouponStatus,
   useDeleteCoupon,
+  useSetCouponBatchStatus,
 } from "@/hooks/useCoupons";
-import type { Coupon, CouponInput } from "@/app/types/coupon";
+import type { Coupon, CouponBatch, CouponInput } from "@/app/types/coupon";
 
 import { CouponPageHeader } from "@/components/admin/coupon/CouponPageHeader";
 import { CouponTable } from "@/components/admin/coupon/CouponTable";
 import { CouponModal, type CouponModalMode } from "@/components/admin/coupon/CouponModal";
 import { CouponDeleteDialog } from "@/components/admin/coupon/CouponDeleteDialog";
+import { CouponBatchStatusDialog } from "@/components/admin/coupon/CouponBatchStatusDialog";
 import { BulkCodesDialog } from "@/components/admin/coupon/BulkCodesDialog";
 import { CouponListFilters } from "@/components/admin/coupon/CouponListFilters";
 import { OrderPagination } from "@/components/admin/order/OrderPagination";
@@ -31,7 +33,7 @@ export default function CouponsPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<"" | "active" | "inactive">("");
 
-  const { data, isLoading, error, refetch } = useCoupons({
+  const { data, isLoading, isPlaceholderData, error, refetch } = useCoupons({
     page,
     pageSize: PAGE_SIZE,
     search: search.trim() || undefined,
@@ -43,6 +45,7 @@ export default function CouponsPage() {
   const updateMutation = useUpdateCoupon();
   const toggleMutation = useToggleCouponStatus();
   const deleteMutation = useDeleteCoupon();
+  const batchStatusMutation = useSetCouponBatchStatus();
 
   const [modalState, setModalState] = useState<{
     open: boolean;
@@ -51,6 +54,8 @@ export default function CouponsPage() {
   }>({ open: false, mode: "create", target: null });
 
   const [deleteTarget, setDeleteTarget] = useState<Coupon | null>(null);
+  // The batch waiting for confirmation before it is switched on.
+  const [batchToTurnOn, setBatchToTurnOn] = useState<CouponBatch | null>(null);
   // The coupons of the batch just created, shown once so the admin can copy their codes.
   const [bulkCreated, setBulkCreated] = useState<Coupon[] | null>(null);
 
@@ -70,13 +75,18 @@ export default function CouponsPage() {
     toast.success(`${coupons.length} coupons created`);
   };
 
+  // `items` is missing when an older backend answers (not yet released, or rolled back alone); keep the `?.`.
+  // True when this coupon is the page's only row: a code inside an opened batch never is, since its batch stays.
+  const isOnlyRow = (id: string) =>
+    data?.items?.length === 1 && data.items[0].type === "coupon" && data.items[0].coupon.id === id;
+
   const handleToggle = async (coupon: Coupon) => {
     try {
       const next = !coupon.isActive;
       await toggleMutation.mutateAsync({ id: coupon.id, isActive: next });
       toast.success(`Coupon ${coupon.code} turned ${next ? "on" : "off"}`);
       // Turning the last coupon on this page out of the filter would leave an empty page.
-      if (status && page > 1 && data?.coupons.length === 1) setPage(page - 1);
+      if (status && page > 1 && isOnlyRow(coupon.id)) setPage(page - 1);
     } catch (err) {
       toast.error(getErrorMessage(err, "Failed to change the coupon status"));
     }
@@ -86,8 +96,46 @@ export default function CouponsPage() {
     await deleteMutation.mutateAsync(id);
     toast.success("Coupon deleted successfully");
     // Deleting the only coupon on the last page would leave an empty page.
-    if (page > 1 && data?.coupons.length === 1) setPage(page - 1);
+    if (page > 1 && isOnlyRow(id)) setPage(page - 1);
   };
+
+  // Throws on failure: the "turn on" dialog shows it, and turning off shows it as a toast below.
+  const handleBatchStatus = async (batch: CouponBatch, isActive: boolean) => {
+    const { changed, skippedUsedUp, skippedExpired } = await batchStatusMutation.mutateAsync({
+      batchId: batch.id,
+      isActive,
+    });
+    const leftOff = [
+      skippedUsedUp > 0 && `${skippedUsedUp} used up`,
+      skippedExpired > 0 && `${skippedExpired} expired`,
+    ].filter(Boolean);
+    const note = leftOff.length > 0 ? ` (${leftOff.join(", ")}, left off)` : "";
+    const state = isActive ? "on" : "off";
+    if (changed === 0) {
+      toast.info(leftOff.length > 0 ? `No code of ${batch.name} could be turned on${note}` : `Every code of ${batch.name} was already ${state}`);
+    } else {
+      toast.success(`${changed} code${changed === 1 ? "" : "s"} of ${batch.name} turned ${state}${note}`);
+    }
+  };
+
+  // Turning a batch off is one click, as asked; only turning on asks first. A second click can land before
+  // the button is disabled, so each batch being switched off is remembered and its change sent once.
+  const turningOff = useRef(new Set<string>());
+  const handleBatchOff = async (batch: CouponBatch) => {
+    if (turningOff.current.has(batch.id)) return;
+    turningOff.current.add(batch.id);
+    try {
+      await handleBatchStatus(batch, false);
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Failed to change the batch"));
+    } finally {
+      turningOff.current.delete(batch.id);
+    }
+  };
+
+  // A change made inside an opened batch can take the page's only row out of the filter (or delete it);
+  // step back instead of showing an empty page. Not on the previous page's data shown while loading.
+  if (page > 1 && !isPlaceholderData && data?.items?.length === 0) setPage(page - 1);
 
   // Stable: CouponListFilters lists it in a debounce effect's dependencies.
   const handleFiltersChange = useCallback(
@@ -137,13 +185,17 @@ export default function CouponsPage() {
       ) : (
         <>
           <CouponTable
-            coupons={data?.coupons ?? []}
+            items={data?.items ?? []}
+            batchBusyId={batchStatusMutation.isPending ? (batchStatusMutation.variables?.batchId ?? null) : null}
+            onBatchStatus={(batch, isActive) => (isActive ? setBatchToTurnOn(batch) : handleBatchOff(batch))}
             togglingId={toggleMutation.isPending ? (toggleMutation.variables?.id ?? null) : null}
             onEdit={(target) => setModalState({ open: true, mode: "edit", target })}
             onDelete={(target) => setDeleteTarget(target)}
             onToggle={handleToggle}
             onAddFirst={openCreate}
             filtered={Boolean(search.trim() || status)}
+            // Only once the results for this search are in, so the previous results are not filtered by it.
+            search={isPlaceholderData ? undefined : search}
           />
           {pagination && (
             <OrderPagination pagination={pagination} onPageChange={setPage} itemLabel="coupons" />
@@ -161,6 +213,13 @@ export default function CouponsPage() {
       />
 
       <BulkCodesDialog coupons={bulkCreated} onClose={() => setBulkCreated(null)} />
+
+      <CouponBatchStatusDialog
+        key={batchToTurnOn?.id ?? "batch-none"}
+        batch={batchToTurnOn}
+        onClose={() => setBatchToTurnOn(null)}
+        onConfirm={(batch) => handleBatchStatus(batch, true)}
+      />
 
       <CouponDeleteDialog
         key={deleteTarget?.id ?? "none"}
