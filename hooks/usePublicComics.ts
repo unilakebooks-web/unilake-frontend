@@ -4,6 +4,7 @@ import { fetchThemes } from "@/app/actions/theme";
 import { ALL_BOOKS_QUERY_KEY } from "@/components/home/allBooksQuery";
 import { normalizeComicFilters, type ComicTagFilters } from "@/lib/comicTags";
 
+// The server pages hand this list and the countries over with these same keys (components/home/comicListHandover.ts).
 export function usePublicComics(filters?: ComicTagFilters) {
   return useQuery({
     queryKey: ["public-comics", normalizeComicFilters(filters)],
@@ -52,6 +53,7 @@ export function usePublicThemes() {
 
 import { fetchPublicCountries } from "@/app/actions/country";
 
+// Handed over by the server pages with this same key (components/home/comicListHandover.ts).
 export function usePublicCountries() {
   return useQuery({
     queryKey: ["public-countries"],

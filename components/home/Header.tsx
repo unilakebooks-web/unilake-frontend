@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
@@ -38,9 +38,15 @@ interface HeaderProps {
   showOnlyAtTop?: boolean;
 }
 
+const subscribeNothing = () => () => {};
+
 export default function Header({ topOffset = 0, hideBulbForced = false, flatBackground = false, showOnlyAtTop = false }: HeaderProps = {}) {
   // Trigger fetch and store sync
-  const { isLoading, isError } = useCountryHydration();
+  const { isLoading: isCountriesLoading, isError } = useCountryHydration();
+  // The countries can come with the page's HTML, but the visitor's saved country lives only in the browser. The
+  // server render and hydration therefore show the picker as still loading, so both draw the same spinner.
+  const isBrowser = useSyncExternalStore(subscribeNothing, () => true, () => false);
+  const isLoading = !isBrowser || isCountriesLoading;
   
   const countries = useCountryStore((state) => state.countries);
   const selectedCountry = useCountryStore((state) => state.selectedCountry);

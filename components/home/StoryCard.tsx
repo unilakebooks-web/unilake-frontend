@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useLayoutEffect, useRef } from "react";
+import { useState, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { PublicComicListItem } from "@/app/types/comic";
@@ -29,6 +29,8 @@ const PERSONALISE_CLASSES = `
   text-center
 `;
 
+const subscribeNothing = () => () => {};
+
 interface StoryCardProps {
   comic: PublicComicListItem;
 }
@@ -51,6 +53,10 @@ export default function StoryCard({ comic }: StoryCardProps) {
 
   const selectedCountry = useCountryStore((state) => state.selectedCountry);
   const getCurrencySymbol = useCountryStore((state) => state.getCurrencySymbol);
+  // The visitor's country lives only in the browser. The server render and hydration (the list can arrive with
+  // the page's HTML) treat it as not known yet: the card keeps its price row empty and its Free Preview link
+  // live, rather than saying it cannot ship. Once in the browser, everything below works as before.
+  const isBrowser = useSyncExternalStore(subscribeNothing, () => true, () => false);
 
   // Fallback if no images are present
   const images = comic.coverThumbnailUrls.length > 0 
@@ -107,9 +113,9 @@ export default function StoryCard({ comic }: StoryCardProps) {
     comic.themes.length > 0 ? comic.themes.map((t) => t.name).join(", ") : firstTheme;
   const pages = comic.pageCount || 24;
 
-  // Extract pricing info
+  // Extract pricing info (none before the browser takes over, so the server and first browser render match)
   const pricing = comic.pricingRules.find(
-    (p) => p.country.code === selectedCountry?.code && p.coverType === CoverType.SOFTCOVER
+    (p) => isBrowser && p.country.code === selectedCountry?.code && p.coverType === CoverType.SOFTCOVER
   );
   
   // MRP is admin-entered per country and cover type. It used to be faked here
@@ -197,7 +203,9 @@ export default function StoryCard({ comic }: StoryCardProps) {
             // The box is ~76% of a card that is at most 380px wide.
             sizes="(max-width: 640px) 80vw, 300px"
             className="object-cover"
-            priority
+            // Eager, not preload: the cards can now come with the page's HTML, and a preload per card would compete
+            // in the page head with the home page's main picture.
+            loading="eager"
           />
 
           {/* Sunk into the board: a dark inner shadow on every edge, so the
@@ -342,7 +350,7 @@ export default function StoryCard({ comic }: StoryCardProps) {
 
         {/* Price row - discounted price, then the struck-through MRP beside it
             on the same line, sharing a baseline (24px and 18px at 380 wide).
-            The row has a fixed height (7cqw), identical in both branches, so a
+            The row has a fixed height (7cqw), identical in every branch, so a
             card without a discount - or without pricing at all - never shifts
             the button relative to its neighbours. */}
         {pricing ? (
@@ -357,6 +365,8 @@ export default function StoryCard({ comic }: StoryCardProps) {
               </span>
             )}
           </div>
+        ) : !isBrowser ? (
+          <div className="h-[7cqw] mb-[2.6cqw]" />
         ) : (
           <div className="flex items-center h-[7cqw] mb-[2.6cqw]">
             {/* 10px at 380 wide; two lines at leading-tight still fit 7cqw. */}
@@ -385,7 +395,7 @@ export default function StoryCard({ comic }: StoryCardProps) {
             pointer-events-none lets the click fall through to the card, so it
             opens the popup, which explains why the comic can't be bought. */}
         <div className="flex justify-center w-full">
-          {pricing ? (
+          {pricing || !isBrowser ? (
             <Link
               href={comicHref(comic)}
               onClick={(e) => e.stopPropagation()}
