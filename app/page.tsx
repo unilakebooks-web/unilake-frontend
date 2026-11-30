@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HydrationBoundary } from "@tanstack/react-query";
 import HomeHeaderSection from "@/components/home/HomeHeaderSection";
 import Hero from "@/components/home/Hero";
 import ChooseStory from "@/components/home/ChooseStory";
@@ -14,6 +15,9 @@ import JsonLd from "@/components/seo/JsonLd";
 import { fetchPublicCustomerReviews, fetchPublicTeamMembers, fetchPublicHowItWorks, fetchPublicFaqs, fetchPublicBlogs } from "@/app/actions/public";
 import { getPublicHeroImages } from "@/app/actions/heroimage";
 import { fetchPublicAnnouncements } from "@/app/actions/announcement";
+import { fetchPublicComics } from "@/app/actions/comic";
+import { fetchPublicCountries } from "@/app/actions/country";
+import { comicListHandover } from "@/components/home/comicListHandover";
 import { absoluteUrl, buildPageMetadata, getSiteSetting, BRAND_ALTERNATE_NAME, BRAND_NAME, SITE_URL } from "@/lib/seo";
 
 /**
@@ -41,7 +45,7 @@ export default async function Home() {
   const contactEmail = setting?.email?.trim();
   const contactPhone = setting?.phone?.trim();
 
-  const [reviewsResult, teamResult, howItWorksResult, faqsResult, blogsResult, heroResult, announcementsResult] = await Promise.allSettled([
+  const [reviewsResult, teamResult, howItWorksResult, faqsResult, blogsResult, heroResult, announcementsResult, comicsResult, countriesResult] = await Promise.allSettled([
     fetchPublicCustomerReviews(),
     fetchPublicTeamMembers(),
     fetchPublicHowItWorks(),
@@ -49,6 +53,8 @@ export default async function Home() {
     fetchPublicBlogs(),
     getPublicHeroImages(),
     fetchPublicAnnouncements(),
+    fetchPublicComics(),
+    fetchPublicCountries(),
   ]);
 
   const reviews = reviewsResult.status === "fulfilled" ? reviewsResult.value : [];
@@ -63,6 +69,9 @@ export default async function Home() {
   // and for a failed request, so only a non-empty list is trusted; otherwise the banner loads itself as before.
   const loadedAnnouncements = announcementsResult.status === "fulfilled" ? announcementsResult.value : [];
   const announcements = loadedAnnouncements.length > 0 ? loadedAnnouncements : undefined;
+
+  // The book list and the countries are handed to the story section and the header (see comicListHandover).
+  const handover = comicListHandover(comicsResult, countriesResult);
 
   return (
     <main className="min-h-screen bg-[#F8E7D2] overflow-x-hidden">
@@ -100,12 +109,15 @@ export default async function Home() {
 
       {/* ================= NAVBAR ================= */}
 
-      <HomeHeaderSection announcements={announcements} />
+      {/* Wraps the header too: its country picker reads the countries handed over above. */}
+      <HydrationBoundary state={handover}>
+        <HomeHeaderSection announcements={announcements} />
 
 
-      {/*Home Page */}
-      <Hero heroImages={heroSlides} />
-      < ChooseStory howItWorks={howItWorksData} />
+        {/*Home Page */}
+        <Hero heroImages={heroSlides} />
+        < ChooseStory howItWorks={howItWorksData} />
+      </HydrationBoundary>
       {reviews.length > 0 && <HappyCustomers reviews={reviews} />}
       <GoogleReviews />
       {members.length > 0 && <OurTeam members={members} />}
