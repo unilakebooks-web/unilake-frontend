@@ -2,23 +2,41 @@ import api from "@/app/lib/axios";
 import type {
   BulkCouponsResponse,
   Coupon,
+  CouponBatchDetail,
+  CouponBatchStatusResult,
   CouponCustomer,
   CouponInput,
   CouponListFilters,
   CouponListResponse,
 } from "@/app/types/coupon";
 
+/** The admin list, with each batch of codes made in one go folded into one row. */
 export async function fetchCoupons(filters?: CouponListFilters): Promise<CouponListResponse> {
-  const params = new URLSearchParams();
+  const params = new URLSearchParams({ groupBatches: "true" });
   if (filters?.page) params.append("page", String(filters.page));
   if (filters?.pageSize) params.append("pageSize", String(filters.pageSize));
   if (filters?.status) params.append("status", filters.status);
   if (filters?.kind) params.append("kind", filters.kind);
   if (filters?.search) params.append("search", filters.search);
 
-  const query = params.toString();
-  const { data } = await api.get<CouponListResponse>(
-    `/api/admin/coupons${query ? `?${query}` : ""}`
+  const { data } = await api.get<CouponListResponse>(`/api/admin/coupons?${params.toString()}`);
+  return data;
+}
+
+/** Every code of a batch, by code, and the batch's totals. */
+export async function fetchCouponBatch(batchId: string): Promise<CouponBatchDetail> {
+  const { data } = await api.get<CouponBatchDetail>(`/api/admin/coupons/batches/${batchId}`);
+  return data;
+}
+
+/** Switches every code of a batch on or off (used-up and expired codes stay off). */
+export async function setCouponBatchStatus(
+  batchId: string,
+  isActive: boolean
+): Promise<CouponBatchStatusResult> {
+  const { data } = await api.patch<CouponBatchStatusResult>(
+    `/api/admin/coupons/batches/${batchId}/status`,
+    { isActive }
   );
   return data;
 }

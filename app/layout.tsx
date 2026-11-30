@@ -16,6 +16,7 @@ import {
   hankenGrotesk,
 } from "@/app/fonts";
 import { cn } from "@/lib/utils";
+import { SpeedInsightsReporter } from "@/components/shared/SpeedInsightsReporter";
 import {
   getSiteSetting,
   firstNonEmpty,
@@ -120,6 +121,7 @@ export default function RootLayout({
         </PublicQueryProvider>
         <NavigationProgress />
         <Toaster richColors position="top-right" />
+        <SpeedInsightsReporter />
       </body>
     </html>
   );

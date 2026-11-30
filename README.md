@@ -187,6 +187,9 @@ component  ──►  hooks/useX.ts (TanStack Query)  ──►  app/actions/x/i
 - **Server components** that need data (comic and blog pages, metadata) call the
   action functions directly. `lib/seo.ts` caches site settings for five minutes
   and never throws, so a sleeping backend can't break metadata.
+  A blog post's own metadata is the exception: the post page is cached, so its
+  metadata throws on a backend error (other than "not found") and a refresh
+  whose post call fails keeps the last good page instead of a generic title.
 
 To add an endpoint: put its types in `app/types/`, the call in `app/actions/`,
 a hook in `hooks/`, then use the hook in the component.
