@@ -165,6 +165,7 @@ export default function FeedbackForm({
             </label>
             <input
               id="name"
+              maxLength={100}
               name="name"
               type="text"
               required

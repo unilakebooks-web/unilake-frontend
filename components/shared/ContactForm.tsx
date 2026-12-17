@@ -168,6 +168,7 @@ export default function ContactForm({
             </label>
             <input
               id="contact-name"
+              maxLength={100}
               name="name"
               type="text"
               required
@@ -187,6 +188,7 @@ export default function ContactForm({
               </label>
               <input
                 id="contact-email"
+                maxLength={254}
                 name="email"
                 type="email"
                 required
@@ -202,6 +204,7 @@ export default function ContactForm({
               </label>
               <input
                 id="contact-phone"
+                maxLength={20}
                 name="phone"
                 type="tel"
                 required
