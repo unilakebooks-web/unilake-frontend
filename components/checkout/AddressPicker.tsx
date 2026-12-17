@@ -208,7 +208,12 @@ export default function AddressPicker({ sessionId, snapshot, onAddressApplied }:
       if (await applyAddressToSession(saved)) closeForm();
     } catch (error) {
       console.error("Failed to save address:", error);
-      toast.error("Failed to save address.");
+      // An expired login is not a failed save: say so, and the form stays open with what was typed.
+      toast.error(
+        getErrorCode(error) === "UNAUTHORIZED"
+          ? "Please sign in again to continue."
+          : "Failed to save address.",
+      );
       setIsApplying(false);
     }
   };
