@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { fetchPublicComics } from "@/app/actions/comic";
-import { fetchPublicBlogs } from "@/app/actions/public";
+import { fetchPublicBlogsOrThrow } from "@/app/actions/public";
 import { absoluteUrl, laterDate } from "@/lib/seo";
 import { comicHref } from "@/lib/comicUrl";
 
@@ -15,9 +15,10 @@ import { comicHref } from "@/lib/comicUrl";
  * comics and active blogs. Drafts therefore cannot leak into the sitemap.
  */
 
-// Regenerate hourly. A sitemap does not need to be instant, and this keeps the
-// route from hitting the API on every crawler request.
-export const revalidate = 3600;
+// Regenerate every 5 minutes. A new or removed comic or blog shows up within that time (the first request after it
+// is served the older copy while the new one is built), and the route still does not hit the API on every crawler
+// request.
+export const revalidate = 300;
 
 const STATIC_ROUTES: {
   path: string;
@@ -41,13 +42,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: route.priority,
   }));
 
-  // allSettled, not all: one failing endpoint must not produce an empty
+  // allSettled, not all: during the build one failing endpoint must not produce an empty
   // sitemap. Whatever succeeds is included, the rest is simply absent until the
   // next revalidation.
   const [comicsResult, blogsResult] = await Promise.allSettled([
     fetchPublicComics(),
-    fetchPublicBlogs(),
+    fetchPublicBlogsOrThrow(),
   ]);
+
+  // If a source failed while the live site is refreshing the sitemap, throw: Next.js then keeps serving the last good
+  // sitemap and tries again on the next request, instead of caching a list that is missing all comics or blogs. The
+  // build itself has no earlier copy to fall back on, so it keeps going with what it got.
+  if (process.env.NEXT_PHASE !== "phase-production-build") {
+    for (const result of [comicsResult, blogsResult]) {
+      if (result.status === "rejected") throw result.reason;
+    }
+  }
 
   const comicEntries: MetadataRoute.Sitemap =
     comicsResult.status === "fulfilled"
