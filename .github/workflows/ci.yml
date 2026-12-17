@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      # Public values only, as on the live site. Nothing secret is used.
+      NEXT_PUBLIC_SITE_URL: https://www.unilakekids.com
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The lint step compares changed files with the base branch.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate framework types
+        # next-env.d.ts is not committed; the type-check needs it for image imports.
+        run: npx next typegen
+
+      - name: Type-check
+        run: npx tsc --noEmit
+
+      - name: Lint changed files
+        # The repository still carries many old lint problems, so only files
+        # changed in the pull request are checked, and a file may not have more
+        # problems than it had on the base branch.
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          status=0
+          count() { jq '[.[] | .errorCount + .warningCount] | add // 0'; }
+          for f in $(git diff --name-only --diff-filter=ACMR "$BASE_SHA" HEAD -- '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' | grep -v '^public/' || true); do
+            now=$(npx eslint -f json "$f" 2>/dev/null | count)
+            if git cat-file -e "$BASE_SHA:$f" 2>/dev/null; then
+              base=$(git show "$BASE_SHA:$f" | npx eslint -f json --stdin --stdin-filename "$f" 2>/dev/null | count)
+            else
+              base=0
+            fi
+            if [ "${now:-0}" -gt "${base:-0}" ]; then
+              echo "FAIL: $f has $now lint problems (base had $base)"
+              npx eslint "$f" || true
+              status=1
+            else
+              echo "ok: $f ($now problems, base had $base)"
+            fi
+          done
+          exit $status
+
+      - name: Build
+        # The build reads public pages from the live API, as the hosting build
+        # does, so NEXT_PUBLIC_AUTH_URL is left unset and its default is used.
+        run: npm run build
+
+  audit:
+    # Report only for now: the known advisories are not all fixed yet.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Audit production dependencies (report only)
+        continue-on-error: true
+        run: npm audit --omit=dev --audit-level=high
