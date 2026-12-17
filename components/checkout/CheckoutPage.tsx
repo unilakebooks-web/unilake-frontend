@@ -106,6 +106,8 @@ export default function CheckoutPage({ sessionId, initialSnapshot }: CheckoutPag
   // window was closed). When the page opens with payment already started, ask our server whether it
   // was received; if so, show the verifying step, which opens the preview once the order is paid.
   const confirmRequestedRef = useRef(false);
+  // The "belongs to another account" notice and redirect happen at most once per page visit.
+  const leftForOtherAccountRef = useRef(false);
   // Asks our server; a paid order opens the verifying step. A failed check only means "not confirmed yet":
   // the page works as before and a later check may succeed.
   const checkPaymentConfirmed = () =>
@@ -132,6 +134,8 @@ export default function CheckoutPage({ sessionId, initialSnapshot }: CheckoutPag
     if (authLoading || !isAuthenticated || !userId) return;
 
     const leaveForOtherAccount = () => {
+      if (leftForOtherAccountRef.current) return;
+      leftForOtherAccountRef.current = true;
       toast.error(OTHER_ACCOUNT_MESSAGE);
       router.replace(`/personalize/${sessionId}/preview`);
     };
