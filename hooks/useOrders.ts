@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { changeNotificationEmail } from "@/app/actions/order";
+import type { ChangeNotificationEmailInput } from "@/app/types/order";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   fetchAdminOrders,
@@ -259,6 +261,18 @@ export function useMarkAddressSynced(orderId: string) {
   return useMutation({
     mutationFn: (input: MarkAddressSyncedInput) => markAddressSynced(orderId, input),
     onSuccess: invalidate,
+    onError: invalidate,
+  });
+}
+
+// ----- Notification email (staff change it, also on a paid order) -----
+
+export function useChangeNotificationEmail(orderId: string) {
+  const invalidate = useOrderActionInvalidation(orderId);
+  return useMutation({
+    mutationFn: (input: ChangeNotificationEmailInput) => changeNotificationEmail(orderId, input),
+    onSuccess: invalidate,
+    // A refusal (the order was cancelled meanwhile) means the screen is stale.
     onError: invalidate,
   });
 }

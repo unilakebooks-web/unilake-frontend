@@ -28,6 +28,7 @@ import {
   Send,
   ShieldCheck,
   Search,
+  History,
 } from "lucide-react";
 import { useAuth } from "@/app/hooks/useAuth";
 import { UserRole } from "@/app/types/auth";
@@ -69,6 +70,7 @@ const NAV_ITEMS = [
   { label: "Pages", icon: ScrollText, href: "/admin/pages" },
   { label: "SEO", icon: Search, href: "/admin/seo" },
   { label: "Settings", icon: Settings, href: "/admin/settings" },
+  { label: "Activity Log", icon: History, href: "/admin/activity-log" },
 ];
 
 // What a sub-admin sees: an allowlist of entries, so an entry added to NAV_ITEMS later stays hidden from

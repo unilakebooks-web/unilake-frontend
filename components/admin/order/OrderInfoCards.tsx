@@ -7,6 +7,7 @@ import type { AdminOrderDetail } from "@/app/types/order";
 import { SentToPrinterControl } from "./SentToPrinterControl";
 import { AddressHistory } from "./AddressHistory";
 import { EditAddressDialog } from "./EditAddressDialog";
+import { ChangeNotificationEmailDialog } from "./ChangeNotificationEmailDialog";
 import { Button } from "@/components/ui/button";
 
 function Card({
@@ -53,6 +54,7 @@ function Field({
 export function OrderInfoCards({ order }: { order: AdminOrderDetail }) {
   const { shipping, customer, payment, pdf, session, generatedCover } = order;
   const [editOpen, setEditOpen] = useState(false);
+  const [emailOpen, setEmailOpen] = useState(false);
   const addressState = order.addressEditable;
 
   const addressLines = [
@@ -70,6 +72,25 @@ export function OrderInfoCards({ order }: { order: AdminOrderDetail }) {
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <Card title="Customer" icon={<User className="w-4 h-4" />}>
         <Field label="Notification email" value={customer.notificationEmail} />
+        {order.status !== "CANCELLED" && (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setEmailOpen(true)}
+            className="rounded-lg"
+          >
+            <Pencil className="w-3.5 h-3.5 mr-1.5" /> Change email
+          </Button>
+        )}
+        {emailOpen && (
+          <ChangeNotificationEmailDialog
+            orderId={order.id}
+            currentEmail={customer.notificationEmail}
+            open
+            onOpenChange={setEmailOpen}
+          />
+        )}
         {/* Who paid, deliberately distinct from who receives - they differ on gifts. */}
         <Field label="Account name" value={customer.user?.name} />
         <Field label="Account email" value={customer.user?.email} />
