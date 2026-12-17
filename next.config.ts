@@ -77,8 +77,9 @@ const PROFILE_PICTURE_HOSTS = [
 ];
 // Razorpay's own hosts: the payment window is served from checkout.razorpay.com and api.razorpay.com. Razorpay's
 // published integration pages (read 2026-12-17) give no policy host list; these two come from the checkout script
-// and from what its page loads. Confirm on a test payment before the header is enforced.
-const RAZORPAY_HOSTS = ["https://checkout.razorpay.com", "https://api.razorpay.com"];
+// and from what its page loads. A test run with the payment window open (2026-12-17) also saw it send reports to
+// lumberjack.razorpay.com, which is Razorpay's own logging address.
+const RAZORPAY_HOSTS = ["https://checkout.razorpay.com", "https://api.razorpay.com", "https://lumberjack.razorpay.com"];
 // Direct uploads go to presigned addresses on the storage account's own host. That host is set only on the backend
 // and is not available to the frontend, so the account-wide wildcard stands in for it.
 const UPLOAD_HOSTS = ["https://*.r2.cloudflarestorage.com"];
