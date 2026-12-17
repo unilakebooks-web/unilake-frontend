@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
 import { fetchPublicComics } from "@/app/actions/comic";
-import { fetchPublicBlogs } from "@/app/actions/public";
+import { fetchPublicBlogsOrThrow } from "@/app/actions/public";
 import { absoluteUrl, laterDate } from "@/lib/seo";
 import { comicHref } from "@/lib/comicUrl";
+import { getErrorMessage } from "@/lib/utils";
 
 /**
  * The list of pages handed to Google at /sitemap.xml.
@@ -15,9 +16,10 @@ import { comicHref } from "@/lib/comicUrl";
  * comics and active blogs. Drafts therefore cannot leak into the sitemap.
  */
 
-// Regenerate hourly. A sitemap does not need to be instant, and this keeps the
-// route from hitting the API on every crawler request.
-export const revalidate = 3600;
+// Regenerate at most every 5 minutes. A refresh starts with the first request after that time, and that request is
+// still served the older copy while the new one is built, so a new or removed comic or blog shows up on the request
+// after. The route does not hit the API on every crawler request.
+export const revalidate = 300;
 
 const STATIC_ROUTES: {
   path: string;
@@ -41,13 +43,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: route.priority,
   }));
 
-  // allSettled, not all: one failing endpoint must not produce an empty
+  // allSettled, not all: during the build one failing endpoint must not produce an empty
   // sitemap. Whatever succeeds is included, the rest is simply absent until the
   // next revalidation.
   const [comicsResult, blogsResult] = await Promise.allSettled([
     fetchPublicComics(),
-    fetchPublicBlogs(),
+    fetchPublicBlogsOrThrow(),
   ]);
+
+  // If a source failed while the live site is refreshing the sitemap, throw: per the Next.js caching docs a failed
+  // refresh keeps the last good copy and is retried on the next request, instead of caching a list that is missing all
+  // comics or blogs. The build itself has no earlier copy to fall back on, so it keeps going with what it got.
+  if (process.env.NEXT_PHASE !== "phase-production-build") {
+    for (const result of [comicsResult, blogsResult]) {
+      if (result.status === "rejected") {
+        throw new Error(`Sitemap source failed: ${getErrorMessage(result.reason, "unknown error")}`);
+      }
+    }
+  }
 
   const comicEntries: MetadataRoute.Sitemap =
     comicsResult.status === "fulfilled"
