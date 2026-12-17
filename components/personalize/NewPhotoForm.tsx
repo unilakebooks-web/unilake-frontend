@@ -20,7 +20,7 @@
  *   - the layout is two-column: static photo guidance beside the form
  */
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -37,6 +37,7 @@ import {
   getPhotoUploadUrl,
   confirmPhoto,
 } from "@/app/actions/session";
+import { useAuth } from "@/app/hooks/useAuth";
 import { uploadToR2 } from "@/app/lib/r2-upload";
 import { saveSession } from "@/app/lib/session-storage";
 import { normalizePhoto } from "@/app/lib/photo-normalize";
@@ -55,6 +56,7 @@ interface NewPhotoFormProps {
 
 export default function NewPhotoForm({ previousSession }: NewPhotoFormProps) {
   const router = useRouter();
+  const { user } = useAuth();
 
   // Pre-filled from the session being replaced, so the only thing left to do is
   // pick a photo. That inheritance is the point of this screen and stays.
@@ -75,9 +77,21 @@ export default function NewPhotoForm({ previousSession }: NewPhotoFormProps) {
     age: previousSession.age != null ? String(previousSession.age) : "",
     // Collected but never persisted, so the server has nothing to give back.
     birthMonth: "",
-    email: previousSession.notificationEmail ?? "",
+    email: previousSession.notificationEmail ?? user?.email ?? "",
     consent: false,
   });
+
+  // The saved email comes back only to the signed-in owner of the old session. When it is empty,
+  // the email of the account the customer is signed in with is put in once (it may arrive after
+  // the first render), and from then on the field belongs to the customer, who can clear it.
+  const emailTouched = useRef(false);
+  useEffect(() => {
+    if (emailTouched.current || !user?.email) return;
+    setFormData((current) =>
+      current.email ? current : { ...current, email: user.email },
+    );
+  }, [user?.email]);
+  const email = formData.email;
 
   // The photo is normalized and face-checked the moment it is dropped, not at
   // submit. Everything downstream only ever sees a blob that already passed the
@@ -205,7 +219,7 @@ export default function NewPhotoForm({ previousSession }: NewPhotoFormProps) {
       !formData.name.trim() && "child's name",
       !formData.gender && "gender",
       !formData.age && "age",
-      !formData.email && "email",
+      !email && "email",
       !formData.consent && "privacy policy consent",
       !normalizedPhoto && photoState !== "checking" && "child's photo",
     ].filter(Boolean);
@@ -243,7 +257,7 @@ export default function NewPhotoForm({ previousSession }: NewPhotoFormProps) {
         // Matches ComicPersonalizeForm exactly. The backend accepts THEY, but
         // neither form offers it - keep the two in step.
         pronounKey: formData.gender === "Boy" ? "HE" : "SHE",
-        notificationEmail: formData.email,
+        notificationEmail: email,
       });
 
       // 3. Upload URL - requested immediately before the PUT, it expires in 5 min.
@@ -490,10 +504,11 @@ export default function NewPhotoForm({ previousSession }: NewPhotoFormProps) {
               </label>
               <input
                 type="email"
-                value={formData.email}
-                onChange={(e) =>
-                  setFormData({ ...formData, email: e.target.value })
-                }
+                value={email}
+                onChange={(e) => {
+                  emailTouched.current = true;
+                  setFormData({ ...formData, email: e.target.value });
+                }}
                 className="w-full h-8 lg:h-9 rounded-xl border border-neutral-300 px-3 text-xs focus:outline-none focus:border-[#914A8C]"
               />
             </div>

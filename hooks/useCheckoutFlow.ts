@@ -117,6 +117,15 @@ export function useCheckoutFlow({
 
     if (authLoading) return;
 
+    // An order that already belongs to an account refuses writes from anyone
+    // else, so for a logged-out visitor the cover cannot be saved here: ask for
+    // the login first. An order with no owner yet still saves the cover first
+    // (checkout needs it), exactly as before.
+    if (!isAuthenticated && snapshot.userId) {
+      setShowLoginModal(true);
+      return;
+    }
+
     setIsUpdating(true);
     try {
       // 1. PATCH coverType
@@ -141,6 +150,14 @@ export function useCheckoutFlow({
       router.push(`/personalize/${sessionId}/checkout`);
     } catch (error) {
       console.error(error);
+      // Refused because the order belongs to another account (or the login
+      // lapsed meanwhile): ask for the right login instead of a message that
+      // retrying cannot fix.
+      if ((error as { code?: string } | null)?.code === "FORBIDDEN") {
+        setShowLoginModal(true);
+        setIsUpdating(false);
+        return;
+      }
       toast.error("Failed to update order details. Please try again.");
       setIsUpdating(false);
     }
