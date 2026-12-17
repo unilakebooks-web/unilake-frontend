@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import { X } from "lucide-react";
 import PricingSection from "./PricingSection";
 import type { CoverFormat } from "@/hooks/useCheckoutFlow";
 
@@ -34,6 +36,10 @@ interface CheckoutBarProps {
 }
 
 export default function CheckoutBar({ visible, ...pricingProps }: CheckoutBarProps) {
+  // Laptop screens can close the bar for the rest of the visit; the full
+  // section below the last page is still there to pay from.
+  const [dismissed, setDismissed] = useState(false);
+
   return (
     <div
       // Fixed, not sticky: it has to float over the pages from anywhere in the
@@ -46,11 +52,21 @@ export default function CheckoutBar({ visible, ...pricingProps }: CheckoutBarPro
       // `inert` while hidden takes the off-screen buttons out of the tab order
       // and away from screen readers, which translate alone would not.
       className={`fixed inset-x-0 bottom-0 z-40 px-3 pb-3 pr-[18px] transition-all duration-300 ${
-        visible ? "translate-y-0 opacity-100" : "translate-y-full opacity-0 pointer-events-none"
+        visible && !dismissed ? "translate-y-0 opacity-100" : "translate-y-full opacity-0 pointer-events-none"
       }`}
-      inert={!visible}
+      inert={!visible || dismissed}
     >
-      <PricingSection {...pricingProps} compact />
+      <div className="relative mx-auto w-full md:max-w-[860px]">
+        <button
+          type="button"
+          onClick={() => setDismissed(true)}
+          aria-label="Close order bar"
+          className="absolute -top-2 right-0 z-10 hidden h-6 w-6 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-600 hover:bg-gray-100 md:flex"
+        >
+          <X size={14} />
+        </button>
+        <PricingSection {...pricingProps} compact />
+      </div>
     </div>
   );
 }

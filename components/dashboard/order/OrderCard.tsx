@@ -5,6 +5,7 @@ import { format } from "date-fns";
 import { BookOpen, ChevronRight, CreditCard, Sparkles } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { PublicOrderStatusCode, UserOrderRow } from "@/app/types/order";
+import { formatPrice } from "@/lib/utils";
 import { OrderStatusPill } from "./OrderStatusPill";
 import { OrderCoverImage } from "./OrderCoverImage";
 import { OrderDeletedNote, getOrderDeletion } from "./OrderDeletedNote";
@@ -90,7 +91,7 @@ export function OrderCard({ order }: { order: UserOrderRow }) {
 
           <div className="flex items-center gap-3 text-sm">
             <span className="font-bold text-gray-900">
-              {order.currency} {order.amount}
+              {formatPrice(order.amount, order.currency)}
             </span>
             <span className="text-gray-300">·</span>
             <span className="text-gray-500 capitalize">

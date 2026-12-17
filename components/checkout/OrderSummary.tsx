@@ -3,7 +3,7 @@ import { SessionSnapshot } from "@/app/types/session";
 import { AppliedCoupon } from "@/app/types/coupon";
 import { usePublicComic } from "@/hooks/usePublicComics";
 import { useCountryStore } from "@/stores/useCountryStore";
-import { formatMoney, resolveMrp } from "@/lib/utils";
+import { formatPrice, resolveMrp } from "@/lib/utils";
 import { PAYMENT_MINIMUM } from "./couponOffers";
 import { toImageUrl } from "@/lib/imageUrl";
 
@@ -88,6 +88,7 @@ export default function OrderSummary({ snapshot, coupon }: OrderSummaryProps) {
 
   const currencySymbol = getCurrencySymbol();
   const price = pricingRule ? pricingRule.price : "N/A";
+  const currencyCode = selectedCountry?.currencyCode ?? "";
 
   // Derived from the RULE, not from `price` above - that falls back to the
   // string "N/A", which would parse to NaN.
@@ -143,43 +144,65 @@ export default function OrderSummary({ snapshot, coupon }: OrderSummaryProps) {
             <div className="flex items-baseline gap-2 shrink-0">
               {showMrp && (
                 <span className="text-sm sm:text-base font-semibold text-gray-400 line-through whitespace-nowrap">
-                  {currencySymbol}{mrp.toLocaleString("en-IN")}
+                  {formatPrice(String(mrp), currencyCode)}
                 </span>
               )}
               {/* Steps down a size on narrow viewports, where this is the
                   widest thing in the row. */}
               <span className="text-xl sm:text-2xl font-black text-[#3F3C95] whitespace-nowrap">
-                {currencySymbol}{price}
+                {pricingRule ? formatPrice(price, currencyCode) : `${currencySymbol}${price}`}
               </span>
             </div>
           </div>
         </div>
       </div>
       
+      {/* Shipping is included in the price, and the total is the same figure
+          the payment is made for: the price above, or the coupon's final amount
+          below. Nothing is calculated here. */}
+      {!coupon && pricingRule && (
+        <div className="mt-6 pt-4 border-t border-gray-100 space-y-2">
+          <div className="flex items-center justify-between gap-3 text-sm font-semibold text-gray-600">
+            <span>Shipping</span>
+            <span className="shrink-0 text-green-700">Free</span>
+          </div>
+          <div className="flex items-center justify-between gap-3 text-[#3F3C95]">
+            <span className="text-base font-bold">Total</span>
+            <span className="text-xl sm:text-2xl font-black whitespace-nowrap">
+              {formatPrice(price, currencyCode)}
+            </span>
+          </div>
+        </div>
+      )}
+
       {coupon && (
         <div className="mt-6 pt-4 border-t border-gray-100 space-y-2">
           {coupon.listAmount && (
             <div className="flex items-center justify-between gap-3 text-sm font-semibold text-gray-600">
               <span>Price</span>
-              <span className="shrink-0">{formatMoney(coupon.listAmount, coupon.currency)}</span>
+              <span className="shrink-0">{formatPrice(coupon.listAmount, coupon.currency)}</span>
             </div>
           )}
           <div className="flex items-center justify-between gap-3 text-sm font-semibold text-gray-600">
             <span className="min-w-0 truncate" title={`Coupon ${coupon.code}`}>Coupon {coupon.code}</span>
             <span className="shrink-0 text-green-700">
-              -{formatMoney(coupon.discountAmount, coupon.currency)}
+              -{formatPrice(coupon.discountAmount, coupon.currency)}
             </span>
+          </div>
+          <div className="flex items-center justify-between gap-3 text-sm font-semibold text-gray-600">
+            <span>Shipping</span>
+            <span className="shrink-0 text-green-700">Free</span>
           </div>
           <div className="flex items-center justify-between gap-3 text-[#3F3C95]">
             <span className="text-base font-bold">You pay</span>
             <span className="text-xl sm:text-2xl font-black whitespace-nowrap">
-              {formatMoney(coupon.finalAmount, coupon.currency)}
+              {formatPrice(coupon.finalAmount, coupon.currency)}
             </span>
           </div>
           {/* Display only: both amounts have at most two decimals, so the float comparison is exact. */}
           {parseFloat(coupon.finalAmount) === PAYMENT_MINIMUM && parseFloat(coupon.discountAmount) > 0 && (
             <p className="text-xs font-medium text-gray-500">
-              A minimum of {formatMoney(String(PAYMENT_MINIMUM), coupon.currency)} is charged.
+              A minimum of {formatPrice(String(PAYMENT_MINIMUM), coupon.currency)} is charged.
             </p>
           )}
         </div>

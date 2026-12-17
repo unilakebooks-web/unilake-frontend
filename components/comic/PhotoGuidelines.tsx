@@ -32,9 +32,9 @@ export const PHOTO_EXAMPLES_IMAGE = {
  * the two always say the same thing.
  */
 const PHOTO_RULES = [
-  { text: "Upload clear photo with closed mouth.", important: true },
+  { text: "Upload a clear photo with a closed mouth.", important: true },
   { text: "Make sure the child’s full face is clearly visible." },
-  { text: "No hats, sunglasses, hands or objects should obstruct the face" },
+  { text: "No hats, sunglasses, hands or objects should obstruct the face." },
   { text: "Avoid funny/distorted expressions and blurry photos.", important: true },
   { text: "No group photos or distant shots." },
 ];

@@ -69,6 +69,32 @@ export function formatMoney(amount: string, currency: string): string {
 }
 
 /**
+ * Price for customer screens: the currency symbol and Indian digit grouping,
+ * with no decimals when the amount is a whole number ("₹1,200") and two when it
+ * is not ("₹1,199.50"). Same input as `formatMoney` (a decimal string); kept
+ * separate so the existing headline figures are not changed.
+ */
+export function formatPrice(amount: string, currency: string): string {
+  const value = parseFloat(amount);
+  if (Number.isNaN(value)) return `${currency} ${amount}`;
+  const whole = Number.isInteger(value);
+
+  try {
+    return new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency,
+      minimumFractionDigits: whole ? 0 : 2,
+      maximumFractionDigits: whole ? 0 : 2,
+    }).format(value);
+  } catch {
+    return `${currency} ${value.toLocaleString("en-IN", {
+      minimumFractionDigits: whole ? 0 : 2,
+      maximumFractionDigits: whole ? 0 : 2,
+    })}`;
+  }
+}
+
+/**
  * Compact form for stat tiles where the full figure would wrap - 48500 → "48.5K".
  * Keeps the currency symbol. Falls back to the full format below the threshold,
  * because "850" is not improved by being written "0.9K".

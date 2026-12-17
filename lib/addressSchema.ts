@@ -19,7 +19,7 @@ export const addressFormSchema = z.object({
   state: z.string().trim().min(1, "State is required").max(100, "Maximum 100 characters"),
   zip: z.string().trim().min(1, "ZIP/Postal code is required").max(20, "Maximum 20 characters"),
   country: z.string().length(2, "Please select a country"),
-  phone: z.string().trim().min(5, "Phone number too short").max(20, "Phone number too long"),
+  phone: z.string().trim().min(5, "Enter a valid phone number").max(20, "Phone number too long"),
 }).superRefine((values, ctx) => {
   // Indian pincodes are exactly 6 digits. Every other country keeps the loose
   // rule above, since postal formats differ (UK, Canada carry letters). The
@@ -30,6 +30,26 @@ export const addressFormSchema = z.object({
       path: ["zip"],
       message: "Enter a valid 6-digit pincode",
     });
+  }
+  // A pincode cannot be judged until the country is known.
+  if (!values.country && values.zip.trim()) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["zip"],
+      message: "Choose a country first",
+    });
+  }
+  // Indian mobile numbers are 10 digits starting 6 to 9, with or without +91,
+  // 91 or 0 in front. Other countries keep the loose length rule above.
+  if (values.country === "IN") {
+    const digits = values.phone.replace(/[\s\-()]/g, "").replace(/^(\+91|91|0)(?=\d{10}$)/, "");
+    if (!/^[6-9]\d{9}$/.test(digits)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["phone"],
+        message: "Enter a 10-digit mobile number",
+      });
+    }
   }
 });
 

@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import { Heart } from "lucide-react";
+
+export const metadata: Metadata = { title: "Wishlist" };
 
 export default function WishlistPage() {
   return (

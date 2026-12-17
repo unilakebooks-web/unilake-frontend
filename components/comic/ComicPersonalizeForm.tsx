@@ -36,6 +36,7 @@ import { checkPhoto, warmUpFaceDetector } from "@/app/lib/photo-validate";
 import ImageCropModal from "./ImageCropModal";
 import { PhotoGuidelinesButton } from "./PhotoGuidelines";
 import { MAX_NAME_LENGTH } from "@/lib/dialogueTokens";
+import { useAuth } from "@/app/hooks/useAuth";
 
 interface ComicPersonalizeFormProps {
   comic: PublicComicDetail;
@@ -57,6 +58,17 @@ export default function ComicPersonalizeForm({ comic, onSuccess }: ComicPersonal
     email: "",
     consent: false,
   });
+
+  // A signed-in customer's own email fills the field once their account loads,
+  // but only while it is still empty, so nothing they typed is overwritten and
+  // they can still change it. Done once, while rendering, rather than in an
+  // effect.
+  const { user } = useAuth();
+  const [emailPrefilled, setEmailPrefilled] = useState(false);
+  if (!emailPrefilled && user?.email) {
+    setEmailPrefilled(true);
+    if (!formData.email) setFormData({ ...formData, email: user.email });
+  }
 
   // The photo is normalized and face-checked the moment it is dropped, not at submit.
   // Everything downstream (session creation, upload) only ever sees a blob that has
