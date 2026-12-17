@@ -59,9 +59,19 @@ export default function CheckoutBar({ visible, ...pricingProps }: CheckoutBarPro
       <div className="relative mx-auto w-full md:max-w-[860px]">
         <button
           type="button"
-          onClick={() => setDismissed(true)}
+          onClick={() => {
+            // The bar goes inert, which would drop focus to nothing: hand it to
+            // the page's main region first.
+            const main = document.querySelector<HTMLElement>("main");
+            if (main) {
+              main.tabIndex = -1;
+              main.style.outline = "none";
+              main.focus({ preventScroll: true });
+            }
+            setDismissed(true);
+          }}
           aria-label="Close order bar"
-          className="absolute -top-2 right-0 z-10 hidden h-6 w-6 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-600 hover:bg-gray-100 md:flex"
+          className="absolute -top-2 right-0 z-10 hidden h-6 w-6 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-600 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3F3C95] md:flex"
         >
           <X size={14} />
         </button>

@@ -31,14 +31,6 @@ export const addressFormSchema = z.object({
       message: "Enter a valid 6-digit pincode",
     });
   }
-  // A pincode cannot be judged until the country is known.
-  if (!values.country && values.zip.trim()) {
-    ctx.addIssue({
-      code: "custom",
-      path: ["zip"],
-      message: "Choose a country first",
-    });
-  }
   // Indian mobile numbers are 10 digits starting 6 to 9, with or without +91,
   // 91 or 0 in front. Other countries keep the loose length rule above.
   if (values.country === "IN") {

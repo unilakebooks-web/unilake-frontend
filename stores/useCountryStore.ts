@@ -11,6 +11,11 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
   CAD: "C$",
 };
 
+/** The symbol for a currency code, or the code itself when there is none. */
+export function currencySymbolFor(code: string): string {
+  return CURRENCY_SYMBOLS[code] || code;
+}
+
 interface CountryStoreState {
   countries: PublicCountry[];
   selectedCountry: PublicCountry | null;
@@ -59,7 +64,7 @@ export const useCountryStore = create<CountryStoreState>()(
       getCurrencySymbol: () => {
         const { selectedCountry } = get();
         if (!selectedCountry) return "";
-        return CURRENCY_SYMBOLS[selectedCountry.currencyCode] || selectedCountry.currencyCode;
+        return currencySymbolFor(selectedCountry.currencyCode);
       },
     }),
     {

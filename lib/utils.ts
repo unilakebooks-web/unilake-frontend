@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
+import { currencySymbolFor } from "@/stores/useCountryStore"
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -50,9 +51,24 @@ export function getErrorCode(error: unknown): string | undefined {
  * An unrecognised currency code falls back to "CODE 1,234.00" instead of
  * throwing, so a newly enabled country can never break the dashboard.
  */
-export function formatMoney(amount: string, currency: string): string {
+export function formatMoney(
+  amount: string,
+  currency: string,
+  options: { trimWhole?: boolean } = {}
+): string {
   const value = parseFloat(amount);
   if (Number.isNaN(value)) return `${currency} ${amount}`;
+
+  // Customer screens: symbol from the store's table, no decimals on whole numbers.
+  if (options.trimWhole) {
+    const digits = Number.isInteger(value) ? 0 : 2;
+    const grouped = value.toLocaleString("en-IN", {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    });
+    const symbol = currencySymbolFor(currency);
+    return /^[A-Za-z]+$/.test(symbol) ? `${symbol} ${grouped}` : `${symbol}${grouped}`;
+  }
 
   try {
     return new Intl.NumberFormat("en-IN", {
@@ -69,29 +85,13 @@ export function formatMoney(amount: string, currency: string): string {
 }
 
 /**
- * Price for customer screens: the currency symbol and Indian digit grouping,
- * with no decimals when the amount is a whole number ("₹1,200") and two when it
- * is not ("₹1,199.50"). Same input as `formatMoney` (a decimal string); kept
- * separate so the existing headline figures are not changed.
+ * Price for customer screens: the store's currency symbol and Indian digit
+ * grouping, with no decimals when the amount is a whole number ("₹1,200") and
+ * two when it is not ("₹1,199.50"). Same input as `formatMoney`; the symbol
+ * comes from the same table as the country picker, so the screens agree.
  */
 export function formatPrice(amount: string, currency: string): string {
-  const value = parseFloat(amount);
-  if (Number.isNaN(value)) return `${currency} ${amount}`;
-  const whole = Number.isInteger(value);
-
-  try {
-    return new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency,
-      minimumFractionDigits: whole ? 0 : 2,
-      maximumFractionDigits: whole ? 0 : 2,
-    }).format(value);
-  } catch {
-    return `${currency} ${value.toLocaleString("en-IN", {
-      minimumFractionDigits: whole ? 0 : 2,
-      maximumFractionDigits: whole ? 0 : 2,
-    })}`;
-  }
+  return formatMoney(amount, currency, { trimWhole: true });
 }
 
 /**

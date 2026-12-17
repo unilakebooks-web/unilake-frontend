@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, Tag } from "lucide-react";
 import { previewCoupon } from "@/app/actions/session";
 import { AppliedCoupon, CouponOffer } from "@/app/types/coupon";
-import { formatMoney, getErrorCode, getErrorMessage } from "@/lib/utils";
+import { formatPrice, getErrorCode, getErrorMessage } from "@/lib/utils";
 import { endsText, offersHeading, splitOffers } from "./couponOffers";
 
 // ⚠️ mirrors the backend COUPON_CODE_INPUT_MAX
@@ -128,7 +128,7 @@ export default function CouponBox({
                     </p>
                     <p className="mt-0.5 text-sm font-medium text-gray-700 break-words" title={offer.name}>{offer.name}</p>
                     <p className="mt-0.5 text-sm font-semibold text-green-700">
-                      Save {formatMoney(offer.discountAmount, offer.currency)}
+                      Save {formatPrice(offer.discountAmount, offer.currency)}
                       {ends && <span className="font-medium text-gray-500">{` · ${ends}`}</span>}
                     </p>
                   </div>
@@ -191,7 +191,7 @@ export default function CouponBox({
               <p className="text-sm font-medium text-green-800 mt-0.5 break-words" title={applied.name}>{applied.name}</p>
             )}
             <p className="text-sm text-green-700 mt-0.5">
-              You save {formatMoney(applied.discountAmount, applied.currency)}
+              You save {formatPrice(applied.discountAmount, applied.currency)}
             </p>
           </div>
           <button

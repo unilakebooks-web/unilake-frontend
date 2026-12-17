@@ -6,6 +6,7 @@ import ContactForm from "@/components/shared/ContactForm";
 import { fetchPublicSiteSetting } from "@/app/actions/public";
 import { chauPhilomeneOne, hankenGrotesk } from "@/app/fonts";
 import { buildPageMetadata } from "@/lib/seo";
+import { whatsappNumber } from "@/lib/whatsapp";
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata({
@@ -76,15 +77,7 @@ export default async function ContactPage() {
   // Strip non-digits so the tel:/wa.me links work regardless of how the admin
   // formatted the number.
   const phoneHref = setting?.phone ? `tel:${setting.phone.replace(/[^\d+]/g, "")}` : undefined;
-  // wa.me needs the country code. A saved 10-digit Indian number (or one with a
-  // leading 0) gets 91 in front so the link still opens the right chat.
-  const whatsappDigits = (setting?.whatsappPhone ?? "").replace(/\D/g, "");
-  const whatsappFull =
-    whatsappDigits.length === 10
-      ? `91${whatsappDigits}`
-      : whatsappDigits.length === 11 && whatsappDigits.startsWith("0")
-        ? `91${whatsappDigits.slice(1)}`
-        : whatsappDigits;
+  const whatsappFull = whatsappNumber(setting?.whatsappPhone);
   const whatsappHref = whatsappFull ? `https://wa.me/${whatsappFull}` : undefined;
 
   const hasAnyDetail =

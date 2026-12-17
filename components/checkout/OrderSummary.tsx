@@ -157,9 +157,12 @@ export default function OrderSummary({ snapshot, coupon }: OrderSummaryProps) {
         </div>
       </div>
       
-      {/* Shipping is included in the price, and the total is the same figure
-          the payment is made for: the price above, or the coupon's final amount
-          below. Nothing is calculated here. */}
+      {/* Shipping is included in the price. Without a coupon the total is the
+          current price rule for this country and cover, as read on this page;
+          with a coupon it is the coupon's final amount from the server. An order
+          whose payment has already started is charged its stored amount, so an
+          admin price change after that point is not reflected here. Nothing is
+          calculated here. */}
       {!coupon && pricingRule && (
         <div className="mt-6 pt-4 border-t border-gray-100 space-y-2">
           <div className="flex items-center justify-between gap-3 text-sm font-semibold text-gray-600">
