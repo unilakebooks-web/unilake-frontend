@@ -1,6 +1,6 @@
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
-import { currencySymbolFor } from "@/stores/useCountryStore"
+import { currencySymbolFor } from "@/lib/currencySymbol"
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))

@@ -99,7 +99,7 @@ export function OrderDetailCards({ order }: { order: UserOrderDetail }) {
             </div>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
               <div>
-                <dt className="text-gray-500">Total paid</dt>
+                <dt className="text-gray-500">{statusCode === "AWAITING_PAYMENT" ? "Amount due" : "Total paid"}</dt>
                 <dd className="font-bold text-gray-900">
                   {formatPrice(order.amount, order.currency)}
                 </dd>

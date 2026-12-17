@@ -4,6 +4,7 @@ import { AppliedCoupon } from "@/app/types/coupon";
 import { usePublicComic } from "@/hooks/usePublicComics";
 import { useCountryStore } from "@/stores/useCountryStore";
 import { formatPrice, resolveMrp } from "@/lib/utils";
+import { currencySymbolFor } from "@/lib/currencySymbol";
 import { PAYMENT_MINIMUM } from "./couponOffers";
 import { toImageUrl } from "@/lib/imageUrl";
 
@@ -71,24 +72,30 @@ function resolveSummaryImage(
 
 export default function OrderSummary({ snapshot, coupon }: OrderSummaryProps) {
   const { data: comicDetail } = usePublicComic(snapshot.comicId);
-  const { selectedCountry, getCurrencySymbol } = useCountryStore();
+  const { selectedCountry } = useCountryStore();
 
   if (!comicDetail) return null;
 
   const summaryImage = resolveSummaryImage(snapshot, comicDetail.pages);
 
-  // Find pricing rule
+  // Find pricing rule. The server prices an order by the session's delivery
+  // country, so that wins once an address is set; the header's country is only
+  // the fallback before then.
+  const priceCountryCode = snapshot.shippingCountry ?? selectedCountry?.code;
   const countryPricing = comicDetail.pricingRules.filter(
-    (rule) => rule.country.code === selectedCountry?.code
+    (rule) => rule.country.code === priceCountryCode
   );
   
   const pricingRule = countryPricing.find(
     (r) => r.coverType === snapshot.coverType
   );
 
-  const currencySymbol = getCurrencySymbol();
+  // Symbol and price both come from the rule's own country, so they agree.
+  const currencyCode =
+    pricingRule?.country.currencyCode ??
+    (snapshot.shippingCountry ? "" : selectedCountry?.currencyCode ?? "");
+  const currencySymbol = currencySymbolFor(currencyCode);
   const price = pricingRule ? pricingRule.price : "N/A";
-  const currencyCode = selectedCountry?.currencyCode ?? "";
 
   // Derived from the RULE, not from `price` above - that falls back to the
   // string "N/A", which would parse to NaN.

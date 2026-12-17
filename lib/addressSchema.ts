@@ -31,15 +31,16 @@ export const addressFormSchema = z.object({
       message: "Enter a valid 6-digit pincode",
     });
   }
-  // Indian mobile numbers are 10 digits starting 6 to 9, with or without +91,
-  // 91 or 0 in front. Other countries keep the loose length rule above.
+  // Indian numbers are 10 digits, with or without +91, 91, 0091 or 0 in front.
+  // Any first digit is allowed so landlines with an area code pass too. Other
+  // countries keep the loose length rule above.
   if (values.country === "IN") {
-    const digits = values.phone.replace(/[\s\-()]/g, "").replace(/^(\+91|91|0)(?=\d{10}$)/, "");
-    if (!/^[6-9]\d{9}$/.test(digits)) {
+    const digits = values.phone.replace(/[\s\-()]/g, "").replace(/^(\+91|0091|91|0)(?=\d{10}$)/, "");
+    if (!/^\d{10}$/.test(digits)) {
       ctx.addIssue({
         code: "custom",
         path: ["phone"],
-        message: "Enter a 10-digit mobile number",
+        message: "Enter a 10-digit phone number",
       });
     }
   }

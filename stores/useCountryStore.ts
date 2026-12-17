@@ -1,20 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { PublicCountry } from "@/app/types/country";
-
-const CURRENCY_SYMBOLS: Record<string, string> = {
-  INR: "₹",
-  USD: "$",
-  EUR: "€",
-  GBP: "£",
-  AUD: "A$",
-  CAD: "C$",
-};
-
-/** The symbol for a currency code, or the code itself when there is none. */
-export function currencySymbolFor(code: string): string {
-  return CURRENCY_SYMBOLS[code] || code;
-}
+import { currencySymbolFor } from "@/lib/currencySymbol";
 
 interface CountryStoreState {
   countries: PublicCountry[];
