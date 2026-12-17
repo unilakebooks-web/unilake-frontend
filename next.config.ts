@@ -38,7 +38,57 @@ function imagesDomain(): { protocol: "http" | "https"; hostname: string } | null
 }
 const IMAGES_DOMAIN = imagesDomain();
 
+// Browser protection headers, sent on every page. They only tell the browser what it may do with our pages.
+// Permissions-Policy: nothing on the site opens the camera, microphone or location (the photo check reads an uploaded
+// file with MediaPipe, which needs no device access), so they are switched off. `payment` is left alone on purpose,
+// the payment window may need it.
+const PROTECTIVE_HEADERS = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  // Pages are never shown inside another site. Sent twice: the CSP form is the current standard, the older header
+  // covers browsers that predate it. It is a separate, enforced CSP because the full policy below only reports.
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), usb=()" },
+];
+
+// A full Content-Security-Policy in report-only mode: the browser lists in its console what the policy would block,
+// and blocks nothing. Collect those lines on a test run (checkout, photo upload, admin, blog, contact) and add the
+// missing hosts before the header is switched to enforcing. Scripts and styles allow inline code because a
+// per-request nonce would make every page dynamic and undo the cached pages. `wasm-unsafe-eval` is for the
+// photo check (MediaPipe WebAssembly files served from /mediapipe).
+function originOf(value: string | undefined, fallback: string): string {
+  try {
+    return new URL(value || fallback).origin;
+  } catch {
+    return new URL(fallback).origin;
+  }
+}
+const API_ORIGIN = originOf(process.env.NEXT_PUBLIC_AUTH_URL, "http://localhost:8080");
+// The live progress socket uses the API address with ws or wss in front of it.
+const API_SOCKET = API_ORIGIN.replace(/^http/, "ws");
+const IMAGE_HOSTS = [`https://${STORAGE_HOST}`, ...(IMAGES_DOMAIN ? [`${IMAGES_DOMAIN.protocol}://${IMAGES_DOMAIN.hostname}`] : [])];
+const CSP_REPORT_ONLY = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://checkout.razorpay.com${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  // lh3.googleusercontent.com: the Google profile pictures shown in the admin user list.
+  `img-src 'self' data: blob: ${IMAGE_HOSTS.join(" ")} https://lh3.googleusercontent.com`,
+  `media-src 'self' blob: ${IMAGE_HOSTS.join(" ")}`,
+  "font-src 'self' data:",
+  // The API, its socket, direct uploads to the storage bucket (presigned addresses) and Razorpay's own calls.
+  `connect-src 'self' ${API_ORIGIN} ${API_SOCKET} ${IMAGE_HOSTS.join(" ")} https://*.r2.cloudflarestorage.com https://api.razorpay.com https://lumberjack.razorpay.com`,
+  // The payment window, blog video players and the admin-set map on the contact page.
+  "frame-src https://api.razorpay.com https://checkout.razorpay.com https://www.youtube-nocookie.com https://www.google.com https://maps.google.com",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "frame-ancestors 'self'",
+].join("; ");
+
 const nextConfig: NextConfig = {
+  // The framework name in a response header helps nobody but an attacker looking for known flaws.
+  poweredByHeader: false,
   async rewrites() {
     return [
       {
@@ -50,6 +100,12 @@ const nextConfig: NextConfig = {
   // Feature 14: a share link carries a private token, keep it out of any Referer header.
   async headers() {
     return [
+      // First on purpose: for the same header name a later matching entry wins, so /share below keeps its own
+      // Referrer-Policy.
+      {
+        source: "/:path*",
+        headers: [...PROTECTIVE_HEADERS, { key: "Content-Security-Policy-Report-Only", value: CSP_REPORT_ONLY }],
+      },
       {
         source: "/share/:path*",
         headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
