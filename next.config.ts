@@ -38,7 +38,89 @@ function imagesDomain(): { protocol: "http" | "https"; hostname: string } | null
 }
 const IMAGES_DOMAIN = imagesDomain();
 
+// Browser protection headers, sent on every page. They only tell the browser what it may do with our pages.
+// Permissions-Policy: nothing on the site opens the camera, microphone or location (the photo check reads an uploaded
+// file with MediaPipe, which needs no device access), so they are switched off. `payment` is not listed, so the
+// browser's default applies to it; if the payment window ever needs it, the frame that embeds it needs the `allow`
+// attribute as well.
+const PROTECTIVE_HEADERS = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  // Pages are never shown inside another site. Sent twice: the CSP form is the current standard, the older header
+  // covers browsers that predate it. It is a separate, enforced CSP because the full policy below only reports.
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), usb=()" },
+];
+
+function originOf(value: string | undefined, fallback: string): string {
+  try {
+    return new URL(value || fallback).origin;
+  } catch {
+    return new URL(fallback).origin;
+  }
+}
+const API_ORIGIN = originOf(process.env.NEXT_PUBLIC_AUTH_URL, "http://localhost:8080");
+// The live progress socket uses the API address with ws or wss in front of it.
+const API_SOCKET = API_ORIGIN.replace(/^http/, "ws");
+const IMAGE_HOSTS = [
+  `https://${STORAGE_HOST}`,
+  ...(IMAGES_DOMAIN ? [`${IMAGES_DOMAIN.protocol}://${IMAGES_DOMAIN.hostname}`] : []),
+];
+// Profile pictures shown in the admin user list, both sign-in providers: Google's picture host, and Facebook's
+// (the Graph API picture address, which redirects to the lookaside host, which serves from the fbcdn.net hosts).
+const PROFILE_PICTURE_HOSTS = [
+  "https://lh3.googleusercontent.com",
+  "https://graph.facebook.com",
+  "https://platform-lookaside.fbsbx.com",
+  "https://*.fbcdn.net",
+];
+// Razorpay's own hosts: the payment window is served from checkout.razorpay.com and api.razorpay.com. Razorpay's
+// published integration pages (read 2026-12-17) give no policy host list; these two come from the checkout script
+// and from what its page loads. A test run with the payment window open (2026-12-17) also saw it send reports to
+// lumberjack.razorpay.com, which is Razorpay's own logging address.
+const RAZORPAY_HOSTS = ["https://checkout.razorpay.com", "https://api.razorpay.com"];
+// The window's logging calls (fetch requests, so connect-src and not frame-src).
+const RAZORPAY_LOGGING_HOST = "https://lumberjack.razorpay.com";
+// Direct uploads go to presigned addresses on the storage account's own host. That host is set only on the backend
+// and is not available to the frontend, so the account-wide wildcard stands in for it.
+const UPLOAD_HOSTS = ["https://*.r2.cloudflarestorage.com"];
+
+// A full Content-Security-Policy in report-only mode: the browser lists in its console what the policy would block,
+// and blocks nothing. Collect those lines on a test run (checkout, photo upload, admin, blog, contact) and add the
+// missing hosts before the header is switched to enforcing. Scripts and styles allow inline code because a
+// per-request nonce would make every page dynamic and undo the cached pages. `wasm-unsafe-eval` is for the
+// photo check (MediaPipe WebAssembly files served from /mediapipe). Vercel Speed Insights needs no entry: in
+// production its script is served from this site under /_vercel/ (vercel.com/docs/analytics/package, read
+// 2026-12-17); only the development build loads it from va.vercel-scripts.com, which is left out on purpose.
+const CSP_REPORT_ONLY = [
+  "default-src 'self'",
+  [
+    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+    RAZORPAY_HOSTS[0],
+    process.env.NODE_ENV === "development" ? "'unsafe-eval'" : "",
+  ]
+    .filter(Boolean)
+    .join(" "),
+  "style-src 'self' 'unsafe-inline'",
+  // data: and blob: are for inline icons and the photo crops made in the browser.
+  ["img-src 'self' data: blob:", ...IMAGE_HOSTS, ...PROFILE_PICTURE_HOSTS].join(" "),
+  // blob: is for the video previews the admin pages make from a file picked on the computer.
+  ["media-src 'self' blob:", ...IMAGE_HOSTS].join(" "),
+  "font-src 'self'",
+  // The API, its socket, the storage bucket, direct uploads to it (presigned addresses) and Razorpay's API.
+  ["connect-src 'self'", API_ORIGIN, API_SOCKET, ...IMAGE_HOSTS, ...UPLOAD_HOSTS, RAZORPAY_HOSTS[1], RAZORPAY_LOGGING_HOST].join(" "),
+  // The payment window, blog video players and the admin-set map on the contact page (a www.google.com/maps/embed
+  // address, as the admin form's example shows).
+  ["frame-src", ...RAZORPAY_HOSTS, "https://www.youtube-nocookie.com", "https://www.google.com"].join(" "),
+  "object-src 'none'",
+  "base-uri 'self'",
+  "frame-ancestors 'self'",
+].join("; ");
+
 const nextConfig: NextConfig = {
+  // The framework name in a response header helps nobody but an attacker looking for known flaws.
+  poweredByHeader: false,
   async rewrites() {
     return [
       {
@@ -50,6 +132,12 @@ const nextConfig: NextConfig = {
   // Feature 14: a share link carries a private token, keep it out of any Referer header.
   async headers() {
     return [
+      // First on purpose: for the same header name a later matching entry wins, so /share below keeps its own
+      // Referrer-Policy.
+      {
+        source: "/:path*",
+        headers: [...PROTECTIVE_HEADERS, { key: "Content-Security-Policy-Report-Only", value: CSP_REPORT_ONLY }],
+      },
       {
         source: "/share/:path*",
         headers: [{ key: "Referrer-Policy", value: "no-referrer" }],

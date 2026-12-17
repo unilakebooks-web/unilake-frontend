@@ -90,6 +90,12 @@ export async function fetchPublicBlogs(): Promise<BlogListItem[]> {
   }
 }
 
+/** Same list, but a failed call throws instead of answering an empty list (the sitemap must not cache a list without blogs). */
+export async function fetchPublicBlogsOrThrow(): Promise<BlogListItem[]> {
+  const { data } = await api.get<BlogListItem[]>("/api/public/blogs");
+  return data || [];
+}
+
 export async function fetchPublicBlogBySlug(slug: string): Promise<Blog> {
   const { data } = await api.get<Blog>(`/api/public/blogs/${slug}`);
   return data;
