@@ -50,21 +50,35 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          status=0
-          count() { jq '[.[] | .errorCount + .warningCount] | add // 0'; }
-          for f in $(git diff --name-only --diff-filter=ACMR "$BASE_SHA" HEAD -- '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' | grep -v '^public/' || true); do
-            now=$(npx eslint -f json "$f" 2>/dev/null | count)
-            if git cat-file -e "$BASE_SHA:$f" 2>/dev/null; then
-              base=$(git show "$BASE_SHA:$f" | npx eslint -f json --stdin --stdin-filename "$f" 2>/dev/null | count)
-            else
-              base=0
+          set -euo pipefail
+          base=$(git merge-base "$BASE_SHA" HEAD)
+          # Read paths line by line so names like [sessionId] are never globbed.
+          mapfile -t files < <(git diff --name-only --diff-filter=d "$base"...HEAD -- '*.ts' '*.tsx')
+          # Prints the number of lint problems. An eslint crash (exit 2) or
+          # output that is not valid JSON stops the whole step.
+          count_problems() {
+            local out code=0
+            out=$(npx eslint --format json "$@") || code=$?
+            if [ "$code" -ge 2 ]; then
+              echo "eslint crashed (exit $code)" >&2
+              exit 1
             fi
-            if [ "${now:-0}" -gt "${base:-0}" ]; then
-              echo "FAIL: $f has $now lint problems (base had $base)"
+            jq '[.[] | .errorCount + .warningCount] | add // 0' <<< "$out"
+          }
+          status=0
+          for f in "${files[@]}"; do
+            now=$(count_problems "$f")
+            if git cat-file -e "$base:$f" 2>/dev/null; then
+              before=$(git show "$base:$f" | count_problems --stdin --stdin-filename "$f")
+            else
+              before=0
+            fi
+            if [ "$now" -gt "$before" ]; then
+              echo "FAIL: $f has $now lint problems (base had $before)"
               npx eslint "$f" || true
               status=1
             else
-              echo "ok: $f ($now problems, base had $base)"
+              echo "ok: $f ($now problems, base had $before)"
             fi
           done
           exit $status
