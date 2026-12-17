@@ -40,8 +40,12 @@ export async function updateSession(
   return data;
 }
 
-export async function getSession(sessionId: string): Promise<SessionSnapshot> {
-  const { data } = await api.get<SessionSnapshot>(`/api/public/sessions/${sessionId}`);
+// `cookie` is only for a page built on the server: it passes on the visitor's own login cookie, because the
+// backend shows the address, phone and email of a session to its signed-in owner only.
+export async function getSession(sessionId: string, cookie?: string): Promise<SessionSnapshot> {
+  const { data } = await api.get<SessionSnapshot>(`/api/public/sessions/${sessionId}`, {
+    headers: cookie ? { Cookie: cookie } : undefined,
+  });
   return data;
 }
 

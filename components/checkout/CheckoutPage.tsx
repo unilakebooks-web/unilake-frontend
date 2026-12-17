@@ -90,6 +90,9 @@ export default function CheckoutPage({ sessionId, initialSnapshot }: CheckoutPag
   // One link attempt per page visit - StrictMode runs effects twice in dev,
   // and a second PATCH while the first is in flight is pointless.
   const attachRequestedRef = useRef(false);
+  // The address and email arrive empty when this page was built without the customer's login cookie.
+  // One re-read in the browser, which does send it, brings them back for the owner.
+  const detailsRefreshedRef = useRef(false);
 
   // A payment can go through while this page was not open (a UPI payment that finished after the
   // window was closed). When the page opens with payment already started, ask our server whether it
@@ -127,7 +130,14 @@ export default function CheckoutPage({ sessionId, initialSnapshot }: CheckoutPag
 
     // Already linked - to this customer (nothing to do) or to someone else.
     if (snapshot.userId) {
-      if (snapshot.userId !== userId) leaveForOtherAccount();
+      if (snapshot.userId !== userId) {
+        leaveForOtherAccount();
+      } else if (snapshot.detailsHidden && !detailsRefreshedRef.current) {
+        detailsRefreshedRef.current = true;
+        getSession(sessionId)
+          .then(setSnapshot)
+          .catch((err) => console.error("Failed to load the saved address on checkout", err));
+      }
       return;
     }
 
@@ -150,7 +160,7 @@ export default function CheckoutPage({ sessionId, initialSnapshot }: CheckoutPag
         toast.error("We couldn't link this order to your account. Please reload and try again.");
       }
     })();
-  }, [authLoading, isAuthenticated, userId, snapshot.userId, sessionId, router]);
+  }, [authLoading, isAuthenticated, userId, snapshot.userId, snapshot.detailsHidden, sessionId, router]);
 
   const handleAddressApplied = async () => {
     // Re-read the session so `snapshot.shipping*` reflects what was just PATCHed -

@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { getSession } from "@/app/actions/session";
 import type { SessionSnapshot } from "@/app/types/session";
 
@@ -48,9 +49,13 @@ export async function loadSessionWithRetry(
 ): Promise<LoadSessionResult> {
   let lastError: unknown = null;
 
+  // The visitor's own login cookie goes along, so the owner of the session gets their saved address
+  // and email back; anyone else gets those fields empty.
+  const cookie = (await cookies()).toString();
+
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     try {
-      const snapshot = await getSession(sessionId);
+      const snapshot = await getSession(sessionId, cookie);
       return { ok: true, snapshot };
     } catch (error) {
       lastError = error;

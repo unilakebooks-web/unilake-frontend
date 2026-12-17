@@ -71,6 +71,8 @@ export interface SessionSnapshot {
   pronounKey: PronounKey | null;
   age: number | null;
   notificationEmail: string | null;
+  /** True when the address, phone and email were left empty because the viewer is not the signed-in owner. Optional: an older backend sends none. */
+  detailsHidden?: boolean;
   coverType: "HARDCOVER" | "SOFTCOVER" | null;
   status: SessionStatus;
   bestPhotoUrl: string | null;      // private key - NOT renderable
