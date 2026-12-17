@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { LogIn } from "lucide-react";
+import { Loader2, LogIn } from "lucide-react";
 import { SessionSnapshot } from "@/app/types/session";
 import { AppliedCoupon } from "@/app/types/coupon";
 import { attachUser, confirmPayment, getSession } from "@/app/actions/session";
@@ -35,6 +35,9 @@ export default function CheckoutPage({ sessionId, initialSnapshot }: CheckoutPag
   const [isVerifying, setIsVerifying] = useState(false);
   const [paymentStatus, setPaymentStatus] = useState<string | null>(null);
   const [loginDismissed, setLoginDismissed] = useState(false);
+  // Set when linking the order to the account failed; "Try again" clears it and bumps the counter.
+  const [attachFailed, setAttachFailed] = useState(false);
+  const [attachTry, setAttachTry] = useState(0);
 
   // The coupon the customer applied on this page, with the delivery country it
   // was priced for (the price depends on it). A returning customer starts with
@@ -67,6 +70,11 @@ export default function CheckoutPage({ sessionId, initialSnapshot }: CheckoutPag
   // state is whether they closed it.
   const needsLogin = !authLoading && !isAuthenticated;
   const showLoginModal = needsLogin && !loginDismissed;
+  // The address is only entered once the order is linked to this account: an address saved on an
+  // order that has no owner yet would later stop the link from being made. While the login is still
+  // being read, an order that already has an owner is shown as before (no flash).
+  const orderLinked = Boolean(snapshot.userId) && (authLoading || snapshot.userId === userId);
+  const linkingOrder = !snapshot.userId && (authLoading || isAuthenticated);
 
   // Derived, not set from an effect: an applied coupon only counts while the
   // delivery country is the one it was priced for.
@@ -156,11 +164,18 @@ export default function CheckoutPage({ sessionId, initialSnapshot }: CheckoutPag
         }
 
         attachRequestedRef.current = false;
+        setAttachFailed(true);
         console.error("Failed to link session to account on checkout", err);
-        toast.error("We couldn't link this order to your account. Please reload and try again.");
+        toast.error("We couldn't link this order to your account. Please try again.");
       }
     })();
-  }, [authLoading, isAuthenticated, userId, snapshot.userId, snapshot.detailsHidden, sessionId, router]);
+  }, [authLoading, isAuthenticated, userId, snapshot.userId, snapshot.detailsHidden, sessionId, router, attachTry]);
+
+  const retryAttach = () => {
+    attachRequestedRef.current = false;
+    setAttachFailed(false);
+    setAttachTry((n) => n + 1);
+  };
 
   const handleAddressApplied = async () => {
     // Re-read the session so `snapshot.shipping*` reflects what was just PATCHed -
@@ -250,11 +265,36 @@ export default function CheckoutPage({ sessionId, initialSnapshot }: CheckoutPag
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Left Column: Address */}
           <div className="lg:col-span-2 space-y-8">
-            <AddressPicker 
-              sessionId={sessionId} 
-              snapshot={snapshot} 
-              onAddressApplied={handleAddressApplied} 
-            />
+            {orderLinked && (
+              <AddressPicker
+                sessionId={sessionId}
+                snapshot={snapshot}
+                onAddressApplied={handleAddressApplied}
+              />
+            )}
+            {linkingOrder && (
+              <div className="bg-white rounded-2xl p-6 border-2 border-gray-100 shadow-sm flex flex-col items-center gap-4 py-12 text-center">
+                {attachFailed ? (
+                  <>
+                    <p className="text-sm font-medium text-gray-700">
+                      We couldn&apos;t link this order to your account.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={retryAttach}
+                      className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#3F3C95] hover:bg-[#3F3C95]/90 text-white font-bold rounded-full transition-colors cursor-pointer"
+                    >
+                      Try again
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Loader2 className="animate-spin text-[#3F3C95]" size={32} />
+                    <p className="text-sm font-medium text-gray-700">Linking your order to your account</p>
+                  </>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Right Column: Summary & Payment */}
