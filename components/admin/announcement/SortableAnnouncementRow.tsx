@@ -6,6 +6,7 @@ import { Announcement } from "@/app/types/announcement";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { GripVertical, Pencil, Trash2, Loader2 } from "lucide-react";
+import { formatAdminDate } from "@/lib/utils";
 
 interface SortableAnnouncementRowProps {
   announcement: Announcement;
@@ -74,9 +75,9 @@ export function SortableAnnouncementRow({
           {announcement.message}
         </p>
         <div className="flex items-center gap-3 mt-1.5 text-[11px] font-medium text-neutral-400">
-          <span>Created: {new Date(announcement.createdAt).toLocaleDateString()}</span>
+          <span>Created: {formatAdminDate(announcement.createdAt)}</span>
           <span>•</span>
-          <span>Last updated: {new Date(announcement.updatedAt).toLocaleDateString()}</span>
+          <span>Last updated: {formatAdminDate(announcement.updatedAt)}</span>
         </div>
       </div>
 

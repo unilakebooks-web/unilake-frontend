@@ -16,6 +16,7 @@ import {
   type AwbFormValues,
 } from "./awbFormSchema";
 import { GenerateAwbConfirmModal } from "./GenerateAwbConfirmModal";
+import { formatAdminDate } from "@/lib/utils";
 
 export function GenerateAwbForm({ order }: { order: AdminOrderDetail }) {
   const { mutateAsync, isPending } = useConfirmDimensions(order.id);
@@ -52,7 +53,7 @@ export function GenerateAwbForm({ order }: { order: AdminOrderDetail }) {
       toast.success(
         `AWB ${result.awbCode} assigned via ${result.courierName}${
           result.pickupScheduledDate
-            ? `, pickup ${new Date(result.pickupScheduledDate).toLocaleDateString()}`
+            ? `, pickup ${formatAdminDate(result.pickupScheduledDate)}`
             : ""
         }`
       );

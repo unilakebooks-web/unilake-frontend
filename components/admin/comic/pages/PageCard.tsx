@@ -1,6 +1,7 @@
+import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { PageWithBubbles } from "@/app/types/comic";
-import { Check, X, Image as ImageIcon, Map, MessageSquare, Eye, Trash2 } from "lucide-react";
+import { Check, X, Image as ImageIcon, Map, MessageSquare, Eye, Trash2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +19,8 @@ interface PageCardProps {
 
 export function PageCard({ page, displayNumber, onEdit, onDelete }: PageCardProps) {
   const router = useRouter();
+  // The bubble editor is a dynamic route, so the first click waits on the server; show it straight away.
+  const [isOpeningMap, startOpeningMap] = useTransition();
 
   return (
     <div className="relative bg-white rounded-2xl border border-neutral-200 shadow-sm overflow-hidden flex flex-col h-full group transition-all hover:border-[#914A8C]/30 hover:shadow-md">
@@ -96,10 +99,11 @@ export function PageCard({ page, displayNumber, onEdit, onDelete }: PageCardProp
           <Button 
             variant="outline" 
             size="sm"
-            onClick={() => router.push(`/admin/comics/${page.comicId}/pages/${page.id}/bubbles`)}
+            disabled={isOpeningMap}
+            onClick={() => startOpeningMap(() => router.push(`/admin/comics/${page.comicId}/pages/${page.id}/bubbles`))}
             className="flex-1 h-8 text-xs rounded-lg bg-[#F8E7D2]/50 border-[#F8E7D2] text-[#914A8C] hover:bg-[#F8E7D2] hover:text-[#914A8C]"
           >
-            <Map className="w-3.5 h-3.5 mr-1" /> Map
+            {isOpeningMap ? <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" /> : <Map className="w-3.5 h-3.5 mr-1" />} Map
           </Button>
         </div>
       </div>

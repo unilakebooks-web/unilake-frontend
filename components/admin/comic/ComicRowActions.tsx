@@ -65,11 +65,11 @@ export function ComicRowActions({ comicId, status, orderSessionsCount, deleteEli
 
         {!retired && (status === ComicStatus.DRAFT || status === ComicStatus.UNPUBLISHED) && (
           <DropdownMenuItem 
-            onClick={() => handleStatusChange(ComicStatus.PUBLISHED)}
+            onClick={() => router.push(`/admin/comics/${comicId}?tab=review`)}
             className="rounded-lg cursor-pointer font-medium p-2.5 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
           >
             <Globe className="w-4 h-4 mr-2" />
-            Publish Comic
+            Review and publish
           </DropdownMenuItem>
         )}
 
