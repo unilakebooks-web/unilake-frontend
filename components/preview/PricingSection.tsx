@@ -7,7 +7,7 @@ import softcoverPicture from "@/public/assets/home_page/new_softcover.png";
 import hardcoverPicture from "@/public/assets/home_page/hardcover.jpeg";
 
 import { Check, Loader2 } from "lucide-react";
-import { resolveMrp } from "@/lib/utils";
+import { formatPrice, resolveMrp } from "@/lib/utils";
 import type { CoverFormat } from "@/hooks/useCheckoutFlow";
 
 /**
@@ -85,28 +85,28 @@ const SIZES = {
   },
   compact: {
     container:
-      "max-w-[560px] py-2.5 px-3 rounded-[20px] border-[3px] shadow-[6px_6px_0px_#403A8B]",
+      "max-w-[560px] py-2.5 px-3 rounded-[20px] border-[3px] shadow-[6px_6px_0px_#403A8B] md:max-w-[860px] md:flex-row md:flex-wrap md:items-center md:justify-center md:gap-x-3 md:gap-y-1 md:py-2 lg:gap-x-5",
     heading: "text-sm md:text-lg leading-tight",
     // Phone sizes (unprefixed) are budgeted for a 360px-wide screen: after the
     // bar's and section's padding, each card gets ~117px, split into a 44px
     // picture, a 6px gap and ~67px for "Hardcover" / "₹ 1,600". The tagline
     // may wrap to two lines so it never widens the picture column.
-    row: "flex-row gap-1 sm:gap-3 mb-2.5 mt-2",
+    row: "flex-row gap-1 sm:gap-3 mb-2.5 mt-2 md:mb-0 md:mt-0 md:w-auto",
     card: "flex-1 min-w-0 gap-1.5 sm:gap-2.5 px-1.5 sm:px-2.5 py-1.5 rounded-xl max-w-[240px]",
     cardSelected: "border-[3px]",
     // Absolutely positioned, so it costs none of the 360px phone budget above.
     badge: "-top-2 -right-2 w-4 h-4 sm:w-5 sm:h-5",
     badgeIcon: 10,
     tagline: "text-[9px] sm:text-[10px] sm:whitespace-nowrap text-center mb-0.5",
-    picture: "w-[44px] sm:w-[84px] rounded-md",
+    picture: "w-[44px] sm:w-[84px] md:w-[64px] lg:w-[84px] rounded-md",
     right: "gap-1",
-    name: "text-[11px] tracking-normal sm:text-base sm:tracking-wide",
+    name: "text-[11px] tracking-normal sm:text-base sm:tracking-wide md:text-sm lg:text-base lg:tracking-wide",
     mrp: "text-[10px] sm:text-xs mb-0.5",
     price: "text-sm sm:text-lg",
     choose: "text-[9px] sm:text-[10px]",
     warning: "mb-2 px-3 py-1 text-[11px]",
     button:
-      "px-4 py-1.5 text-sm max-w-[240px] shadow-[0px_3px_0px_#BF8902,0px_6px_14px_rgba(62,65,155,0.4)] active:translate-y-[3px]",
+      "px-4 py-1.5 text-sm max-w-[240px] shadow-[0px_3px_0px_#BF8902,0px_6px_14px_rgba(62,65,155,0.4)] active:translate-y-[3px] md:w-auto md:max-w-none md:px-4 md:text-xs md:tracking-normal lg:px-6 lg:text-sm lg:tracking-wide",
     spinner: 16,
   },
 } as const;
@@ -149,7 +149,7 @@ export default function PricingSection({
   onCheckout,
   locked = false,
 }: PricingSectionProps) {
-  const { isLoaded, softcoverRule, hardcoverRule, currencySymbol } =
+  const { isLoaded, softcoverRule, hardcoverRule, currencyCode } =
     useCoverPricing(comicId);
 
   if (!isLoaded) return null;
@@ -170,11 +170,11 @@ export default function PricingSection({
       <div className="flex flex-col items-center">
         {showMrp && (
           <span className={`${s.mrp} text-gray-500 line-through leading-none whitespace-nowrap`}>
-            {currencySymbol} {mrp.toLocaleString("en-IN")}
+            {formatPrice(String(mrp), currencyCode)}
           </span>
         )}
         <span className={`${s.price} font-bold leading-none whitespace-nowrap`}>
-          {currencySymbol} {price.toLocaleString("en-IN")}
+          {formatPrice(String(price), currencyCode)}
         </span>
       </div>
     );
@@ -266,7 +266,10 @@ export default function PricingSection({
     // taglines, MRP and helper text (see app/fonts.ts). The button is the one
     // exception and sets Poppins itself.
     <div className={`${frutiger.className} ${s.container} w-full mx-auto flex flex-col items-center bg-[#FFFFFF] border-[#914BBC] relative`}>
-      <h2 className={`${s.heading} text-center text-black font-bold`}>
+      {/* On laptop screens the floating copy drops its heading and lays out as
+          one slim row (covers and button side by side) so it covers little of
+          the page. Resuming payment keeps its wording. */}
+      <h2 className={`${s.heading} ${compact && !locked ? "md:hidden" : ""} text-center text-black font-bold`}>
         {locked
           ? "Complete Your Payment to Unlock the Full Story"
           : "Complete Your Order to Unlock the Full Story"}

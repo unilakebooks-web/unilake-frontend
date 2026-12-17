@@ -4,6 +4,7 @@ import Link from "next/link";
 import { format } from "date-fns";
 import { BookOpen, MapPin, Sparkles } from "lucide-react";
 import type { UserOrderDetail } from "@/app/types/order";
+import { formatPrice } from "@/lib/utils";
 import { OrderStatusPill } from "./OrderStatusPill";
 import { OrderCoverImage } from "./OrderCoverImage";
 import { OrderDeletedNote, getOrderDeletion } from "./OrderDeletedNote";
@@ -98,13 +99,13 @@ export function OrderDetailCards({ order }: { order: UserOrderDetail }) {
             </div>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
               <div>
-                <dt className="text-gray-500">Total paid</dt>
+                <dt className="text-gray-500">{statusCode === "AWAITING_PAYMENT" ? "Amount due" : "Total paid"}</dt>
                 <dd className="font-bold text-gray-900">
-                  {order.currency} {order.amount}
+                  {formatPrice(order.amount, order.currency)}
                 </dd>
                 {order.couponCode && (
                   <dd className="text-xs text-gray-500 mt-0.5">
-                    Coupon <span className="break-all">{order.couponCode}</span>: -{order.currency} {order.discountAmount}
+                    Coupon <span className="break-all">{order.couponCode}</span>: -{formatPrice(order.discountAmount, order.currency)}
                   </dd>
                 )}
               </div>

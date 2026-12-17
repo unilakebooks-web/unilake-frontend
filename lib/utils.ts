@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
+import { currencySymbolFor } from "@/lib/currencySymbol"
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -34,6 +35,24 @@ export function getErrorCode(error: unknown): string | undefined {
 }
 
 /**
+ * Digit grouping follows the currency: lakh grouping ("1,00,000") is for rupees
+ * only; every other currency uses the usual thousands grouping ("100,000").
+ */
+function localeForCurrency(currency: string): string {
+  return currency === "INR" ? "en-IN" : "en-US";
+}
+
+/** Decimal places the currency uses (0 for JPY and similar, 2 when unknown). */
+function currencyDecimals(currency: string): number {
+  try {
+    return new Intl.NumberFormat("en-US", { style: "currency", currency }).resolvedOptions()
+      .maximumFractionDigits ?? 2;
+  } catch {
+    return 2;
+  }
+}
+
+/**
  * Renders an API money value for display - "₹48,500.00" rather than
  * "INR 48500.00".
  *
@@ -50,22 +69,47 @@ export function getErrorCode(error: unknown): string | undefined {
  * An unrecognised currency code falls back to "CODE 1,234.00" instead of
  * throwing, so a newly enabled country can never break the dashboard.
  */
-export function formatMoney(amount: string, currency: string): string {
+export function formatMoney(
+  amount: string,
+  currency: string,
+  options: { trimWhole?: boolean } = {}
+): string {
   const value = parseFloat(amount);
   if (Number.isNaN(value)) return `${currency} ${amount}`;
 
+  // Customer screens: symbol from the store's table, no decimals on whole numbers.
+  if (options.trimWhole) {
+    const digits = Number.isInteger(value) ? 0 : currencyDecimals(currency);
+    const grouped = value.toLocaleString(localeForCurrency(currency), {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    });
+    const symbol = currencySymbolFor(currency);
+    return /^[A-Za-z]+$/.test(symbol) ? `${symbol} ${grouped}` : `${symbol}${grouped}`;
+  }
+
   try {
-    return new Intl.NumberFormat("en-IN", {
+    return new Intl.NumberFormat(localeForCurrency(currency), {
       style: "currency",
       currency,
       maximumFractionDigits: 2,
     }).format(value);
   } catch {
-    return `${currency} ${value.toLocaleString("en-IN", {
+    return `${currency} ${value.toLocaleString(localeForCurrency(currency), {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     })}`;
   }
+}
+
+/**
+ * Price for customer screens: the store's currency symbol and digit
+ * grouping that suits the currency (lakh for rupees only), with no decimals when the amount is a whole number ("₹1,200") and
+ * two when it is not ("₹1,199.50"). Same input as `formatMoney`; the symbol
+ * comes from the same table as the country picker, so the screens agree.
+ */
+export function formatPrice(amount: string, currency: string): string {
+  return formatMoney(amount, currency, { trimWhole: true });
 }
 
 /**
@@ -79,7 +123,7 @@ export function formatMoneyCompact(amount: string, currency: string): string {
   if (Math.abs(value) < 100_000) return formatMoney(amount, currency);
 
   try {
-    return new Intl.NumberFormat("en-IN", {
+    return new Intl.NumberFormat(localeForCurrency(currency), {
       style: "currency",
       currency,
       notation: "compact",

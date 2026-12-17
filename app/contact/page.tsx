@@ -6,6 +6,7 @@ import ContactForm from "@/components/shared/ContactForm";
 import { fetchPublicSiteSetting } from "@/app/actions/public";
 import { chauPhilomeneOne, hankenGrotesk } from "@/app/fonts";
 import { buildPageMetadata } from "@/lib/seo";
+import { whatsappNumber } from "@/lib/whatsapp";
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata({
@@ -76,9 +77,8 @@ export default async function ContactPage() {
   // Strip non-digits so the tel:/wa.me links work regardless of how the admin
   // formatted the number.
   const phoneHref = setting?.phone ? `tel:${setting.phone.replace(/[^\d+]/g, "")}` : undefined;
-  const whatsappHref = setting?.whatsappPhone
-    ? `https://wa.me/${setting.whatsappPhone.replace(/\D/g, "")}`
-    : undefined;
+  const whatsappFull = whatsappNumber(setting?.whatsappPhone);
+  const whatsappHref = whatsappFull ? `https://wa.me/${whatsappFull}` : undefined;
 
   const hasAnyDetail =
     !!setting?.email ||

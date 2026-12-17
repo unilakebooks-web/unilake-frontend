@@ -113,7 +113,7 @@ export default function ImageCropModal({
       <DialogContent className="sm:max-w-xl p-0 overflow-hidden flex flex-col h-[80vh] sm:h-[600px]" showCloseButton={false}>
         <DialogHeader className="p-4 sm:p-6 pb-0">
           <DialogTitle className="text-xl sm:text-2xl text-[#3F3C95]">Crop Your Photo</DialogTitle>
-          <p className="text-sm text-gray-500 mt-1">Drag the corners to adjust the crop area. and slect the face area</p>
+          <p className="text-sm text-gray-500 mt-1">Drag the corners to adjust the crop area, and select the face area.</p>
         </DialogHeader>
 
         <div

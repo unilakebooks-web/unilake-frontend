@@ -19,7 +19,7 @@ export const addressFormSchema = z.object({
   state: z.string().trim().min(1, "State is required").max(100, "Maximum 100 characters"),
   zip: z.string().trim().min(1, "ZIP/Postal code is required").max(20, "Maximum 20 characters"),
   country: z.string().length(2, "Please select a country"),
-  phone: z.string().trim().min(5, "Phone number too short").max(20, "Phone number too long"),
+  phone: z.string().trim().min(5, "Enter a valid phone number").max(20, "Phone number too long"),
 }).superRefine((values, ctx) => {
   // Indian pincodes are exactly 6 digits. Every other country keeps the loose
   // rule above, since postal formats differ (UK, Canada carry letters). The
@@ -30,6 +30,19 @@ export const addressFormSchema = z.object({
       path: ["zip"],
       message: "Enter a valid 6-digit pincode",
     });
+  }
+  // Indian numbers are 10 digits, with or without +91, 91, 0091 or 0 in front.
+  // Any first digit is allowed so landlines with an area code pass too. Other
+  // countries keep the loose length rule above.
+  if (values.country === "IN") {
+    const digits = values.phone.replace(/[\s\-()]/g, "").replace(/^(\+91|0091|91|0)(?=\d{10}$)/, "");
+    if (!/^\d{10}$/.test(digits)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["phone"],
+        message: "Enter a 10-digit phone number",
+      });
+    }
   }
 });
 

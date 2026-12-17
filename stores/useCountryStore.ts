@@ -1,15 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { PublicCountry } from "@/app/types/country";
-
-const CURRENCY_SYMBOLS: Record<string, string> = {
-  INR: "₹",
-  USD: "$",
-  EUR: "€",
-  GBP: "£",
-  AUD: "A$",
-  CAD: "C$",
-};
+import { currencySymbolFor } from "@/lib/currencySymbol";
 
 interface CountryStoreState {
   countries: PublicCountry[];
@@ -59,7 +51,7 @@ export const useCountryStore = create<CountryStoreState>()(
       getCurrencySymbol: () => {
         const { selectedCountry } = get();
         if (!selectedCountry) return "";
-        return CURRENCY_SYMBOLS[selectedCountry.currencyCode] || selectedCountry.currencyCode;
+        return currencySymbolFor(selectedCountry.currencyCode);
       },
     }),
     {
