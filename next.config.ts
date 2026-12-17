@@ -79,7 +79,9 @@ const PROFILE_PICTURE_HOSTS = [
 // published integration pages (read 2026-12-17) give no policy host list; these two come from the checkout script
 // and from what its page loads. A test run with the payment window open (2026-12-17) also saw it send reports to
 // lumberjack.razorpay.com, which is Razorpay's own logging address.
-const RAZORPAY_HOSTS = ["https://checkout.razorpay.com", "https://api.razorpay.com", "https://lumberjack.razorpay.com"];
+const RAZORPAY_HOSTS = ["https://checkout.razorpay.com", "https://api.razorpay.com"];
+// The window's logging calls (fetch requests, so connect-src and not frame-src).
+const RAZORPAY_LOGGING_HOST = "https://lumberjack.razorpay.com";
 // Direct uploads go to presigned addresses on the storage account's own host. That host is set only on the backend
 // and is not available to the frontend, so the account-wide wildcard stands in for it.
 const UPLOAD_HOSTS = ["https://*.r2.cloudflarestorage.com"];
@@ -107,7 +109,7 @@ const CSP_REPORT_ONLY = [
   ["media-src 'self' blob:", ...IMAGE_HOSTS].join(" "),
   "font-src 'self'",
   // The API, its socket, the storage bucket, direct uploads to it (presigned addresses) and Razorpay's API.
-  ["connect-src 'self'", API_ORIGIN, API_SOCKET, ...IMAGE_HOSTS, ...UPLOAD_HOSTS, RAZORPAY_HOSTS[1]].join(" "),
+  ["connect-src 'self'", API_ORIGIN, API_SOCKET, ...IMAGE_HOSTS, ...UPLOAD_HOSTS, RAZORPAY_HOSTS[1], RAZORPAY_LOGGING_HOST].join(" "),
   // The payment window, blog video players and the admin-set map on the contact page (a www.google.com/maps/embed
   // address, as the admin form's example shows).
   ["frame-src", ...RAZORPAY_HOSTS, "https://www.youtube-nocookie.com", "https://www.google.com"].join(" "),
