@@ -113,7 +113,8 @@ export default function AddressPicker({ sessionId, snapshot, onAddressApplied }:
   const activeFormMode: FormMode =
     formMode ?? (addresses && addresses.length === 0 ? "add" : null);
 
-  const applyAddressToSession = async (addr: SavedAddress | AddressFormValues) => {
+  // Returns whether the address was applied, so a caller can keep its form open when it was not.
+  const applyAddressToSession = async (addr: SavedAddress | AddressFormValues): Promise<boolean> => {
     setIsApplying(true);
     try {
       await updateSession(sessionId, {
@@ -132,12 +133,14 @@ export default function AddressPicker({ sessionId, snapshot, onAddressApplied }:
       setIsChanging(false);
       setFormMode(null);
       setEditingAddress(null);
+      return true;
     } catch (error) {
       console.error("Failed to apply address:", error);
       toast.error(getErrorMessage(error, "Failed to apply shipping address. Please try again."));
       // The order may have changed since this page was loaded (for example it was paid in
       // another tab): read it again so the screen shows what is true.
       if (getErrorCode(error) === "CONFLICT") await onAddressApplied();
+      return false;
     } finally {
       setIsApplying(false);
     }
@@ -201,8 +204,8 @@ export default function AddressPicker({ sessionId, snapshot, onAddressApplied }:
           : await createAddressAsync(toCreateAddressInput(values));
 
       // 2. Apply to session
-      await applyAddressToSession(saved);
-      closeForm();
+      // Kept open when applying failed, so what was typed is not lost.
+      if (await applyAddressToSession(saved)) closeForm();
     } catch (error) {
       console.error("Failed to save address:", error);
       toast.error("Failed to save address.");
