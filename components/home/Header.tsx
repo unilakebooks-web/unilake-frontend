@@ -205,6 +205,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
                 }}
                 className="hover:text-[#FFD54A] transition-colors duration-200 cursor-pointer p-1"
                 title="Profile"
+                aria-label="Profile"
               >
                 <User size={20} strokeWidth={2} />
               </button>
@@ -213,7 +214,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
                 <div className="absolute right-0 mt-3.5 w-48 bg-[#914A8C] border border-white/20 rounded-2xl shadow-xl z-50 py-1.5 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200 flex flex-col">
                   <div className="px-4 py-3 border-b border-white/10 flex flex-col gap-0.5">
                     <span className="text-sm font-semibold truncate text-white">{user.name}</span>
-                    <span className="text-xs text-white/60 truncate">{user.email}</span>
+                    <span className="text-xs text-white/85 truncate">{user.email}</span>
                   </div>
                   
                   <button
@@ -264,6 +265,9 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
             {/* min-w = the loaded width (flag + 2-letter code + chevron), so the Profile icon beside it does not move when the list arrives */}
             <button
                onClick={() => !isLoading && !isError && countries.length > 0 && setIsOpen(!isOpen)}
+               aria-label={selectedCountry ? `Country: ${selectedCountry.name}` : "Select country"}
+               aria-haspopup="true"
+               aria-expanded={isOpen}
                className={`flex items-center justify-center gap-2 min-w-[57px] sm:min-w-[89px] border border-white/80 rounded-full px-2.5 sm:px-3 py-1 text-[13px] hover:bg-white/10 transition-all font-medium select-none ${isLoading || isError || countries.length === 0 ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
             >
               {isLoading ? (
@@ -295,7 +299,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
                    >
                      <Image src={country.flagUrl} alt="" width={20} height={14} className="rounded-[2px]" />
                      <span className="font-medium flex-1">{country.name}</span>
-                     <span className="text-xs text-white/60 font-semibold">{country.code}</span>
+                     <span className="text-xs text-white/85 font-semibold">{country.code}</span>
                    </button>
                  ))}
                </div>
@@ -388,12 +392,13 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
           </div>
           <div className="flex flex-col">
             <span className="text-sm font-semibold truncate max-w-[150px]">Hi, {user?.name?.split(" ")[0] || "Guest"}</span>
-            <span className="text-[11px] text-white/60">{isAuthenticated ? "Welcome back!" : "Please login"}</span>
+            <span className="text-[11px] text-white/85">{isAuthenticated ? "Welcome back!" : "Please login"}</span>
           </div>
         </div>
         <button 
           onClick={() => setIsMobileMenuOpen(false)} 
           className="text-white p-2 hover:bg-white/10 rounded-full transition-colors cursor-pointer"
+          aria-label="Close menu"
         >
           <X size={20} />
         </button>
@@ -449,7 +454,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
               )}
               <button 
                 onClick={() => { logout(); setIsMobileMenuOpen(false); }} 
-                className="flex items-center gap-3.5 py-3 px-4 mt-2 text-white/70 hover:text-white hover:bg-white/10 rounded-xl transition-colors text-left w-full cursor-pointer"
+                className="flex items-center gap-3.5 py-3 px-4 mt-2 text-white/85 hover:text-white hover:bg-white/10 rounded-xl transition-colors text-left w-full cursor-pointer"
               >
                 <LogOut size={18} strokeWidth={2.5} />
                 <span className="font-medium text-sm">Logout</span>

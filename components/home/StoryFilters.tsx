@@ -136,7 +136,7 @@ export default function StoryFilters({ selected, onChange }: StoryFiltersProps) 
           >
             <span
               className={`font-extrabold text-[15px] md:text-base tracking-wide truncate max-w-[180px] sm:max-w-[220px] ${
-                isActive ? "text-white" : "text-[#7C5DFA]"
+                isActive ? "text-white" : "text-[#6A4BF0]"
               }`}
             >
               {pillText}
@@ -161,8 +161,8 @@ export default function StoryFilters({ selected, onChange }: StoryFiltersProps) 
                   className={`
                     w-full flex items-center justify-between gap-2 text-left px-4 py-2.5
                     text-sm font-medium transition-colors duration-150
-                    hover:bg-[#F9F8FF] hover:text-[#7C5DFA]
-                    ${!isActive ? "bg-[#F9F8FF] text-[#7C5DFA] font-bold" : "text-gray-600"}
+                    hover:bg-[#F9F8FF] hover:text-[#6A4BF0]
+                    ${!isActive ? "bg-[#F9F8FF] text-[#6A4BF0] font-bold" : "text-gray-600"}
                   `}
                 >
                   {filter.allLabel}
@@ -181,9 +181,9 @@ export default function StoryFilters({ selected, onChange }: StoryFiltersProps) 
                       w-full flex items-center justify-between gap-2 text-left px-4 py-2.5
                       text-sm font-medium
                       transition-colors duration-150
-                      hover:bg-[#F9F8FF] hover:text-[#7C5DFA]
+                      hover:bg-[#F9F8FF] hover:text-[#6A4BF0]
                       ${isSelected
-                        ? "bg-[#F9F8FF] text-[#7C5DFA] font-bold"
+                        ? "bg-[#F9F8FF] text-[#6A4BF0] font-bold"
                         : "text-gray-600"
                       }
                     `}

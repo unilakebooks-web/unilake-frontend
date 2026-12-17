@@ -49,7 +49,7 @@ export default async function BlogIndexPage() {
         {blogs.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 bg-white rounded-3xl shadow-sm border border-[#E5E7EB]">
             <p className="text-[#555555] font-medium text-lg">No posts available yet.</p>
-            <p className="text-gray-400 text-sm mt-2">Check back soon for new articles!</p>
+            <p className="text-gray-500 text-sm mt-2">Check back soon for new articles!</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
