@@ -114,9 +114,18 @@ export function resolveMrp(rule: { mrp: string | null; price: string }) {
   return { mrp, price, showMrp };
 }
 
+/** A Date for the admin formatters, or null for a missing, empty or unparseable value (shown as "-"). */
+function parseAdminDate(value: string | number | Date | null | undefined): Date | null {
+  if (value === null || value === undefined || value === "") return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
 /** Admin date and time in one fixed style, "1 Dec 2026, 2:53 am", instead of the browser's own default. */
-export function formatAdminDateTime(value: string | number | Date): string {
-  return new Date(value).toLocaleString("en-IN", {
+export function formatAdminDateTime(value: string | number | Date | null | undefined): string {
+  const date = parseAdminDate(value);
+  if (!date) return "-";
+  return date.toLocaleString("en-IN", {
     timeZone: "Asia/Kolkata",
     day: "numeric",
     month: "short",
@@ -128,8 +137,10 @@ export function formatAdminDateTime(value: string | number | Date): string {
 }
 
 /** Admin date alone, "1 Dec 2026". */
-export function formatAdminDate(value: string | number | Date): string {
-  return new Date(value).toLocaleDateString("en-IN", {
+export function formatAdminDate(value: string | number | Date | null | undefined): string {
+  const date = parseAdminDate(value);
+  if (!date) return "-";
+  return date.toLocaleDateString("en-IN", {
     timeZone: "Asia/Kolkata",
     day: "numeric",
     month: "short",
