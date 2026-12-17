@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { hankenGrotesk } from "@/app/fonts";
 import { submitPublicFeedback } from "@/app/actions/public";
 import { getErrorMessage } from "@/lib/utils";
@@ -42,6 +42,12 @@ export default function FeedbackForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // When the form appeared. Sent as an age so the server can drop a post sent
+  // faster than a person could type it.
+  const openedAt = useRef(0);
+  useEffect(() => {
+    openedAt.current = performance.now();
+  }, []);
 
   const handleFeedbackSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -70,7 +76,7 @@ export default function FeedbackForm({
     try {
       setIsSubmitting(true);
       setError(null);
-      await submitPublicFeedback({ name, message });
+      await submitPublicFeedback({ name, message, formAgeMs: Math.round(performance.now() - openedAt.current) });
       setIsSuccess(true);
       form.reset();
     } catch (err: unknown) {

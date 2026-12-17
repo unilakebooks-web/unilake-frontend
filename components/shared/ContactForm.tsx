@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { hankenGrotesk } from "@/app/fonts";
 import { submitContactEnquiry } from "@/app/actions/public";
 import { getErrorMessage } from "@/lib/utils";
@@ -43,6 +43,12 @@ export default function ContactForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // When the form appeared. Sent as an age so the server can drop a post sent
+  // faster than a person could type it.
+  const openedAt = useRef(0);
+  useEffect(() => {
+    openedAt.current = performance.now();
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -74,7 +80,7 @@ export default function ContactForm({
     try {
       setIsSubmitting(true);
       setError(null);
-      await submitContactEnquiry({ name, email, phone, message });
+      await submitContactEnquiry({ name, email, phone, message, formAgeMs: Math.round(performance.now() - openedAt.current) });
       setIsSuccess(true);
       form.reset();
     } catch (err: unknown) {
