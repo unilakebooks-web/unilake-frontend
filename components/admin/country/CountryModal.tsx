@@ -38,7 +38,6 @@ const ALLOWED_TYPES = [
   "image/jpeg",
   "image/jpg",
   "image/webp",
-  "image/svg+xml",
 ];
 
 export function CountryModal({
@@ -86,7 +85,7 @@ export function CountryModal({
 
     if (!ALLOWED_TYPES.includes(file.type.toLowerCase())) {
       setErrorMessage(
-        `Unsupported format (${file.type || "unknown"}). Only PNG, JPEG, WEBP, and SVG are accepted.`
+        `Unsupported format (${file.type || "unknown"}). Only PNG, JPEG or WEBP are accepted.`
       );
       setSelectedFile(null);
       if (previewUrl && !initialData?.flagUrl.includes(previewUrl)) {
@@ -222,7 +221,7 @@ export function CountryModal({
                   Click to upload flag
                 </p>
                 <p className="text-[12px] font-semibold text-[#914A8C]/80">
-                  PNG, JPEG, WEBP, or SVG
+                  PNG, JPEG or WEBP
                 </p>
               </div>
             ) : (
@@ -267,7 +266,7 @@ export function CountryModal({
             <input
               ref={fileInputRef}
               type="file"
-              accept=".png,.jpeg,.jpg,.webp,.svg"
+              accept=".png,.jpeg,.jpg,.webp"
               onChange={handleFileSelect}
               className="hidden"
               disabled={isSubmitting}
