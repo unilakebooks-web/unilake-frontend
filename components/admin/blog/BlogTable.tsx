@@ -3,7 +3,7 @@ import { Switch } from "@/components/ui/switch";
 import { Edit2, Trash2, FileText, Calendar } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
+import { cn, formatAdminDate } from "@/lib/utils";
 
 interface BlogTableProps {
   blogs: BlogListItem[];
@@ -71,11 +71,7 @@ export function BlogTable({ blogs, togglingId, onToggleStatus, onDelete }: BlogT
               <div className="flex items-center gap-4 mt-2 flex-wrap">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-gray-400">
                   <Calendar className="w-3.5 h-3.5" />
-                  {new Date(blog.createdAt).toLocaleDateString(undefined, { 
-                    year: 'numeric', 
-                    month: 'short', 
-                    day: 'numeric' 
-                  })}
+                  {formatAdminDate(blog.createdAt)}
                 </div>
                 
                 {blog.tags && blog.tags.length > 0 && (

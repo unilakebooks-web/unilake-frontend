@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { useUpdateHeroImageAlt } from "@/hooks/useSeo";
-import { getErrorMessage } from "@/lib/utils";
+import { formatAdminDate, getErrorMessage } from "@/lib/utils";
 import { Loader2, Trash2, Calendar, Eye, EyeOff, Save } from "lucide-react";
 
 interface HeroSlideCardProps {
@@ -44,11 +44,7 @@ export function HeroSlideCard({
     }
   };
 
-  const formattedDate = new Date(heroImage.createdAt).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
+  const formattedDate = formatAdminDate(heroImage.createdAt);
 
   return (
     <div className="group relative bg-white rounded-3xl border border-[#914A8C]/20 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 flex flex-col">

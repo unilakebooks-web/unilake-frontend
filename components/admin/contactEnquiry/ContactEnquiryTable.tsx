@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { formatAdminDate } from "@/lib/utils";
 import { ContactEnquiry, ContactEnquiryStatus } from "@/app/types/contactEnquiry";
 import {
   Mail,
@@ -53,11 +54,7 @@ export function ContactEnquiryTable({
     <div className="space-y-3">
       {enquiries.map((item) => {
         const isExpanded = expandedId === item.id;
-        const date = new Date(item.createdAt).toLocaleDateString("en-US", {
-          month: "short",
-          day: "numeric",
-          year: "numeric",
-        });
+        const date = formatAdminDate(item.createdAt);
 
         return (
           <div

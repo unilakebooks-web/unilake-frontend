@@ -117,6 +117,7 @@ export function resolveMrp(rule: { mrp: string | null; price: string }) {
 /** Admin date and time in one fixed style, "1 Dec 2026, 2:53 am", instead of the browser's own default. */
 export function formatAdminDateTime(value: string | number | Date): string {
   return new Date(value).toLocaleString("en-IN", {
+    timeZone: "Asia/Kolkata",
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -129,6 +130,7 @@ export function formatAdminDateTime(value: string | number | Date): string {
 /** Admin date alone, "1 Dec 2026". */
 export function formatAdminDate(value: string | number | Date): string {
   return new Date(value).toLocaleDateString("en-IN", {
+    timeZone: "Asia/Kolkata",
     day: "numeric",
     month: "short",
     year: "numeric",
