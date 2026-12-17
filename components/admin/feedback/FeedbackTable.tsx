@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Feedback, FeedbackStatus } from "@/app/types/feedback";
 import { MessageSquare, Trash2, ChevronDown, ChevronUp } from "lucide-react";
+import { formatAdminDate } from "@/lib/utils";
 
 interface FeedbackTableProps {
   feedbacks: Feedback[];
@@ -46,11 +47,7 @@ export function FeedbackTable({
     <div className="space-y-3">
       {feedbacks.map((item) => {
         const isExpanded = expandedId === item.id;
-        const date = new Date(item.createdAt).toLocaleDateString("en-US", {
-          month: "short",
-          day: "numeric",
-          year: "numeric",
-        });
+        const date = formatAdminDate(item.createdAt);
 
         return (
           <div

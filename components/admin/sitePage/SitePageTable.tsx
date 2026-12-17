@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Loader2, Pencil, FileText } from "lucide-react";
+import { formatAdminDate } from "@/lib/utils";
 import { Switch } from "@/components/ui/switch";
 import {
   SITE_PAGE_ROUTES,
@@ -17,11 +18,7 @@ interface SitePageTableProps {
 
 function formatDate(value: string | null): string {
   if (!value) return "-";
-  return new Date(value).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  return formatAdminDate(value);
 }
 
 export function SitePageTable({

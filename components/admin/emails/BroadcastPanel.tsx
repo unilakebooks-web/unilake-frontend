@@ -24,7 +24,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { getErrorMessage } from "@/lib/utils";
+import { formatAdminDate, formatAdminDateTime, getErrorMessage } from "@/lib/utils";
 import { Field, card, inputClass } from "./EmailField";
 import {
   BROADCAST_BUTTON_TEXT_MAX,
@@ -149,6 +149,7 @@ function BroadcastEditor({
   const [seededFor, setSeededFor] = useState<string | null>(null);
   const [showPreview, setShowPreview] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [shown, setShown] = useState<string[]>([]);
   const preview = useBroadcastPreview(id, showPreview);
 
@@ -252,12 +253,13 @@ function BroadcastEditor({
 
   const onDelete = async () => {
     if (id === null) return;
-    if (!window.confirm("Delete this draft? This cannot be undone.")) return;
     try {
       await remove.mutateAsync(id);
+      setDeleteOpen(false);
       toast.success("Draft deleted");
       onClose();
     } catch (err: unknown) {
+      setDeleteOpen(false);
       toast.error(getErrorMessage(err, "Could not delete."));
     }
   };
@@ -399,10 +401,10 @@ function BroadcastEditor({
           <p className="text-xs text-neutral-500 mt-1">
             Created by {saved.createdByEmail}
             {saved.sendStartedAt
-              ? `, started ${new Date(saved.sendStartedAt).toLocaleString()}`
+              ? `, started ${formatAdminDateTime(saved.sendStartedAt)}`
               : ""}
             {saved.finishedAt
-              ? `, finished ${new Date(saved.finishedAt).toLocaleString()}`
+              ? `, finished ${formatAdminDateTime(saved.finishedAt)}`
               : ""}
             .
           </p>
@@ -474,7 +476,7 @@ function BroadcastEditor({
             </Button>
             <Button
               variant="ghost"
-              onClick={onDelete}
+              onClick={() => setDeleteOpen(true)}
               disabled={remove.isPending}
               className="rounded-xl h-10 text-red-700"
             >
@@ -569,6 +571,36 @@ function BroadcastEditor({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete this draft?</DialogTitle>
+            <DialogDescription>This cannot be undone.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="ghost"
+              onClick={() => setDeleteOpen(false)}
+              className="rounded-xl"
+            >
+              Keep it
+            </Button>
+            <Button
+              onClick={onDelete}
+              disabled={remove.isPending}
+              className="rounded-xl bg-red-600 hover:bg-red-700 text-white"
+            >
+              {remove.isPending ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Trash2 className="w-4 h-4 mr-2" />
+              )}
+              Delete draft
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -633,7 +665,7 @@ export function BroadcastPanel() {
                     ? "Not sent yet"
                     : `${b.sentCount} sent of ${b.recipientCount}`}{" "}
                   · {b.createdByEmail} ·{" "}
-                  {new Date(b.createdAt).toLocaleDateString()}
+                  {formatAdminDate(b.createdAt)}
                 </p>
               </button>
             </li>

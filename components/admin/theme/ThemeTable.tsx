@@ -2,6 +2,7 @@
 
 import { Theme } from "@/app/types/theme";
 import { Palette, Pencil, Trash2 } from "lucide-react";
+import { formatAdminDate } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
 interface ThemeTableProps {
@@ -58,18 +59,10 @@ export function ThemeTable({
             >
               <td className="p-4 font-bold text-neutral-800">{theme.name}</td>
               <td className="p-4 text-neutral-600 text-sm">
-                {new Date(theme.createdAt).toLocaleDateString(undefined, {
-                  year: "numeric",
-                  month: "short",
-                  day: "numeric",
-                })}
+                {formatAdminDate(theme.createdAt)}
               </td>
               <td className="p-4 text-neutral-600 text-sm">
-                {new Date(theme.updatedAt).toLocaleDateString(undefined, {
-                  year: "numeric",
-                  month: "short",
-                  day: "numeric",
-                })}
+                {formatAdminDate(theme.updatedAt)}
               </td>
               <td className="p-4 text-right">
                 <div className="flex items-center justify-end gap-2">

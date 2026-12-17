@@ -14,7 +14,7 @@ import { useSessionPreview } from "@/hooks/useSessionPreview";
 import { useDiscardSample } from "@/hooks/useSamples";
 import { SampleDiscardDialog } from "./SampleDiscardDialog";
 import { downloadSamplePdf } from "@/app/actions/sample";
-import { getErrorMessage } from "@/lib/utils";
+import { formatAdminDateTime, getErrorMessage } from "@/lib/utils";
 import { MAX_SAMPLE_VERSIONS, estimateSampleCost } from "./sampleConfig";
 
 interface SampleWorkspaceProps {
@@ -147,7 +147,7 @@ export function SampleWorkspace({ sessionId, onClose }: SampleWorkspaceProps) {
           <p className="text-xs font-semibold text-[#914A8C]/75">
             {expired
               ? "This sample has ended."
-              : `Files are deleted after ${new Date(snapshot.expiresAt).toLocaleString()}. Download the PDF before then.`}
+              : `Files are deleted after ${formatAdminDateTime(snapshot.expiresAt)}. Download the PDF before then.`}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

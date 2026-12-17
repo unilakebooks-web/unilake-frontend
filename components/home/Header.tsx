@@ -174,8 +174,9 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
           ))}
           {/* Staff only (Master admin or sub-admin), and only once the sign-in check has finished. It is placed to the right of the row, out of the
               flow, so its arrival does not move the links the visitor may already be aiming at. Below 2xl there is no
-              room beside the icons on the right, so the profile menu has the same link there. */}
-          {!loading && isStaff(user?.role) && (
+              room beside the icons on the right, so the profile menu has the same link there. The browser check keeps the
+              server page and the first browser render the same, as the sign-in state is only known in the browser. */}
+          {isBrowser && !loading && isStaff(user?.role) && (
             <li className={`${isActive("/admin") ? "text-[#FFD54A]" : "hover:text-[#FFD54A]"} cursor-pointer transition-colors duration-200 hidden 2xl:block absolute left-full top-1/2 -translate-y-1/2 ml-10`}>
               <Link href="/admin">Dashboard</Link>
             </li>
@@ -434,7 +435,9 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
                 <Settings size={18} strokeWidth={2.5} />
                 <span className="font-medium text-sm">Dashboard</span>
               </Link>
-              {isStaff(user?.role) && (
+              {/* The mobile menu is always in the page markup, off-canvas, so this needs the browser check too: without it the server
+                  and the browser can disagree on sign-in state, which can show as a hydration warning. */}
+              {isBrowser && isStaff(user?.role) && (
                 <Link 
                   href="/admin" 
                   onClick={() => setIsMobileMenuOpen(false)}

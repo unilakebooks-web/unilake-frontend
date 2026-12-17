@@ -1,9 +1,12 @@
+import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUpDown, BookOpen, Plus } from "lucide-react";
+import { ArrowUpDown, BookOpen, Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function ComicListPageHeader() {
   const router = useRouter();
+  // The new-comic page is a dynamic route, so the first click waits on the server; show it straight away.
+  const [isOpeningNew, startOpeningNew] = useTransition();
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-2">
@@ -31,10 +34,11 @@ export function ComicListPageHeader() {
           Arrange Books
         </Button>
         <Button
-          onClick={() => router.push("/admin/comics/new")}
+          disabled={isOpeningNew}
+          onClick={() => startOpeningNew(() => router.push("/admin/comics/new"))}
           className="rounded-xl bg-[#914A8C] hover:bg-[#7a3e75] text-white shadow-sm font-semibold h-11 px-5 transition-all active:scale-95"
         >
-          <Plus className="w-5 h-5 mr-2" />
+          {isOpeningNew ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : <Plus className="w-5 h-5 mr-2" />}
           Add Comic
         </Button>
       </div>

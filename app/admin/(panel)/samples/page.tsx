@@ -8,6 +8,7 @@ import { useSamples } from "@/hooks/useSamples";
 import { SampleCreateCard } from "@/components/admin/sample/SampleCreateCard";
 import { SampleWorkspace } from "@/components/admin/sample/SampleWorkspace";
 import { SAMPLE_TTL_HOURS } from "@/components/admin/sample/sampleConfig";
+import { formatAdminDateTime } from "@/lib/utils";
 
 export default function SamplesPage() {
   const { data, isLoading, error } = useSamples();
@@ -80,7 +81,7 @@ export default function SamplesPage() {
                 <p className="text-xs font-semibold text-[#914A8C]/70">
                   {s.pageCount} page{s.pageCount === 1 ? "" : "s"} ·{" "}
                   {s.isLive
-                    ? `ends ${new Date(s.expiresAt).toLocaleString()}`
+                    ? `ends ${formatAdminDateTime(s.expiresAt)}`
                     : "ended, files are being deleted"}
                 </p>
               </div>
