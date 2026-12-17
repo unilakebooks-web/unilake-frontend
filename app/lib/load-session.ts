@@ -41,6 +41,12 @@ function isNotFound(error: unknown): boolean {
   return code === "NOT_FOUND";
 }
 
+// Same names as proxy.ts: the secure one in production, the plain one in local development.
+const LOGIN_COOKIE_NAMES = [
+  "__Secure-better-auth.session_token",
+  "better-auth.session_token",
+];
+
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function loadSessionWithRetry(
@@ -51,7 +57,12 @@ export async function loadSessionWithRetry(
 
   // The visitor's own login cookie goes along, so the owner of the session gets their saved address
   // and email back; anyone else gets those fields empty.
-  const cookie = (await cookies()).toString();
+  // Only the login cookie is forwarded, not every cookie the browser holds.
+  const cookieStore = await cookies();
+  const cookie = LOGIN_COOKIE_NAMES.flatMap((name) => {
+    const value = cookieStore.get(name)?.value;
+    return value ? [`${name}=${encodeURIComponent(value)}`] : [];
+  }).join("; ");
 
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     try {
