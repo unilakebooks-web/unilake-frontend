@@ -7,7 +7,7 @@ import softcoverPicture from "@/public/assets/home_page/new_softcover.png";
 import hardcoverPicture from "@/public/assets/home_page/hardcover.jpeg";
 
 import { Check, Loader2 } from "lucide-react";
-import { resolveMrp } from "@/lib/utils";
+import { formatPrice, resolveMrp } from "@/lib/utils";
 import type { CoverFormat } from "@/hooks/useCheckoutFlow";
 
 /**
@@ -85,7 +85,7 @@ const SIZES = {
   },
   compact: {
     container:
-      "max-w-[560px] py-2.5 px-3 rounded-[20px] border-[3px] shadow-[6px_6px_0px_#403A8B] md:max-w-[860px] md:flex-row md:flex-wrap md:justify-center md:gap-x-5 md:gap-y-1 md:py-2",
+      "max-w-[560px] py-2.5 px-3 rounded-[20px] border-[3px] shadow-[6px_6px_0px_#403A8B] md:max-w-[860px] md:flex-row md:flex-wrap md:items-center md:justify-center md:gap-x-3 md:gap-y-1 md:py-2 lg:gap-x-5",
     heading: "text-sm md:text-lg leading-tight",
     // Phone sizes (unprefixed) are budgeted for a 360px-wide screen: after the
     // bar's and section's padding, each card gets ~117px, split into a 44px
@@ -98,15 +98,15 @@ const SIZES = {
     badge: "-top-2 -right-2 w-4 h-4 sm:w-5 sm:h-5",
     badgeIcon: 10,
     tagline: "text-[9px] sm:text-[10px] sm:whitespace-nowrap text-center mb-0.5",
-    picture: "w-[44px] sm:w-[84px] rounded-md",
+    picture: "w-[44px] sm:w-[84px] md:w-[64px] lg:w-[84px] rounded-md",
     right: "gap-1",
-    name: "text-[11px] tracking-normal sm:text-base sm:tracking-wide",
+    name: "text-[11px] tracking-normal sm:text-base sm:tracking-wide md:text-sm lg:text-base lg:tracking-wide",
     mrp: "text-[10px] sm:text-xs mb-0.5",
     price: "text-sm sm:text-lg",
     choose: "text-[9px] sm:text-[10px]",
     warning: "mb-2 px-3 py-1 text-[11px]",
     button:
-      "px-4 py-1.5 text-sm max-w-[240px] shadow-[0px_3px_0px_#BF8902,0px_6px_14px_rgba(62,65,155,0.4)] active:translate-y-[3px] md:w-auto md:max-w-none md:px-6",
+      "px-4 py-1.5 text-sm max-w-[240px] shadow-[0px_3px_0px_#BF8902,0px_6px_14px_rgba(62,65,155,0.4)] active:translate-y-[3px] md:w-auto md:max-w-none md:px-4 md:text-xs md:tracking-normal lg:px-6 lg:text-sm lg:tracking-wide",
     spinner: 16,
   },
 } as const;
@@ -149,7 +149,7 @@ export default function PricingSection({
   onCheckout,
   locked = false,
 }: PricingSectionProps) {
-  const { isLoaded, softcoverRule, hardcoverRule, currencySymbol } =
+  const { isLoaded, softcoverRule, hardcoverRule, currencyCode } =
     useCoverPricing(comicId);
 
   if (!isLoaded) return null;
@@ -170,11 +170,11 @@ export default function PricingSection({
       <div className="flex flex-col items-center">
         {showMrp && (
           <span className={`${s.mrp} text-gray-500 line-through leading-none whitespace-nowrap`}>
-            {currencySymbol} {mrp.toLocaleString("en-IN")}
+            {formatPrice(String(mrp), currencyCode)}
           </span>
         )}
         <span className={`${s.price} font-bold leading-none whitespace-nowrap`}>
-          {currencySymbol} {price.toLocaleString("en-IN")}
+          {formatPrice(String(price), currencyCode)}
         </span>
       </div>
     );

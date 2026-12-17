@@ -29,5 +29,7 @@ export function useCoverPricing(comicId: string) {
     softcoverRule: countryPricing.find((r) => r.coverType === "SOFTCOVER"),
     hardcoverRule: countryPricing.find((r) => r.coverType === "HARDCOVER"),
     currencySymbol: getCurrencySymbol(),
+    /** Currency code of the selected country, for `formatPrice`. */
+    currencyCode: selectedCountry?.currencyCode ?? "",
   };
 }
