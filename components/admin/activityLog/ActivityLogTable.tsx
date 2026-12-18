@@ -1,18 +1,21 @@
 import type { StaffActivityEntry } from "@/app/types/staffActivityLog";
-import { Button } from "@/components/ui/button";
 import { cn, formatAdminDateTime } from "@/lib/utils";
 
 function StatusBadge({ status }: { status: number }) {
+  const closedEarly = status === 499;
   return (
     <span
+      title={closedEarly ? "The browser disconnected before the response finished" : undefined}
       className={cn(
         "inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap",
-        status < 400
-          ? "bg-green-50 text-green-700 border-green-200"
-          : "bg-red-50 text-red-700 border-red-200"
+        closedEarly
+          ? "bg-neutral-100 text-neutral-600 border-neutral-200"
+          : status < 400
+            ? "bg-green-50 text-green-700 border-green-200"
+            : "bg-red-50 text-red-700 border-red-200"
       )}
     >
-      {status}
+      {closedEarly ? "Closed early" : status}
     </span>
   );
 }
@@ -35,26 +38,13 @@ function EmptyBox({ children }: { children: React.ReactNode }) {
 
 export function ActivityLogTable({
   entries,
-  total,
   hasFilters,
-  onFirstPage,
 }: {
   entries: StaffActivityEntry[];
-  total: number;
   hasFilters: boolean;
-  onFirstPage: () => void;
 }) {
   if (entries.length === 0) {
-    if (total > 0) {
-      return (
-        <EmptyBox>
-          <p className="mb-3">This page is empty.</p>
-          <Button type="button" variant="outline" onClick={onFirstPage} className="rounded-xl">
-            Go to page 1
-          </Button>
-        </EmptyBox>
-      );
-    }
+    // A page past the last one is reset to page 1 by the page itself, so only the two real empty states remain.
     if (!hasFilters) return <EmptyBox>No admin actions have been recorded yet.</EmptyBox>;
     return (
       <EmptyBox>
@@ -107,9 +97,10 @@ export function ActivityLogTable({
                           {TARGET_LABELS[key] ?? key}: {value}
                         </div>
                       ))}
-                    {entry.targets.oldEmailMasked && entry.targets.newEmailMasked && (
+                    {(entry.targets.oldEmailMasked || entry.targets.newEmailMasked) && (
                       <div>
-                        Email: {entry.targets.oldEmailMasked} to {entry.targets.newEmailMasked}
+                        Email: {entry.targets.oldEmailMasked ?? "(none)"} to{" "}
+                        {entry.targets.newEmailMasked ?? "(none)"}
                       </div>
                     )}
                     {entry.targets.newRole && <div>New role: {entry.targets.newRole}</div>}

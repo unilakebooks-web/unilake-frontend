@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import {
@@ -32,12 +32,17 @@ export function ChangeNotificationEmailDialog({
   currentEmail: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Called when the backend refuses because the order was cancelled meanwhile. */
-  onOrderCancelled?: () => void;
+  /** Called when the backend refuses because the order changed meanwhile; the dialog closes once it resolves. */
+  onOrderCancelled?: () => void | Promise<void>;
 }) {
   const { mutateAsync, isPending } = useChangeNotificationEmail(orderId);
   const [email, setEmail] = useState(currentEmail ?? "");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  // The input is disabled while saving, which drops focus; bring it back when a save fails.
+  useEffect(() => {
+    if (errorMessage && !isPending) inputRef.current?.focus();
+  }, [errorMessage, isPending]);
   const trimmed = email.trim();
   const invalid = !LOOKS_LIKE_EMAIL.test(trimmed);
   const unchanged = trimmed.toLowerCase() === (currentEmail ?? "").trim().toLowerCase();
@@ -56,9 +61,9 @@ export function ChangeNotificationEmailDialog({
       const afterDash = raw.split(/\s[-\u2013\u2014]\s/).slice(1).join(" ").replace(/^\w+:\s*/, "");
       const message = afterDash.trim() || raw;
       if (getErrorCode(err) === "CONFLICT") {
-        // The order was cancelled meanwhile: the button is gone, so close and let the page move focus.
+        // The order changed meanwhile: close and let the page decide where focus goes.
         toast.error(message);
-        onOrderCancelled?.();
+        await onOrderCancelled?.();
         onOpenChange(false);
         return;
       }
@@ -94,6 +99,7 @@ export function ChangeNotificationEmailDialog({
           </Label>
           <Input
             id="notification-email"
+            ref={inputRef}
             type="email"
             value={email}
             disabled={isPending}

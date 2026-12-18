@@ -32,7 +32,7 @@ export interface StaffActivityStaff {
 }
 
 export interface StaffActivityResponse {
-  /** Every Master admin and sub-admin, for the staff filter. */
+  /** Everyone who appears in the log, including demoted and removed accounts, for the staff filter. */
   staff: StaffActivityStaff[];
   entries: StaffActivityEntry[];
   pagination: StaffActivityPagination;

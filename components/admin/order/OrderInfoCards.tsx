@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { format } from "date-fns";
+import { useQueryClient } from "@tanstack/react-query";
 import { CreditCard, FileText, MapPin, Pencil, Sparkles, User } from "lucide-react";
 import type { AdminOrderDetail } from "@/app/types/order";
 import { SentToPrinterControl } from "./SentToPrinterControl";
@@ -59,6 +60,7 @@ export function OrderInfoCards({ order }: { order: AdminOrderDetail }) {
 
   // Focus goes back to the Change email button on every way of closing; if the order was cancelled
   // the button is gone, so it goes to the page heading instead.
+  const queryClient = useQueryClient();
   const emailTriggerRef = useRef<HTMLButtonElement>(null);
   const focusAfterClose = useRef<"trigger" | "cancelled" | null>(null);
   useEffect(() => {
@@ -67,7 +69,7 @@ export function OrderInfoCards({ order }: { order: AdminOrderDetail }) {
     const trigger = emailTriggerRef.current;
     if (trigger && trigger.isConnected && order.status !== "CANCELLED") {
       trigger.focus();
-      if (mode === "trigger") focusAfterClose.current = null;
+      focusAfterClose.current = null;
       return;
     }
     const heading = document.querySelector("h1");
@@ -114,8 +116,11 @@ export function OrderInfoCards({ order }: { order: AdminOrderDetail }) {
               if (!next && focusAfterClose.current === null) focusAfterClose.current = "trigger";
               setEmailOpen(next);
             }}
-            onOrderCancelled={() => {
-              focusAfterClose.current = "cancelled";
+            onOrderCancelled={async () => {
+              // A refusal also happens when the order moved to another status, so look at the fresh order.
+              await queryClient.refetchQueries({ queryKey: ["admin-order", order.id] });
+              const fresh = queryClient.getQueryData<AdminOrderDetail>(["admin-order", order.id]);
+              focusAfterClose.current = fresh?.status === "CANCELLED" ? "cancelled" : "trigger";
             }}
           />
         )}

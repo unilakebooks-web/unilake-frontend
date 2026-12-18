@@ -90,9 +90,7 @@ export default function ActivityLogPage() {
             <>
               <ActivityLogTable
                 entries={data.entries}
-                total={data.pagination.total}
                 hasFilters={Object.values(filters).some(Boolean)}
-                onFirstPage={() => setPage(1)}
               />
               <OrderPagination
                 pagination={data.pagination}
