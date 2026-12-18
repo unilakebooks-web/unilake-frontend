@@ -44,6 +44,10 @@ export default function ActivityLogPage() {
     pageSize: PAGE_SIZE,
   });
 
+  // A page past the last one (rows were removed, or a filter narrowed the log) goes back to page 1.
+  const pastLastPage = !!data && data.entries.length === 0 && data.pagination.total > 0 && page > 1;
+  if (pastLastPage) setPage(1);
+
   // Kept between loads so the staff filter does not empty while a new page is fetched.
   const [staff, setStaff] = useState<StaffActivityStaff[]>([]);
   if (data && data.staff !== staff) setStaff(data.staff);
@@ -65,30 +69,40 @@ export default function ActivityLogPage() {
 
       {isLoading ? (
         <ActivityLogSkeleton />
-      ) : error ? (
-        <div className="bg-red-50 border border-red-200 rounded-3xl p-8 text-center text-red-800 flex flex-col items-center">
-          <AlertCircle className="w-10 h-10 text-red-500 mb-3" />
-          <h3 className="font-bold text-lg mb-1">Failed to load the activity log</h3>
-          <p className="text-sm text-red-600 mb-5">
-            {(error as { message?: string })?.message || "Network error"}
-          </p>
-          <Button
-            onClick={() => refetch()}
-            className="rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold"
-          >
-            Try Again
-          </Button>
-        </div>
-      ) : data ? (
+      ) : (
         <>
-          <ActivityLogTable entries={data.entries} />
-          <OrderPagination
-            pagination={data.pagination}
-            onPageChange={setPage}
-            itemLabel="actions"
-          />
+          {error && (
+            <div className="bg-red-50 border border-red-200 rounded-3xl p-8 text-center text-red-800 flex flex-col items-center">
+              <AlertCircle className="w-10 h-10 text-red-500 mb-3" />
+              <h3 className="font-bold text-lg mb-1">Failed to load the activity log</h3>
+              <p className="text-sm text-red-600 mb-5">
+                {(error as { message?: string })?.message || "Network error"}
+              </p>
+              <Button
+                onClick={() => refetch()}
+                className="rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold"
+              >
+                Try Again
+              </Button>
+            </div>
+          )}
+          {data && (
+            <>
+              <ActivityLogTable
+                entries={data.entries}
+                total={data.pagination.total}
+                hasFilters={Object.values(filters).some(Boolean)}
+                onFirstPage={() => setPage(1)}
+              />
+              <OrderPagination
+                pagination={data.pagination}
+                onPageChange={setPage}
+                itemLabel="actions"
+              />
+            </>
+          )}
         </>
-      ) : null}
+      )}
     </div>
   );
 }

@@ -15,6 +15,10 @@ import type { StaffActivityFilters, StaffActivityStaff } from "@/app/types/staff
 
 type Filters = Omit<StaffActivityFilters, "page" | "pageSize">;
 
+function staffLabel(person?: StaffActivityStaff) {
+  return person ? person.name || person.email || "Removed account" : "Staff member";
+}
+
 // The staff list comes with the log itself: loading the account list here would add rows to the log
 // every time the page is opened.
 export function ActivityLogFilters({
@@ -52,7 +56,7 @@ export function ActivityLogFilters({
             {(value: string) =>
               value === "ALL"
                 ? "All staff"
-                : (staff.find((person) => person.id === value)?.name ?? "Staff member")
+                : staffLabel(staff.find((person) => person.id === value))
             }
           </SelectValue>
         </SelectTrigger>
@@ -60,7 +64,7 @@ export function ActivityLogFilters({
           <SelectItem value="ALL">All staff</SelectItem>
           {staff.map((person) => (
             <SelectItem key={person.id} value={person.id}>
-              {person.name || person.email}
+              {staffLabel(person)}
             </SelectItem>
           ))}
         </SelectContent>
@@ -74,24 +78,27 @@ export function ActivityLogFilters({
         className="h-10 w-full sm:w-[300px] rounded-xl bg-white border-neutral-200"
       />
 
-      <div className="flex items-center gap-2 w-full sm:w-auto">
-        <Input
-          type="date"
-          value={from}
-          max={to || undefined}
-          onChange={(e) => setFrom(e.target.value)}
-          aria-label="From date"
-          className="h-10 rounded-xl bg-white border-neutral-200"
-        />
-        <span className="text-sm text-neutral-500">to</span>
-        <Input
-          type="date"
-          value={to}
-          min={from || undefined}
-          onChange={(e) => setTo(e.target.value)}
-          aria-label="To date"
-          className="h-10 rounded-xl bg-white border-neutral-200"
-        />
+      <div className="w-full sm:w-auto">
+        <div className="flex items-center gap-2">
+          <Input
+            type="date"
+            value={from}
+            max={to || undefined}
+            onChange={(e) => setFrom(e.target.value)}
+            aria-label="From date"
+            className="h-10 rounded-xl bg-white border-neutral-200"
+          />
+          <span className="text-sm text-neutral-500">to</span>
+          <Input
+            type="date"
+            value={to}
+            min={from || undefined}
+            onChange={(e) => setTo(e.target.value)}
+            aria-label="To date"
+            className="h-10 rounded-xl bg-white border-neutral-200"
+          />
+        </div>
+        <p className="text-[11px] text-neutral-500 mt-1">Dates are Indian time (IST)</p>
       </div>
 
       {hasActiveFilters && (

@@ -1,4 +1,5 @@
 import type { StaffActivityEntry } from "@/app/types/staffActivityLog";
+import { Button } from "@/components/ui/button";
 import { cn, formatAdminDateTime } from "@/lib/utils";
 
 function StatusBadge({ status }: { status: number }) {
@@ -16,12 +17,50 @@ function StatusBadge({ status }: { status: number }) {
   );
 }
 
-export function ActivityLogTable({ entries }: { entries: StaffActivityEntry[] }) {
+const TARGET_LABELS: Record<string, string> = {
+  orderId: "Order",
+  userId: "User",
+  couponId: "Coupon",
+};
+
+function EmptyBox({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="bg-white/70 rounded-3xl border border-[#914A8C]/15 p-10 text-center text-sm text-neutral-500">
+      {children}
+    </div>
+  );
+}
+
+export function ActivityLogTable({
+  entries,
+  total,
+  hasFilters,
+  onFirstPage,
+}: {
+  entries: StaffActivityEntry[];
+  total: number;
+  hasFilters: boolean;
+  onFirstPage: () => void;
+}) {
   if (entries.length === 0) {
+    if (total > 0) {
+      return (
+        <EmptyBox>
+          <p className="mb-3">This page is empty.</p>
+          <Button type="button" variant="outline" onClick={onFirstPage} className="rounded-xl">
+            Go to page 1
+          </Button>
+        </EmptyBox>
+      );
+    }
+    if (!hasFilters) return <EmptyBox>No admin actions have been recorded yet.</EmptyBox>;
     return (
-      <div className="bg-white/70 rounded-3xl border border-[#914A8C]/15 p-10 text-center text-sm text-neutral-500">
-        No actions match these filters.
-      </div>
+      <EmptyBox>
+        <p>No actions match these filters.</p>
+        <p className="text-xs mt-1">
+          The route filter must match exactly, like /coupons/:id/status.
+        </p>
+      </EmptyBox>
     );
   }
 
@@ -57,9 +96,21 @@ export function ActivityLogTable({ entries }: { entries: StaffActivityEntry[] })
                 <span className="font-mono text-xs text-neutral-600 break-all">{entry.route}</span>
               </td>
               <td className="px-4 py-3 font-mono text-xs text-neutral-600 break-all">
-                {entry.targets
-                  ? Object.values(entry.targets).join(", ")
-                  : <span className="text-neutral-400">-</span>}
+                {entry.targets &&
+                  Object.entries(entry.targets).map(([key, value]) => (
+                    <div key={key}>
+                      {TARGET_LABELS[key] ?? key}: {value}
+                    </div>
+                  ))}
+                {entry.oldEmailMasked && entry.newEmailMasked && (
+                  <div>
+                    Email: {entry.oldEmailMasked} to {entry.newEmailMasked}
+                  </div>
+                )}
+                {entry.newRole && <div>New role: {entry.newRole}</div>}
+                {!entry.targets &&
+                  !(entry.oldEmailMasked && entry.newEmailMasked) &&
+                  !entry.newRole && <span className="text-neutral-400">-</span>}
               </td>
               <td className="px-4 py-3">
                 <StatusBadge status={entry.status} />

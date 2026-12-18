@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { format } from "date-fns";
 import { CreditCard, FileText, MapPin, Pencil, Sparkles, User } from "lucide-react";
 import type { AdminOrderDetail } from "@/app/types/order";
@@ -57,6 +57,27 @@ export function OrderInfoCards({ order }: { order: AdminOrderDetail }) {
   const [emailOpen, setEmailOpen] = useState(false);
   const addressState = order.addressEditable;
 
+  // Focus goes back to the Change email button on every way of closing; if the order was cancelled
+  // the button is gone, so it goes to the page heading instead.
+  const emailTriggerRef = useRef<HTMLButtonElement>(null);
+  const focusAfterClose = useRef<"trigger" | "cancelled" | null>(null);
+  useEffect(() => {
+    const mode = focusAfterClose.current;
+    if (emailOpen || !mode) return;
+    const trigger = emailTriggerRef.current;
+    if (trigger && trigger.isConnected && order.status !== "CANCELLED") {
+      trigger.focus();
+      if (mode === "trigger") focusAfterClose.current = null;
+      return;
+    }
+    const heading = document.querySelector("h1");
+    if (heading) {
+      heading.setAttribute("tabindex", "-1");
+      heading.focus();
+    }
+    focusAfterClose.current = null;
+  }, [emailOpen, order.status]);
+
   const addressLines = [
     shipping.line1,
     shipping.line2,
@@ -77,6 +98,7 @@ export function OrderInfoCards({ order }: { order: AdminOrderDetail }) {
             type="button"
             size="sm"
             variant="outline"
+            ref={emailTriggerRef}
             onClick={() => setEmailOpen(true)}
             className="rounded-lg"
           >
@@ -88,7 +110,13 @@ export function OrderInfoCards({ order }: { order: AdminOrderDetail }) {
             orderId={order.id}
             currentEmail={customer.notificationEmail}
             open
-            onOpenChange={setEmailOpen}
+            onOpenChange={(next) => {
+              if (!next && focusAfterClose.current === null) focusAfterClose.current = "trigger";
+              setEmailOpen(next);
+            }}
+            onOrderCancelled={() => {
+              focusAfterClose.current = "cancelled";
+            }}
           />
         )}
         {/* Who paid, deliberately distinct from who receives - they differ on gifts. */}

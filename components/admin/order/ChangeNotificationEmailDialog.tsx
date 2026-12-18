@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useChangeNotificationEmail } from "@/hooks/useOrders";
-import { getErrorMessage } from "@/lib/utils";
+import { getErrorCode, getErrorMessage } from "@/lib/utils";
 
 // ⚠️ A quick check only; the backend (changeNotificationEmailBodySchema in validators/order.schema.ts)
 // decides, and its message is shown when it refuses.
@@ -26,25 +26,43 @@ export function ChangeNotificationEmailDialog({
   currentEmail,
   open,
   onOpenChange,
+  onOrderCancelled,
 }: {
   orderId: string;
   currentEmail: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Called when the backend refuses because the order was cancelled meanwhile. */
+  onOrderCancelled?: () => void;
 }) {
   const { mutateAsync, isPending } = useChangeNotificationEmail(orderId);
   const [email, setEmail] = useState(currentEmail ?? "");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const invalid = !LOOKS_LIKE_EMAIL.test(email.trim());
+  const trimmed = email.trim();
+  const invalid = !LOOKS_LIKE_EMAIL.test(trimmed);
+  const unchanged = trimmed.toLowerCase() === (currentEmail ?? "").trim().toLowerCase();
+  const reason = trimmed === "" ? null : invalid ? "Enter a valid email address" : unchanged ? "This is already the notification email" : null;
 
   const save = async () => {
+    if (invalid || unchanged) return;
     setErrorMessage(null);
     try {
-      await mutateAsync({ email: email.trim() });
+      await mutateAsync({ email: trimmed });
       onOpenChange(false);
       toast.success("Notification email updated");
     } catch (err) {
-      setErrorMessage(getErrorMessage(err, "Failed to change the email"));
+      // "Validation failed - email: Invalid email" reads better as just the part after the dash.
+      const raw = getErrorMessage(err, "Failed to change the email");
+      const afterDash = raw.split(/\s[-\u2013\u2014]\s/).slice(1).join(" ").replace(/^\w+:\s*/, "");
+      const message = afterDash.trim() || raw;
+      if (getErrorCode(err) === "CONFLICT") {
+        // The order was cancelled meanwhile: the button is gone, so close and let the page move focus.
+        toast.error(message);
+        onOrderCancelled?.();
+        onOpenChange(false);
+        return;
+      }
+      setErrorMessage(message);
     }
   };
 
@@ -59,12 +77,17 @@ export function ChangeNotificationEmailDialog({
             Change notification email
           </DialogTitle>
           <DialogDescription className="text-xs text-neutral-500 font-medium">
-            Order emails (confirmation, shipping, tracking) will go to this address from now on.
-            Emails already sent are not resent. The change is recorded in the activity log with
-            your name.
+            This changes where our emails about this order go. Emails already sent are not resent,
+            and the courier keeps the address it already has.
           </DialogDescription>
         </DialogHeader>
 
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void save();
+          }}
+        >
         <div className="space-y-1.5 mt-3">
           <Label htmlFor="notification-email" className="text-xs font-semibold text-neutral-700">
             New email address
@@ -78,6 +101,7 @@ export function ChangeNotificationEmailDialog({
             onChange={(e) => setEmail(e.target.value)}
             className="h-10 rounded-xl bg-white border-neutral-200"
           />
+          {reason && <p className="text-xs text-red-600 font-medium">{reason}</p>}
           {errorMessage && <p className="text-xs text-red-600 font-medium">{errorMessage}</p>}
         </div>
 
@@ -92,15 +116,15 @@ export function ChangeNotificationEmailDialog({
             Cancel
           </Button>
           <Button
-            type="button"
-            disabled={isPending || invalid}
-            onClick={save}
+            type="submit"
+            disabled={isPending || invalid || unchanged}
             className="rounded-xl bg-[#914A8C] hover:bg-[#7a3e75] text-white font-semibold"
           >
             {isPending && <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />}
             Save
           </Button>
         </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

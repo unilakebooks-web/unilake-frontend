@@ -15,6 +15,11 @@ export interface StaffActivityEntry {
   targets: Record<string, string> | null;
   status: number;
   ip: string | null;
+  /** Masked, for an order notification email change. */
+  oldEmailMasked?: string | null;
+  newEmailMasked?: string | null;
+  /** For a role change. */
+  newRole?: string | null;
 }
 
 export interface StaffActivityPagination {
@@ -26,8 +31,9 @@ export interface StaffActivityPagination {
 
 export interface StaffActivityStaff {
   id: string;
-  name: string | null;
-  email: string;
+  /** Missing for an account that has been removed but is still in the log. */
+  name?: string | null;
+  email?: string | null;
 }
 
 export interface StaffActivityResponse {
