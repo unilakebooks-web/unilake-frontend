@@ -1,4 +1,5 @@
-// Customer data requests: /api/admin/data-requests (Master admin only).
+// Customer data requests: /api/admin/data-requests (Master admin only) and, for the signed-in
+// customer, /api/user/data-export and /api/user/data-erasure.
 
 export type DataRequestType = "EXPORT" | "ERASE";
 
@@ -34,6 +35,10 @@ export interface DataRequest {
   handledBy: string | null;
   /** True while the request can still be cancelled or refused. */
   canCancel: boolean;
+  /** Failed or abandoned runs so far. */
+  attempts: number;
+  /** What an erasure or a copy leaves out because the address was never verified. */
+  notCovered: string[];
 }
 
 export interface DataRequestsFilters {
@@ -72,6 +77,7 @@ export interface ErasurePreview {
   };
   files: { photos: number; pages: number; pdfs: number };
   kept: string[];
+  notCovered: string[];
 }
 
 export interface ErasureOutcome {
@@ -83,4 +89,30 @@ export interface CreateDataRequestPayload {
   email: string;
   type: DataRequestType;
   confirmedControl: true;
+}
+
+// -- The customer's own account --------------------------------------------------
+
+/** What a customer is shown of their own erasure request. */
+export interface MyErasureRequest {
+  id: string;
+  status: DataRequestStatus;
+  requestedAt: string;
+  dueAt: string;
+  runAfter: string | null;
+  /** Set only while the request is waiting. */
+  waitReason: string | null;
+  canCancel: boolean;
+}
+
+export interface MyErasure {
+  request: MyErasureRequest | null;
+  blockers: ErasureBlocker[];
+}
+
+/** The downloaded copy. Only the fields the screen reads are typed; the rest goes to the file as it is. */
+export interface MyDataExport {
+  contactMessagesIncluded: boolean;
+  /** What was left out because the email address was never verified. */
+  notCovered?: string[];
 }

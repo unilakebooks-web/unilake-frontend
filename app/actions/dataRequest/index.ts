@@ -6,6 +6,9 @@ import type {
   DataRequestsResponse,
   ErasureOutcome,
   ErasurePreview,
+  MyDataExport,
+  MyErasure,
+  MyErasureRequest,
 } from "@/app/types/dataRequest";
 
 // ============================================================
@@ -42,8 +45,8 @@ export async function fetchErasurePreview(id: string): Promise<ErasurePreview> {
   return data;
 }
 
-export async function fetchDataRequestExport(id: string): Promise<unknown> {
-  const { data } = await api.get<unknown>(`/api/admin/data-requests/${id}/export`);
+export async function fetchDataRequestExport(id: string): Promise<MyDataExport> {
+  const { data } = await api.get<MyDataExport>(`/api/admin/data-requests/${id}/export`);
   return data;
 }
 
@@ -63,4 +66,29 @@ export async function refuseDataRequest({
   reason: string;
 }): Promise<void> {
   await api.post(`/api/admin/data-requests/${id}/refuse`, { reason });
+}
+
+// ============================================================
+// SIGNED-IN CUSTOMER (/api/user)
+// ============================================================
+
+export async function fetchMyDataExport(): Promise<MyDataExport> {
+  const { data } = await api.get<MyDataExport>("/api/user/data-export");
+  return data;
+}
+
+export async function fetchMyErasure(): Promise<MyErasure> {
+  const { data } = await api.get<MyErasure>("/api/user/data-erasure");
+  return data;
+}
+
+export async function requestMyErasure(): Promise<MyErasureRequest> {
+  const { data } = await api.post<MyErasureRequest>("/api/user/data-erasure", {
+    confirm: "DELETE",
+  });
+  return data;
+}
+
+export async function cancelMyErasure(): Promise<void> {
+  await api.delete("/api/user/data-erasure");
 }

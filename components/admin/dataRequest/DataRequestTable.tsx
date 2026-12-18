@@ -107,6 +107,11 @@ export function DataRequestTable({
                   {!erased && !request.emailConfirmed && (
                     <div className="text-[11px] text-neutral-400">Address not verified</div>
                   )}
+                  {!closed && request.notCovered.length > 0 && (
+                    <div className="text-[11px] text-amber-800 mt-1 max-w-[260px]">
+                      Not covered: {request.notCovered.join("; ")}
+                    </div>
+                  )}
                 </td>
                 <td className="px-4 py-3">
                   <div className="font-semibold text-neutral-900 whitespace-nowrap">
@@ -140,6 +145,11 @@ export function DataRequestTable({
                   )}
                   {request.doneAt && (
                     <div className="text-xs text-neutral-500 mt-1">{formatAdminDateTime(request.doneAt)}</div>
+                  )}
+                  {OPEN.includes(request.status) && request.attempts > 0 && (
+                    <div className="text-xs text-neutral-500 mt-1">
+                      Unfinished runs: {request.attempts}
+                    </div>
                   )}
                   {request.waitReason && (
                     <div className="text-xs text-neutral-600 mt-1 break-words">{request.waitReason}</div>

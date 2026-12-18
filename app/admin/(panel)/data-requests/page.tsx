@@ -59,6 +59,9 @@ export default function DataRequestsAdminPage() {
       const bundle = await download.mutateAsync(request.id);
       downloadJson(bundle, `customer-data-${request.id.slice(0, 8)}.json`);
       toast.success("Copy downloaded. The photo links in it work for 15 minutes.");
+      if (bundle.notCovered?.length) {
+        toast.warning(`Not in this copy (address not verified): ${bundle.notCovered.join("; ")}`);
+      }
     } catch (err) {
       toast.error(getErrorMessage(err, "Failed to download the copy"));
     }

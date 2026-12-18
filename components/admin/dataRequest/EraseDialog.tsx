@@ -155,6 +155,16 @@ export function EraseDialog({
                   <li key={line}>{line}</li>
                 ))}
               </ul>
+              {preview.data.notCovered.length > 0 && (
+                <>
+                  <p className="font-bold text-neutral-900">Not covered (address not verified)</p>
+                  <ul className="list-disc pl-4 text-amber-800">
+                    {preview.data.notCovered.map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
             </>
           ) : null}
 
