@@ -1,5 +1,9 @@
 import api from "@/app/lib/axios";
 import type {
+  ChangeNotificationEmailInput,
+  ChangeNotificationEmailResponse,
+} from "@/app/types/order";
+import type {
   AddressSyncResponse,
   AdminOrderPages,
   AdminOrderDetail,
@@ -196,6 +200,17 @@ export async function markAddressSynced(
 ): Promise<MarkAddressSyncedResponse> {
   const { data } = await api.post<MarkAddressSyncedResponse>(
     `/api/admin/orders/${orderId}/shipping-address/mark-synced`,
+    input
+  );
+  return data;
+}
+
+export async function changeNotificationEmail(
+  orderId: string,
+  input: ChangeNotificationEmailInput
+): Promise<ChangeNotificationEmailResponse> {
+  const { data } = await api.patch<ChangeNotificationEmailResponse>(
+    `/api/admin/orders/${orderId}/notification-email`,
     input
   );
   return data;

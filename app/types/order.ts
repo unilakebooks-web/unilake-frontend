@@ -560,3 +560,13 @@ export interface RegenerateOrderPagesResult {
   repaired: boolean;
   message: string | null;
 }
+
+// PATCH /api/admin/orders/:orderId/notification-email
+export interface ChangeNotificationEmailInput {
+  email: string;
+}
+
+export interface ChangeNotificationEmailResponse {
+  orderId: string;
+  notificationEmail: string;
+}

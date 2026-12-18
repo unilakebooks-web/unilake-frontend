@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { format } from "date-fns";
+import { useQueryClient } from "@tanstack/react-query";
 import { CreditCard, FileText, MapPin, Pencil, Sparkles, User } from "lucide-react";
 import type { AdminOrderDetail } from "@/app/types/order";
 import { SentToPrinterControl } from "./SentToPrinterControl";
 import { AddressHistory } from "./AddressHistory";
 import { EditAddressDialog } from "./EditAddressDialog";
+import { ChangeNotificationEmailDialog } from "./ChangeNotificationEmailDialog";
 import { Button } from "@/components/ui/button";
 
 function Card({
@@ -53,7 +55,30 @@ function Field({
 export function OrderInfoCards({ order }: { order: AdminOrderDetail }) {
   const { shipping, customer, payment, pdf, session, generatedCover } = order;
   const [editOpen, setEditOpen] = useState(false);
+  const [emailOpen, setEmailOpen] = useState(false);
   const addressState = order.addressEditable;
+
+  // Focus goes back to the Change email button on every way of closing; if the order was cancelled
+  // the button is gone, so it goes to the page heading instead.
+  const queryClient = useQueryClient();
+  const emailTriggerRef = useRef<HTMLButtonElement>(null);
+  const focusAfterClose = useRef<"trigger" | "cancelled" | null>(null);
+  useEffect(() => {
+    const mode = focusAfterClose.current;
+    if (emailOpen || !mode) return;
+    const trigger = emailTriggerRef.current;
+    if (trigger && trigger.isConnected && order.status !== "CANCELLED") {
+      trigger.focus();
+      focusAfterClose.current = null;
+      return;
+    }
+    const heading = document.querySelector("h1");
+    if (heading) {
+      heading.setAttribute("tabindex", "-1");
+      heading.focus();
+    }
+    focusAfterClose.current = null;
+  }, [emailOpen, order.status]);
 
   const addressLines = [
     shipping.line1,
@@ -70,6 +95,35 @@ export function OrderInfoCards({ order }: { order: AdminOrderDetail }) {
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <Card title="Customer" icon={<User className="w-4 h-4" />}>
         <Field label="Notification email" value={customer.notificationEmail} />
+        {order.status !== "CANCELLED" && (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            ref={emailTriggerRef}
+            onClick={() => setEmailOpen(true)}
+            className="rounded-lg"
+          >
+            <Pencil className="w-3.5 h-3.5 mr-1.5" /> Change email
+          </Button>
+        )}
+        {emailOpen && (
+          <ChangeNotificationEmailDialog
+            orderId={order.id}
+            currentEmail={customer.notificationEmail}
+            open
+            onOpenChange={(next) => {
+              if (!next && focusAfterClose.current === null) focusAfterClose.current = "trigger";
+              setEmailOpen(next);
+            }}
+            onOrderCancelled={async () => {
+              // A refusal also happens when the order moved to another status, so look at the fresh order.
+              await queryClient.refetchQueries({ queryKey: ["admin-order", order.id] });
+              const fresh = queryClient.getQueryData<AdminOrderDetail>(["admin-order", order.id]);
+              focusAfterClose.current = fresh?.status === "CANCELLED" ? "cancelled" : "trigger";
+            }}
+          />
+        )}
         {/* Who paid, deliberately distinct from who receives - they differ on gifts. */}
         <Field label="Account name" value={customer.user?.name} />
         <Field label="Account email" value={customer.user?.email} />
