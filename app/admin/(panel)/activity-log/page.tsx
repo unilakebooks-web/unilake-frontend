@@ -5,7 +5,7 @@ import { AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useStaffActivityLog } from "@/hooks/useStaffActivityLog";
-import type { StaffActivityFilters } from "@/app/types/staffActivityLog";
+import type { StaffActivityFilters, StaffActivityStaff } from "@/app/types/staffActivityLog";
 import { ActivityLogPageHeader } from "@/components/admin/activityLog/ActivityLogPageHeader";
 import { ActivityLogFilters } from "@/components/admin/activityLog/ActivityLogFilters";
 import { ActivityLogTable } from "@/components/admin/activityLog/ActivityLogTable";
@@ -44,6 +44,10 @@ export default function ActivityLogPage() {
     pageSize: PAGE_SIZE,
   });
 
+  // Kept between loads so the staff filter does not empty while a new page is fetched.
+  const [staff, setStaff] = useState<StaffActivityStaff[]>([]);
+  if (data && data.staff !== staff) setStaff(data.staff);
+
   // Stable - ActivityLogFilters lists it in a debounce effect's dependencies.
   const handleFiltersChange = useCallback(
     (next: Omit<StaffActivityFilters, "page" | "pageSize">) => {
@@ -57,7 +61,7 @@ export default function ActivityLogPage() {
     <div className="space-y-6 max-w-6xl mx-auto py-2">
       <ActivityLogPageHeader total={data?.pagination.total} />
 
-      <ActivityLogFilters onFiltersChange={handleFiltersChange} />
+      <ActivityLogFilters staff={staff} onFiltersChange={handleFiltersChange} />
 
       {isLoading ? (
         <ActivityLogSkeleton />

@@ -11,28 +11,23 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { UserRole } from "@/app/types/auth";
-import { useAdminUsers } from "@/hooks/useAdminUsers";
-import type { StaffActivityFilters } from "@/app/types/staffActivityLog";
+import type { StaffActivityFilters, StaffActivityStaff } from "@/app/types/staffActivityLog";
 
 type Filters = Omit<StaffActivityFilters, "page" | "pageSize">;
 
-// The staff list for the dropdown: Master admins and sub-admins (the only roles that can appear in the log).
-const STAFF_PAGE = 100;
-
+// The staff list comes with the log itself: loading the account list here would add rows to the log
+// every time the page is opened.
 export function ActivityLogFilters({
+  staff,
   onFiltersChange,
 }: {
+  staff: StaffActivityStaff[];
   onFiltersChange: (filters: Filters) => void;
 }) {
   const [userId, setUserId] = useState("ALL");
   const [route, setRoute] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
-
-  const admins = useAdminUsers({ role: UserRole.ADMIN, pageSize: STAFF_PAGE });
-  const subAdmins = useAdminUsers({ role: UserRole.SUB_ADMIN, pageSize: STAFF_PAGE });
-  const staff = [...(admins.data?.users ?? []), ...(subAdmins.data?.users ?? [])];
 
   // Debounced like the other admin lists: the route box hits the server on every keystroke otherwise.
   useEffect(() => {

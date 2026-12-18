@@ -24,7 +24,15 @@ export interface StaffActivityPagination {
   totalPages: number;
 }
 
+export interface StaffActivityStaff {
+  id: string;
+  name: string | null;
+  email: string;
+}
+
 export interface StaffActivityResponse {
+  /** Every Master admin and sub-admin, for the staff filter. */
+  staff: StaffActivityStaff[];
   entries: StaffActivityEntry[];
   pagination: StaffActivityPagination;
 }
