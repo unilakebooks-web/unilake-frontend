@@ -270,7 +270,7 @@ export default function PreviewPageCard({
                 onClick={() => step(-1)}
                 disabled={!canGoPrev}
                 aria-label="Previous version of this page"
-                className={`${arrowClass} left-0 -translate-x-1/2`}
+                className={`${arrowClass} left-0 -translate-x-4 sm:-translate-x-1/2`}
               >
                 <ChevronLeft size={24} />
               </button>
@@ -279,7 +279,7 @@ export default function PreviewPageCard({
                 onClick={() => step(1)}
                 disabled={!canGoNext}
                 aria-label="Next version of this page"
-                className={`${arrowClass} right-0 translate-x-1/2`}
+                className={`${arrowClass} right-0 translate-x-4 sm:translate-x-1/2`}
               >
                 <ChevronRight size={24} />
               </button>
