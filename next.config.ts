@@ -121,6 +121,10 @@ const CSP_REPORT_ONLY = [
 const nextConfig: NextConfig = {
   // The framework name in a response header helps nobody but an attacker looking for known flaws.
   poweredByHeader: false,
+  // The dev server must not write instruction files into the project, and neither it nor the build should print
+  // upgrade instructions: updates are done by hand after checking them.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   async rewrites() {
     return [
       {
