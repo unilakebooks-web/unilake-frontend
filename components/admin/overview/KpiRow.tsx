@@ -53,18 +53,9 @@ export function KpiRow({
 
   const attention = summary?.needsAttention;
 
-  // Stuck orders, listed on the orders page (older backends send none of them).
-  const stuckCount = attention
-    ? [
-        attention.paidNotStarted,
-        attention.bookFailed,
-        attention.generationStuck,
-        attention.pdfFailed,
-        attention.printStalled,
-        attention.latePayment,
-        attention.paidAfterDeletion,
-      ].reduce<number>((sum, count) => sum + (count ?? 0), 0)
-    : 0;
+  // Stuck orders, each once and none of the two counts below (older backends
+  // do not send it).
+  const stuckCount = attention?.stuckOrders ?? 0;
 
   // Only the counts that genuinely need an admin to act. Awaiting-selection
   // is the customer's move and abandoned checkouts are nobody's fault, so
@@ -135,12 +126,14 @@ export function KpiRow({
             ? "Orders waiting on you"
             : "Nothing waiting on you"
         }
+        // Only the attention list shows stuck orders; a mix is broken down in
+        // the panel below.
         href={
-          stuckCount > 0
-            ? "/admin/orders?view=attention"
-            : actionableCount > 0
-              ? "/admin/orders"
-              : undefined
+          actionableCount === 0
+            ? undefined
+            : actionableCount === stuckCount
+              ? "/admin/orders?view=attention"
+              : "#needs-attention"
         }
       />
     </div>

@@ -60,6 +60,8 @@ export interface NeedsAttention {
   printStalled?: number;
   latePayment?: number;
   paidAfterDeletion?: number;
+  /** Stuck orders counted once, without failed shipments and awaiting dimensions. */
+  stuckOrders?: number;
   /** Set when the backend could not load some of the counts above. */
   stuckOrdersUnavailable?: boolean;
   awaitingCustomerSelection: number;

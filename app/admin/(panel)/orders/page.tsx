@@ -86,7 +86,6 @@ function OrdersPageContent() {
 
   // Same query as the list below, so this adds no request.
   const attention = useOrdersNeedingAttention(attentionView);
-  const attentionTotal = attention.data?.reduce((sum, category) => sum + category.total, 0);
 
   const viewToggle = (
     <Link
@@ -100,9 +99,13 @@ function OrdersPageContent() {
   if (attentionView) {
     return (
       <div className="space-y-6 max-w-6xl mx-auto py-2">
+        {/* No total: one order can be in several categories. */}
         <OrderListPageHeader
-          total={attentionTotal}
-          subtitle={attention.error ? "Could not load the orders" : undefined}
+          subtitle={
+            attention.error
+              ? "Could not load the orders"
+              : attention.data && "An order can appear under more than one heading"
+          }
         />
         {viewToggle}
         <AttentionList />

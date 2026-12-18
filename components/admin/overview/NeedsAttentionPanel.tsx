@@ -204,7 +204,7 @@ export function NeedsAttentionPanel({
   }
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+    <div id="needs-attention" className="grid grid-cols-2 lg:grid-cols-3 gap-3 scroll-mt-24">
       {unavailable}
       {visible.map((item) => {
         const count = counts[item.key];

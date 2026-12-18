@@ -22,7 +22,7 @@ const CATEGORIES: Record<AttentionKey, { title: string; help: string }> = {
   },
   generationStuck: {
     title: "Pages stuck",
-    help: "Paid pages have been generating for hours. Open the order and regenerate the missing ones.",
+    help: "Paid pages have been generating for hours. Open the order and regenerate the missing ones. If none are missing, press \"Mark ready and email customer\" there.",
   },
   pdfFailed: {
     title: "Print file failed",
