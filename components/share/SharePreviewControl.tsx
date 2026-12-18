@@ -9,6 +9,7 @@ import ShareButton, { PILL_CLASSES } from "@/components/share/ShareButton";
 import { shareUrl } from "@/components/share/shareUrl";
 import { attachUser } from "@/app/actions/session";
 import LoginModal from "@/components/checkout/LoginModal";
+import { getSessionBySessionId } from "@/app/lib/session-storage";
 import { useCreateShare, useShareState, useStopSharing, useUpdateShareName } from "@/hooks/useShare";
 
 interface SharePreviewControlProps {
@@ -18,7 +19,8 @@ interface SharePreviewControlProps {
 /**
  * "Share my child's book" on the preview page (feature 14): a button that opens a small dialog. The link is made
  * only when the customer presses "Create link", and it is a view-only page that is different from this private
- * page. Only the account the book belongs to can manage the link, so others are asked to sign in. Hidden when the backend says sharing is not available (a sample, or a book that is gone) or cannot be
+ * page. Only the account the book belongs to can manage the link, so others are asked to sign in. A book with no
+ * account yet is saved to one here only in the browser that made it, never for someone who was sent the link. Hidden when the backend says sharing is not available (a sample, or a book that is gone) or cannot be
  * reached: the button simply does not appear, and nothing else on the page changes.
  */
 export default function SharePreviewControl({ sessionId }: SharePreviewControlProps) {
@@ -59,6 +61,12 @@ export default function SharePreviewControl({ sessionId }: SharePreviewControlPr
   const handleOpenChange = (next: boolean) => {
     if (next && access === "signIn") return setShowLogin(true);
     if (next && access === "otherAccount") return void askOtherAccount();
+    // Creating a link saves an unclaimed book to the account, so only the browser that made the book may do it.
+    if (next && access === "claim" && !getSessionBySessionId(sessionId)) {
+      return void toast.error(
+        "Only the person who made this book can share it. If that is you, open it on the device you made it on."
+      );
+    }
     setOpen(next);
     if (next) {
       // Another tab may have created, changed or stopped the link: always start from the live state.
@@ -82,7 +90,11 @@ export default function SharePreviewControl({ sessionId }: SharePreviewControlPr
         setClaiming(false);
       }
     }
-    create.mutate(showName, { onError: fail });
+    // While unclaimed the saved name setting is hidden from us: send it only if ticked, so an old link keeps its own.
+    create.mutate(access === "claim" ? showName || undefined : showName, {
+      onSuccess: (share) => setShowName(share.showName),
+      onError: fail,
+    });
   };
   const handleToggleName = (value: boolean) => {
     setShowName(value);
