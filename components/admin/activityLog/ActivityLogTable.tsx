@@ -5,7 +5,11 @@ function StatusBadge({ status }: { status: number }) {
   const closedEarly = status === 499;
   return (
     <span
-      title={closedEarly ? "The browser disconnected before the response finished" : undefined}
+      title={
+        closedEarly
+          ? "The browser disconnected before the response finished, so the action may still have been applied"
+          : undefined
+      }
       className={cn(
         "inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap",
         closedEarly
