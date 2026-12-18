@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { X } from "lucide-react";
-import PricingSection from "./PricingSection";
+import BuyButton from "./BuyButton";
 import type { CoverFormat } from "@/hooks/useCheckoutFlow";
 
 /**
@@ -33,6 +33,8 @@ interface CheckoutBarProps {
   onCheckout: () => void;
   /** Resuming an unpaid checkout - see PricingSection. */
   locked?: boolean;
+  /** The login window is open - see BuyButton. */
+  loginOpen?: boolean;
 }
 
 export default function CheckoutBar({ visible, ...pricingProps }: CheckoutBarProps) {
@@ -75,7 +77,7 @@ export default function CheckoutBar({ visible, ...pricingProps }: CheckoutBarPro
         >
           <X size={14} />
         </button>
-        <PricingSection {...pricingProps} compact />
+        <BuyButton {...pricingProps} compact />
       </div>
     </div>
   );
