@@ -50,6 +50,8 @@ export interface LifetimeBucket {
  */
 export interface NeedsAttention {
   shiprocketFailed: number;
+  /** Part of `shiprocketFailed`: the courier cancelled, returned or lost the parcel. Older backends omit it. */
+  courierProblem?: number;
   awaitingCustomerSelection: number;
   awaitingDimensions: number;
   abandonedCheckouts: number;

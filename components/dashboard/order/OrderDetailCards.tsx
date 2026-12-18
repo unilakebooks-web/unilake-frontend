@@ -97,6 +97,9 @@ export function OrderDetailCards({ order }: { order: UserOrderDetail }) {
               <h3 className="min-w-0 break-words font-bold text-gray-900 text-lg leading-tight">{comic.title}</h3>
               <OrderStatusPill status={order.publicStatus} className="max-w-full whitespace-normal" />
             </div>
+            {order.shipmentIssue && (
+              <p className="text-sm font-medium text-amber-800">{order.shipmentIssue.label}</p>
+            )}
             <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
               <div>
                 <dt className="text-gray-500">{statusCode === "AWAITING_PAYMENT" ? "Amount due" : "Total paid"}</dt>
