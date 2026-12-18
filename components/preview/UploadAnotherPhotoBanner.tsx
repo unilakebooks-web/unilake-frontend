@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -44,6 +44,10 @@ export default function UploadAnotherPhotoBanner({
 }: UploadAnotherPhotoBannerProps) {
   const router = useRouter();
   const [showDialog, setShowDialog] = useState(false);
+  const [isPending, startTransition] = useTransition();
+  // A navigation that never finishes must not lock the dialog shut for good.
+  const [isStalled, setIsStalled] = useState(false);
+  const stallTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const isGenerating = GENERATION_IN_PROGRESS.includes(status);
   const isFloating = variant === "floating";
@@ -100,7 +104,13 @@ export default function UploadAnotherPhotoBanner({
       <ChangePhotoDialog
         open={showDialog}
         onOpenChange={setShowDialog}
-        onConfirm={() => router.push(`/personalize/${sessionId}/new-photo`)}
+        onConfirm={() => {
+          setIsStalled(false);
+          clearTimeout(stallTimer.current);
+          stallTimer.current = setTimeout(() => setIsStalled(true), 15000);
+          startTransition(() => router.push(`/personalize/${sessionId}/new-photo`));
+        }}
+        isPending={isPending && !isStalled}
       />
     </div>
   );

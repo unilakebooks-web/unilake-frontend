@@ -145,7 +145,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
           {/* Mobile Left: Hamburger */}
           <button 
             onClick={() => setIsMobileMenuOpen(true)} 
-            className="lg:hidden text-white hover:text-[#FFD54A] transition-colors cursor-pointer p-1"
+            className="lg:hidden text-white hover:text-[#FFE27A] transition-colors cursor-pointer p-1"
             aria-label="Open menu"
           >
             <Menu size={28} />
@@ -168,7 +168,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
         {/* Zone 2 - Center: Main Navigation */}
         <ul className="relative hidden lg:flex items-center justify-center gap-6 xl:gap-8 2xl:gap-10 text-white text-[15px] font-medium tracking-wide select-none whitespace-nowrap">
           {NAV_LINKS.map((item) => (
-            <li key={item.name} className={`${isActive(item.href) ? "text-[#FFD54A]" : "hover:text-[#FFD54A]"} cursor-pointer transition-colors duration-200`}>
+            <li key={item.name} className={`${isActive(item.href) ? "text-[#FFE27A]" : "hover:text-[#FFE27A]"} cursor-pointer transition-colors duration-200`}>
               <Link href={item.href} onClick={(e) => scrollToFaq(e, item.href, pathname)}>{item.name}</Link>
             </li>
           ))}
@@ -177,7 +177,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
               room beside the icons on the right, so the profile menu has the same link there. The browser check keeps the
               server page and the first browser render the same, as the sign-in state is only known in the browser. */}
           {isBrowser && !loading && isStaff(user?.role) && (
-            <li className={`${isActive("/admin") ? "text-[#FFD54A]" : "hover:text-[#FFD54A]"} cursor-pointer transition-colors duration-200 hidden 2xl:block absolute left-full top-1/2 -translate-y-1/2 ml-10`}>
+            <li className={`${isActive("/admin") ? "text-[#FFE27A]" : "hover:text-[#FFE27A]"} cursor-pointer transition-colors duration-200 hidden 2xl:block absolute left-full top-1/2 -translate-y-1/2 ml-10`}>
               <Link href="/admin">Dashboard</Link>
             </li>
           )}
@@ -203,8 +203,10 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
                     router.push("/login");
                   }
                 }}
-                className="hover:text-[#FFD54A] transition-colors duration-200 cursor-pointer p-1"
+                className="hover:text-[#FFE27A] transition-colors duration-200 cursor-pointer p-1"
                 title="Profile"
+                aria-label="Profile"
+                aria-expanded={isBrowser && isAuthenticated ? isProfileOpen : undefined}
               >
                 <User size={20} strokeWidth={2} />
               </button>
@@ -213,7 +215,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
                 <div className="absolute right-0 mt-3.5 w-48 bg-[#914A8C] border border-white/20 rounded-2xl shadow-xl z-50 py-1.5 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200 flex flex-col">
                   <div className="px-4 py-3 border-b border-white/10 flex flex-col gap-0.5">
                     <span className="text-sm font-semibold truncate text-white">{user.name}</span>
-                    <span className="text-xs text-white/60 truncate">{user.email}</span>
+                    <span className="text-xs text-white/85 truncate">{user.email}</span>
                   </div>
                   
                   <button
@@ -221,7 +223,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
                       setIsProfileOpen(false);
                       router.push("/dashboard");
                     }}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-white/15 transition-colors text-white cursor-pointer"
+                    className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-black/10 transition-colors text-white cursor-pointer"
                   >
                     <Settings size={16} />
                     <span className="font-medium flex-1">Dashboard</span>
@@ -233,7 +235,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
                         setIsProfileOpen(false);
                         router.push("/admin");
                       }}
-                      className="2xl:hidden w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-white/15 transition-colors text-[#FFD54A] cursor-pointer"
+                      className="2xl:hidden w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-black/10 transition-colors text-[#FFE27A] cursor-pointer"
                     >
                       <Settings size={16} />
                       <span className="font-medium flex-1">Admin Dashboard</span>
@@ -247,7 +249,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
                       setIsProfileOpen(false);
                       logout();
                     }}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-white/15 transition-colors text-white cursor-pointer"
+                    className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-black/10 transition-colors text-white cursor-pointer"
                   >
                     <LogOut size={16} />
                     <span className="font-medium flex-1">Logout</span>
@@ -264,6 +266,8 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
             {/* min-w = the loaded width (flag + 2-letter code + chevron), so the Profile icon beside it does not move when the list arrives */}
             <button
                onClick={() => !isLoading && !isError && countries.length > 0 && setIsOpen(!isOpen)}
+               aria-label={selectedCountry ? `Country: ${selectedCountry.name} (${selectedCountry.code})` : "Select country"}
+               aria-expanded={isOpen}
                className={`flex items-center justify-center gap-2 min-w-[57px] sm:min-w-[89px] border border-white/80 rounded-full px-2.5 sm:px-3 py-1 text-[13px] hover:bg-white/10 transition-all font-medium select-none ${isLoading || isError || countries.length === 0 ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
             >
               {isLoading ? (
@@ -291,11 +295,11 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
                        selectCountry(country.code);
                        setIsOpen(false);
                      }}
-                     className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-white/15 transition-colors text-white cursor-pointer"
+                     className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-black/10 transition-colors text-white cursor-pointer"
                    >
                      <Image src={country.flagUrl} alt="" width={20} height={14} className="rounded-[2px]" />
                      <span className="font-medium flex-1">{country.name}</span>
-                     <span className="text-xs text-white/60 font-semibold">{country.code}</span>
+                     <span className="text-xs text-white/85 font-semibold">{country.code}</span>
                    </button>
                  ))}
                </div>
@@ -388,12 +392,13 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
           </div>
           <div className="flex flex-col">
             <span className="text-sm font-semibold truncate max-w-[150px]">Hi, {user?.name?.split(" ")[0] || "Guest"}</span>
-            <span className="text-[11px] text-white/60">{isAuthenticated ? "Welcome back!" : "Please login"}</span>
+            <span className="text-[11px] text-white/95">{isAuthenticated ? "Welcome back!" : "Please login"}</span>
           </div>
         </div>
         <button 
           onClick={() => setIsMobileMenuOpen(false)} 
           className="text-white p-2 hover:bg-white/10 rounded-full transition-colors cursor-pointer"
+          aria-label="Close menu"
         >
           <X size={20} />
         </button>
@@ -412,7 +417,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
                 scrollToFaq(e, item.href, pathname);
                 setIsMobileMenuOpen(false);
               }}
-              className={`py-2.5 px-4 font-medium rounded-xl transition-colors text-sm ${isActive(item.href) ? "text-[#FFD54A] bg-white/10" : "text-white hover:bg-white/10"}`}
+              className={`py-2.5 px-4 font-medium rounded-xl transition-colors text-sm ${isActive(item.href) ? "text-[#FFE27A] bg-black/15" : "text-white hover:bg-black/10"}`}
             >
               {item.name}
             </Link>
@@ -430,7 +435,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
               <Link 
                 href="/dashboard" 
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center gap-3.5 py-3 px-4 text-white hover:bg-white/10 rounded-xl transition-colors"
+                className="flex items-center gap-3.5 py-3 px-4 text-white hover:bg-black/10 rounded-xl transition-colors"
               >
                 <Settings size={18} strokeWidth={2.5} />
                 <span className="font-medium text-sm">Dashboard</span>
@@ -441,7 +446,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
                 <Link 
                   href="/admin" 
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-3.5 py-3 px-4 text-[#FFD54A] hover:bg-white/10 rounded-xl transition-colors"
+                  className="flex items-center gap-3.5 py-3 px-4 text-[#FFE27A] hover:bg-black/10 rounded-xl transition-colors"
                 >
                   <Settings size={18} strokeWidth={2.5} />
                   <span className="font-medium text-sm">Admin Dashboard</span>
@@ -449,7 +454,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
               )}
               <button 
                 onClick={() => { logout(); setIsMobileMenuOpen(false); }} 
-                className="flex items-center gap-3.5 py-3 px-4 mt-2 text-white/70 hover:text-white hover:bg-white/10 rounded-xl transition-colors text-left w-full cursor-pointer"
+                className="flex items-center gap-3.5 py-3 px-4 mt-2 text-white/85 hover:text-white hover:bg-black/10 rounded-xl transition-colors text-left w-full cursor-pointer"
               >
                 <LogOut size={18} strokeWidth={2.5} />
                 <span className="font-medium text-sm">Logout</span>

@@ -55,7 +55,7 @@ export default function AboutView({ page, members }: { page: SitePage; members: 
       <section className="max-w-7xl mx-auto w-full px-6 sm:px-8 lg:px-12 pt-32 md:pt-36 pb-12 md:pb-16">
         <div className="grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
           <div className="text-center lg:text-left">
-            <p className={`${hankenGrotesk.className} text-[#F26A2E] font-extrabold uppercase tracking-widest text-sm mb-3`}>
+            <p className={`${hankenGrotesk.className} text-[#B04210] font-extrabold uppercase tracking-widest text-sm mb-3`}>
               About UniLake
             </p>
             <h1 className={`${chauPhilomeneOne.className} text-4xl md:text-5xl lg:text-6xl uppercase text-[#914A8C] leading-[1.05] mb-5`}>
@@ -146,7 +146,7 @@ export default function AboutView({ page, members }: { page: SitePage; members: 
           <div className="text-center">
             <Link
               href="/how_it_work"
-              className={`${hankenGrotesk.className} inline-block text-white font-bold underline underline-offset-4 hover:text-[#FFD54A] transition-colors`}
+              className={`${hankenGrotesk.className} inline-block text-white font-bold underline underline-offset-4 hover:text-[#FFE27A] transition-colors`}
             >
               See the full walkthrough
             </Link>

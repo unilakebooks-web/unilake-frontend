@@ -11,7 +11,7 @@ export function AddressPageHeader({ onAddClick }: AddressPageHeaderProps) {
         <h1 className="text-2xl font-black text-[#914A8C] uppercase tracking-wide">
           My Addresses
         </h1>
-        <p className="text-[#914A8C]/70 font-medium text-sm">
+        <p className="text-[#914A8C] font-medium text-sm">
           Manage your saved shipping addresses
         </p>
       </div>

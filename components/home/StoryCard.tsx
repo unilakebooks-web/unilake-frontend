@@ -287,7 +287,7 @@ export default function StoryCard({ comic }: StoryCardProps) {
               stays visible however long the first theme's name is. */}
           <span
             title={allThemeNames}
-            className="min-w-0 flex items-center gap-[0.8cqw] text-[clamp(7px,2.1cqw,8px)] leading-[1.5] font-extrabold text-[#1F8A60] bg-[#E3F8EE] border border-[#CCEFE2]/50 rounded-full px-[2.1cqw] py-[0.53cqw] uppercase tracking-wide"
+            className="min-w-0 flex items-center gap-[0.8cqw] text-[clamp(7px,2.1cqw,8px)] leading-[1.5] font-extrabold text-[#177A52] bg-[#E3F8EE] border border-[#CCEFE2]/50 rounded-full px-[2.1cqw] py-[0.53cqw] uppercase tracking-wide"
           >
             <span className="min-w-0 truncate">{firstTheme}</span>
             {extraThemeCount > 0 && (

@@ -11,7 +11,7 @@ export default function WishlistPage() {
         <h1 className="text-2xl font-black text-[#914A8C] uppercase tracking-wide">
           Wishlist
         </h1>
-        <p className="text-sm font-semibold text-[#914A8C]/70">
+        <p className="text-sm font-semibold text-[#914A8C]">
           🚧 Coming Soon
         </p>
       </div>

@@ -233,7 +233,7 @@ export default function LoginPage() {
                     {/* Redirect notice */}
                     {isRedirecting && (
                         <p
-                            className="mt-5 text-center text-xs text-gray-400 font-medium animate-pulse"
+                            className="mt-5 text-center text-xs text-gray-600 font-medium animate-pulse"
                             aria-live="polite"
                         >
                             You will be redirected to complete sign-in…
@@ -241,7 +241,7 @@ export default function LoginPage() {
                     )}
 
                     {/* Terms */}
-                    <p className="mt-6 text-center text-xs text-gray-400 leading-relaxed">
+                    <p className="mt-6 text-center text-xs text-gray-600 leading-relaxed">
                         By signing in you agree to our{" "}
                         <a href="/terms" className="underline hover:text-[#914A8C] transition-colors">
                             Terms of Service

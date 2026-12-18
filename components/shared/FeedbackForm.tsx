@@ -18,7 +18,7 @@ const inputClass = `
   ${hankenGrotesk.className}
   w-full bg-[#F9FAFB] border border-[#E5E7EB] rounded-xl px-4 py-3
   outline-none focus:ring-2 focus:ring-[#8E4A92]/20 focus:border-[#8E4A92]
-  text-[#222222] placeholder-[#888888] text-sm sm:text-base font-medium
+  text-[#222222] placeholder-[#6B6B6B] text-sm sm:text-base font-medium
   transition-all
 `;
 

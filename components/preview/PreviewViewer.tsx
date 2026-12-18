@@ -288,7 +288,7 @@ export default function PreviewViewer({
               query and would make the title pop in a beat later. Deliberately
               subordinate to the personalised heading below: the child's name is
               the hook on this page, the book is the context. */}
-          <p className={`${hankenGrotesk.className} text-xs md:text-sm font-bold uppercase tracking-[0.2em] text-[#3F3C95]/70 mb-2`}>
+          <p className={`${hankenGrotesk.className} text-xs md:text-sm font-bold uppercase tracking-[0.2em] text-[#3F3C95] mb-2`}>
             {snapshot.comic.title}
           </p>
 
@@ -343,7 +343,7 @@ export default function PreviewViewer({
                 priority
               />
             </div>
-            <div className="mt-4 font-bold text-gray-400 uppercase tracking-widest text-sm">
+            <div className="mt-4 font-bold text-gray-600 uppercase tracking-widest text-sm">
               Cover Page
             </div>
             <ChevronDown size={32} className="text-gray-300 mt-8 animate-bounce" />

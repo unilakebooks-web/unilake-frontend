@@ -20,7 +20,7 @@
  *   - the layout is two-column: static photo guidance beside the form
  */
 
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useCallback, useEffect, useRef, useId } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -55,6 +55,7 @@ interface NewPhotoFormProps {
 }
 
 export default function NewPhotoForm({ previousSession }: NewPhotoFormProps) {
+  const fieldId = useId();
   const router = useRouter();
   const { user } = useAuth();
 
@@ -414,13 +415,14 @@ export default function NewPhotoForm({ previousSession }: NewPhotoFormProps) {
           {/* Details */}
           <div className="space-y-2">
             <div className="space-y-0.5">
-              <label className="text-[11px] lg:text-xs font-semibold text-[#333]">
+              <label htmlFor={`${fieldId}-name`} className="text-[11px] lg:text-xs font-semibold text-[#333]">
                 Child&apos;s name
-                <span className="ml-1 font-normal text-gray-400">
+                <span className="ml-1 font-normal text-gray-500">
                   (max {MAX_NAME_LENGTH})
                 </span>
               </label>
               <input
+                id={`${fieldId}-name`}
                 type="text"
                 value={formData.name}
                 // Same cap as ComicPersonalizeForm - the name is stamped into
@@ -436,8 +438,9 @@ export default function NewPhotoForm({ previousSession }: NewPhotoFormProps) {
 
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-0.5 min-w-0">
-                <label className="text-[11px] lg:text-xs font-semibold text-[#333]">Gender</label>
+                <label htmlFor={`${fieldId}-gender`} className="text-[11px] lg:text-xs font-semibold text-[#333]">Gender</label>
                 <select
+                  id={`${fieldId}-gender`}
                   value={formData.gender}
                   onChange={(e) =>
                     setFormData({ ...formData, gender: e.target.value })
@@ -456,8 +459,9 @@ export default function NewPhotoForm({ previousSession }: NewPhotoFormProps) {
               </div>
 
               <div className="space-y-0.5 min-w-0">
-                <label className="text-[11px] lg:text-xs font-semibold text-[#333]">Age</label>
+                <label htmlFor={`${fieldId}-age`} className="text-[11px] lg:text-xs font-semibold text-[#333]">Age</label>
                 <select
+                  id={`${fieldId}-age`}
                   value={formData.age}
                   onChange={(e) =>
                     setFormData({ ...formData, age: e.target.value })
@@ -477,10 +481,11 @@ export default function NewPhotoForm({ previousSession }: NewPhotoFormProps) {
             </div>
 
             <div className="space-y-0.5">
-              <label className="text-[11px] lg:text-xs font-semibold text-[#333]">
+              <label htmlFor={`${fieldId}-month`} className="text-[11px] lg:text-xs font-semibold text-[#333]">
                 Birth month
               </label>
               <select
+                id={`${fieldId}-month`}
                 value={formData.birthMonth}
                 onChange={(e) =>
                   setFormData({ ...formData, birthMonth: e.target.value })
@@ -499,10 +504,11 @@ export default function NewPhotoForm({ previousSession }: NewPhotoFormProps) {
             </div>
 
             <div className="space-y-0.5">
-              <label className="text-[11px] lg:text-xs font-semibold text-[#333]">
+              <label htmlFor={`${fieldId}-email`} className="text-[11px] lg:text-xs font-semibold text-[#333]">
                 Parent&apos;s email
               </label>
               <input
+                id={`${fieldId}-email`}
                 type="email"
                 value={email}
                 onChange={(e) => {

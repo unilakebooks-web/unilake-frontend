@@ -67,7 +67,7 @@ export function DashboardSidebar() {
                       tooltip={item.label}
                       className={`
                         transition-colors hover:bg-[#914A8C]/10 hover:text-[#914A8C]
-                        ${isActive ? "bg-[#914A8C] text-white hover:bg-[#914A8C] hover:text-white" : "text-[#914A8C]/70"}
+                        ${isActive ? "bg-[#914A8C] text-white hover:bg-[#914A8C] hover:text-white" : "text-[#914A8C]"}
                       `}
                     >
                       <item.icon className="shrink-0" />
