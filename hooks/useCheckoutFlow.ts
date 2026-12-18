@@ -26,15 +26,13 @@ interface UseCheckoutFlowArgs {
  * Owns the cover-selection and checkout flow for one session.
  *
  * This lives in a hook rather than inside PricingSection because the preview
- * page now renders that section several times - once after every third comic
- * page, plus the closing one. With the state inside the component, each copy
- * had its own `selectedFormat`, so choosing Softcover on one block and
- * scrolling to the next showed nothing selected; each copy also mounted its own
- * LoginModal. Calling this once and feeding every block from it means there is
- * a single selection, a single in-flight flag, and a single modal.
+ * page has two Buy buttons (below the last page and in the floating bar), each
+ * opening its own copy of that section. Calling this once and feeding both from
+ * it means there is a single selection, a single in-flight flag, and a single
+ * LoginModal.
  *
  * `isUpdating` is shared deliberately: it disables every checkout button at
- * once, so a second block cannot start a duplicate submission while the first
+ * once, so the other copy cannot start a duplicate submission while the first
  * is still running.
  */
 export function useCheckoutFlow({
