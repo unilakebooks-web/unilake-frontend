@@ -392,7 +392,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
           </div>
           <div className="flex flex-col">
             <span className="text-sm font-semibold truncate max-w-[150px]">Hi, {user?.name?.split(" ")[0] || "Guest"}</span>
-            <span className="text-[11px] text-white/85">{isAuthenticated ? "Welcome back!" : "Please login"}</span>
+            <span className="text-[11px] text-white/95">{isAuthenticated ? "Welcome back!" : "Please login"}</span>
           </div>
         </div>
         <button 
