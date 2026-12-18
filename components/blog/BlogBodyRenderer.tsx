@@ -209,7 +209,7 @@ export default function BlogBodyRenderer({ html, embedYouTube = false }: BlogBod
 
   return (
     <div
-      className="prose prose-purple max-w-none"
+      className="prose prose-purple max-w-none break-words"
       dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
     />
   );
