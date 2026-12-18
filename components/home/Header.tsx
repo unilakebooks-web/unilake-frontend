@@ -417,7 +417,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
                 scrollToFaq(e, item.href, pathname);
                 setIsMobileMenuOpen(false);
               }}
-              className={`py-2.5 px-4 font-medium rounded-xl transition-colors text-sm ${isActive(item.href) ? "text-[#FFE27A] bg-white/10" : "text-white hover:bg-white/10"}`}
+              className={`py-2.5 px-4 font-medium rounded-xl transition-colors text-sm ${isActive(item.href) ? "text-[#FFE27A] bg-black/15" : "text-white hover:bg-black/10"}`}
             >
               {item.name}
             </Link>
@@ -435,7 +435,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
               <Link 
                 href="/dashboard" 
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center gap-3.5 py-3 px-4 text-white hover:bg-white/10 rounded-xl transition-colors"
+                className="flex items-center gap-3.5 py-3 px-4 text-white hover:bg-black/10 rounded-xl transition-colors"
               >
                 <Settings size={18} strokeWidth={2.5} />
                 <span className="font-medium text-sm">Dashboard</span>
@@ -446,7 +446,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
                 <Link 
                   href="/admin" 
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-3.5 py-3 px-4 text-[#FFE27A] hover:bg-white/10 rounded-xl transition-colors"
+                  className="flex items-center gap-3.5 py-3 px-4 text-[#FFE27A] hover:bg-black/10 rounded-xl transition-colors"
                 >
                   <Settings size={18} strokeWidth={2.5} />
                   <span className="font-medium text-sm">Admin Dashboard</span>
@@ -454,7 +454,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
               )}
               <button 
                 onClick={() => { logout(); setIsMobileMenuOpen(false); }} 
-                className="flex items-center gap-3.5 py-3 px-4 mt-2 text-white/85 hover:text-white hover:bg-white/10 rounded-xl transition-colors text-left w-full cursor-pointer"
+                className="flex items-center gap-3.5 py-3 px-4 mt-2 text-white/85 hover:text-white hover:bg-black/10 rounded-xl transition-colors text-left w-full cursor-pointer"
               >
                 <LogOut size={18} strokeWidth={2.5} />
                 <span className="font-medium text-sm">Logout</span>
