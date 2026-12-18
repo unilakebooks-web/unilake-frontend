@@ -52,6 +52,8 @@ export function ShipmentSection({ order }: { order: AdminOrderDetail }) {
   const courierEnded =
     status === "SHIPROCKET_FAILED" && (!!order.courierOutcome || !!shipment.awbNumber);
   const canRetry = status === "SHIPROCKET_FAILED" && !courierEnded;
+  // A cancelled or lost parcel can still turn up: then staff must not be told to refund.
+  const deliveredAfterAll = shipment.trackingStatus?.trim().toUpperCase() === "DELIVERED";
   const canGetLabel =
     !!shipment.awbNumber &&
     !!shipment.shiprocketShipmentId &&
@@ -208,10 +210,16 @@ export function ShipmentSection({ order }: { order: AdminOrderDetail }) {
 
       {courierEnded && (
         <div className="rounded-2xl border-2 border-red-200 bg-red-50/60 p-5">
-          <h3 className="font-bold text-neutral-900 mb-1">The courier did not deliver this parcel</h3>
+          <h3 className="font-bold text-neutral-900 mb-1">
+            {deliveredAfterAll
+              ? "The courier now reports this parcel delivered"
+              : "The courier did not deliver this parcel"}
+          </h3>
           <p className="text-sm text-neutral-600">
-            It was cancelled, returned or lost. See the tracking status above, then refund the
-            customer by hand or contact Shiprocket. Retrying the Shiprocket registration is turned off.
+            {deliveredAfterAll
+              ? "It reported a problem earlier. Confirm with the customer or Shiprocket before any refund."
+              : "It was cancelled, returned or lost. See the tracking status above, then refund the customer by hand or contact Shiprocket."}{" "}
+            Retrying the Shiprocket registration is turned off.
           </p>
         </div>
       )}
