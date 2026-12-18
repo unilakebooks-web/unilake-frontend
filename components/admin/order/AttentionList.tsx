@@ -1,0 +1,131 @@
+"use client";
+
+import Link from "next/link";
+import { format } from "date-fns";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useOrdersNeedingAttention, useRerunPaidSteps } from "@/hooks/useOrders";
+import type { AttentionKey, AttentionOrder } from "@/app/types/order";
+import { formatPrice, getErrorMessage } from "@/lib/utils";
+import { OrderStatusBadge } from "./OrderStatusBadge";
+import { RetryPdfButton } from "./RetryPdfButton";
+
+const CATEGORIES: Record<AttentionKey, { title: string; help: string }> = {
+  paidNotStarted: {
+    title: "Paid, book not started",
+    help: "The payment is recorded but the pages were never queued. Start the book again.",
+  },
+  generationStuck: {
+    title: "Pages stuck",
+    help: "Paid pages have been generating for hours. Open the order and regenerate the missing ones.",
+  },
+  pdfFailed: {
+    title: "Print file failed",
+    help: "Every attempt to build the print file failed.",
+  },
+  printStalled: {
+    title: "Printing stalled",
+    help: "Sent to print but the file or the courier booking has not moved on. Open the order to check.",
+  },
+  latePayment: {
+    title: "Check this payment",
+    help: "Money arrived on an unpaid order, or twice on one order. Check it in Razorpay.",
+  },
+  paidAfterDeletion: {
+    title: "Paid after deletion",
+    help: "Paid after the photo and pages were deleted, so no book can be made. Refund or ask for a new photo.",
+  },
+};
+
+function RerunButton({ orderId }: { orderId: string }) {
+  const rerun = useRerunPaidSteps(orderId);
+
+  const handleClick = async () => {
+    try {
+      await rerun.mutateAsync();
+      toast.success("The book has been started again.");
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Could not start the book."));
+    }
+  };
+
+  return (
+    <Button
+      onClick={handleClick}
+      disabled={rerun.isPending}
+      className="rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold"
+    >
+      {rerun.isPending ? "Starting..." : "Start the book"}
+    </Button>
+  );
+}
+
+function Row({ kind, order }: { kind: AttentionKey; order: AttentionOrder }) {
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-3 p-4 bg-white/70 backdrop-blur-sm rounded-2xl border border-[#914A8C]/15">
+      <div className="min-w-0">
+        <Link
+          href={`/admin/orders/${order.id}`}
+          className="font-bold text-neutral-900 hover:text-[#914A8C] break-words"
+        >
+          {order.comicTitle}
+        </Link>
+        <p className="text-sm text-neutral-500">
+          {format(new Date(order.createdAt), "d MMM yyyy")} · {formatPrice(order.amount, order.currency)} ·{" "}
+          {order.id.slice(0, 8)}
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <OrderStatusBadge status={order.status} />
+        {kind === "pdfFailed" && <RetryPdfButton orderId={order.id} />}
+        {kind === "paidNotStarted" && <RerunButton orderId={order.id} />}
+      </div>
+    </li>
+  );
+}
+
+export function AttentionList() {
+  const { data, isLoading, error, refetch } = useOrdersNeedingAttention();
+
+  if (isLoading) return <Skeleton className="h-24 w-full rounded-2xl bg-[#F8E7D2]/80" />;
+
+  if (error) {
+    return (
+      <div className="bg-red-50 border border-red-200 rounded-3xl p-8 text-center text-red-800">
+        <p className="mb-4">{getErrorMessage(error, "Failed to load the orders.")}</p>
+        <Button onClick={() => refetch()} className="rounded-xl bg-red-600 hover:bg-red-700 text-white">
+          Try Again
+        </Button>
+      </div>
+    );
+  }
+
+  const categories = (data ?? []).filter((category) => category.total > 0);
+  if (categories.length === 0) {
+    return <p className="text-sm text-neutral-500">No orders are stuck.</p>;
+  }
+
+  return (
+    <div className="space-y-6">
+      {categories.map((category) => (
+        <section key={category.key} className="space-y-2">
+          <h2 className="font-bold text-neutral-900">
+            {CATEGORIES[category.key].title} ({category.total})
+          </h2>
+          <p className="text-sm text-neutral-500">{CATEGORIES[category.key].help}</p>
+          <ul className="space-y-2">
+            {category.orders.map((order) => (
+              <Row key={order.id} kind={category.key} order={order} />
+            ))}
+          </ul>
+          {category.total > category.orders.length && (
+            <p className="text-sm text-neutral-500">
+              Showing the oldest {category.orders.length} of {category.total}.
+            </p>
+          )}
+        </section>
+      ))}
+    </div>
+  );
+}

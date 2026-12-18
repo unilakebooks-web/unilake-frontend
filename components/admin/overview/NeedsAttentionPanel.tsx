@@ -5,6 +5,8 @@ import {
   AlertOctagon,
   CheckCircle2,
   Clock,
+  CreditCard,
+  FileWarning,
   Mail,
   MessageSquare,
   PackageCheck,
@@ -63,6 +65,48 @@ const ITEMS: AttentionItem[] = [
     icon: AlertOctagon,
     tone: "critical",
     href: "/admin/orders?status=SHIPROCKET_FAILED",
+  },
+  {
+    key: "pdfFailed",
+    label: "Print file failed",
+    icon: FileWarning,
+    tone: "critical",
+    href: "/admin/orders?view=attention",
+  },
+  {
+    key: "paidNotStarted",
+    label: "Paid, not started",
+    icon: AlertOctagon,
+    tone: "critical",
+    href: "/admin/orders?view=attention",
+  },
+  {
+    key: "latePayment",
+    label: "Check payment",
+    icon: CreditCard,
+    tone: "critical",
+    href: "/admin/orders?view=attention",
+  },
+  {
+    key: "paidAfterDeletion",
+    label: "Paid after deletion",
+    icon: AlertOctagon,
+    tone: "critical",
+    href: "/admin/orders?view=attention",
+  },
+  {
+    key: "generationStuck",
+    label: "Pages stuck",
+    icon: Clock,
+    tone: "warning",
+    href: "/admin/orders?view=attention",
+  },
+  {
+    key: "printStalled",
+    label: "Printing stalled",
+    icon: Clock,
+    tone: "warning",
+    href: "/admin/orders?view=attention",
   },
   {
     key: "courierProblem",
@@ -126,6 +170,7 @@ export function NeedsAttentionPanel({
     ...needsAttention,
     shiprocketFailed: needsAttention.shiprocketFailed - (needsAttention.courierProblem ?? 0),
   };
+  // Older backends send none of the stuck-order keys, which reads as zero.
   const visible = ITEMS.filter((item) => (counts[item.key] ?? 0) > 0);
 
   if (visible.length === 0) {

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useOrderLabel, useRefreshTracking, useRetryShiprocket } from "@/hooks/useOrders";
+import { RetryPdfButton } from "./RetryPdfButton";
 import type { AdminOrderDetail, RefreshTrackingResponse } from "@/app/types/order";
 import { GenerateAwbForm } from "./GenerateAwbForm";
 
@@ -106,7 +107,7 @@ export function ShipmentSection({ order }: { order: AdminOrderDetail }) {
   // Shown when no action is available, so the page explains itself rather than
   // presenting a dead button.
   const idleExplanation = (() => {
-    if (courierEnded || canGenerateAwb || canRetry || canGetLabel || canRefreshTracking) return null;
+    if (order.canRetryPdf || courierEnded || canGenerateAwb || canRetry || canGetLabel || canRefreshTracking) return null;
     switch (status) {
       case "CREATED":
         return "Waiting on payment. Nothing to ship yet.";
@@ -194,6 +195,16 @@ export function ShipmentSection({ order }: { order: AdminOrderDetail }) {
       </div>
 
       {canGenerateAwb && <GenerateAwbForm order={order} />}
+
+      {order.canRetryPdf && (
+        <div className="rounded-2xl border-2 border-red-200 bg-red-50/60 p-5">
+          <h3 className="font-bold text-neutral-900 mb-1">The print file failed</h3>
+          <p className="text-sm text-neutral-600 mb-4">
+            Every attempt to build it failed. Retrying builds it again from the chosen pages.
+          </p>
+          <RetryPdfButton orderId={order.id} />
+        </div>
+      )}
 
       {courierEnded && (
         <div className="rounded-2xl border-2 border-red-200 bg-red-50/60 p-5">

@@ -52,6 +52,13 @@ export interface NeedsAttention {
   shiprocketFailed: number;
   /** Part of `shiprocketFailed`: the courier cancelled, returned or lost the parcel. Older backends omit it. */
   courierProblem?: number;
+  // Stuck orders, listed on the orders page. Older backends omit them.
+  paidNotStarted?: number;
+  generationStuck?: number;
+  pdfFailed?: number;
+  printStalled?: number;
+  latePayment?: number;
+  paidAfterDeletion?: number;
   awaitingCustomerSelection: number;
   awaitingDimensions: number;
   abandonedCheckouts: number;

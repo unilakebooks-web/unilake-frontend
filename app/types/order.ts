@@ -227,6 +227,8 @@ export interface AdminOrderDetail {
 
   /** Decided by the server (print-ready PDF exists, order not cancelled). */
   canMarkSentToPrinter: boolean;
+  /** The print file failed and can be queued again; `undefined` from an older backend. */
+  canRetryPdf?: boolean;
 
   session: {
     id: string;
@@ -585,4 +587,29 @@ export interface ChangeNotificationEmailInput {
 export interface ChangeNotificationEmailResponse {
   orderId: string;
   notificationEmail: string;
+}
+
+/** Why an order is stuck. ⚠️ Same keys as the backend (services/orderAttention.service.ts). */
+export type AttentionKey =
+  | "paidNotStarted"
+  | "generationStuck"
+  | "pdfFailed"
+  | "printStalled"
+  | "latePayment"
+  | "paidAfterDeletion";
+
+export interface AttentionOrder {
+  id: string;
+  status: OrderStatus;
+  amount: string;
+  currency: string;
+  createdAt: string;
+  comicTitle: string;
+}
+
+export interface AttentionCategory {
+  key: AttentionKey;
+  /** All of them; `orders` holds at most the oldest few dozen. */
+  total: number;
+  orders: AttentionOrder[];
 }
