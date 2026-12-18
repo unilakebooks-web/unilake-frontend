@@ -25,7 +25,7 @@ import {
   laterDate,
 } from "@/lib/seo";
 
-const ENABLE_YOUTUBE_EMBEDS = false;
+const ENABLE_YOUTUBE_EMBEDS = true;
 
 // Each post is built on its first visit and then served from the cache. A visit that finds the cached
 // page older than 60 seconds still gets it, and starts a refresh in the background, so an edit or an
