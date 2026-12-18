@@ -69,7 +69,7 @@ export default function BuyButton({ compact = false, loginOpen = false, ...prici
       </button>
 
       <Dialog open={open && !loginOpen} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[90vh] max-w-[calc(100%-1rem)] overflow-y-auto bg-transparent p-2 shadow-none ring-0 sm:max-w-[680px] [&_h2]:px-6 [&>div]:mb-0! [&>div]:mt-0! [&>div]:shadow-none!">
+        <DialogContent className="max-h-[90vh] max-w-[calc(100%-1rem)] overflow-y-auto bg-transparent p-2 shadow-none ring-0 sm:max-w-[680px] [&_h2]:px-6 [&>div]:mb-0! [&>div]:mt-0! [&>div]:shadow-none! [&>[data-slot=dialog-close]]:top-5 [&>[data-slot=dialog-close]]:right-5">
           <DialogTitle className="sr-only">Choose your cover</DialogTitle>
           <PricingSection {...pricingProps} />
         </DialogContent>
