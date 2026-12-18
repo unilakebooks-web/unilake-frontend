@@ -16,17 +16,21 @@ const CATEGORIES: Record<AttentionKey, { title: string; help: string }> = {
     title: "Paid, book not started",
     help: "The payment is recorded but the pages were never queued. Start the book again.",
   },
+  bookFailed: {
+    title: "Paid, book failed",
+    help: "Paid pages failed, or the book fell back to the preview stage. Open the order and restart the pages.",
+  },
   generationStuck: {
     title: "Pages stuck",
     help: "Paid pages have been generating for hours. Open the order and regenerate the missing ones.",
   },
   pdfFailed: {
     title: "Print file failed",
-    help: "Every attempt to build the print file failed.",
+    help: "Every attempt to build the print file failed. Without a retry button the pages were deleted.",
   },
   printStalled: {
     title: "Printing stalled",
-    help: "Sent to print but the file or the courier booking has not moved on. Open the order to check.",
+    help: "Sent to print but nothing has moved. Retry the print file where offered. Otherwise the file is built and the courier booking is waiting: open the order and ask the developer.",
   },
   latePayment: {
     title: "Check this payment",
@@ -78,7 +82,7 @@ function Row({ kind, order }: { kind: AttentionKey; order: AttentionOrder }) {
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <OrderStatusBadge status={order.status} />
-        {kind === "pdfFailed" && <RetryPdfButton orderId={order.id} />}
+        {order.canRetryPdf && <RetryPdfButton orderId={order.id} />}
         {kind === "paidNotStarted" && <RerunButton orderId={order.id} />}
       </div>
     </li>
@@ -121,7 +125,7 @@ export function AttentionList() {
           </ul>
           {category.total > category.orders.length && (
             <p className="text-sm text-neutral-500">
-              Showing the oldest {category.orders.length} of {category.total}.
+              Showing the newest {category.orders.length} of {category.total}.
             </p>
           )}
         </section>

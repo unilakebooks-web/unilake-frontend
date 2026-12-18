@@ -15,6 +15,7 @@ import { OrderListPageHeader } from "@/components/admin/order/OrderListPageHeade
 import { OrderListFilters } from "@/components/admin/order/OrderListFilters";
 import { OrderListTable } from "@/components/admin/order/OrderListTable";
 import { OrderPagination } from "@/components/admin/order/OrderPagination";
+import { useOrdersNeedingAttention } from "@/hooks/useOrders";
 import { AttentionList } from "@/components/admin/order/AttentionList";
 import Link from "next/link";
 
@@ -83,6 +84,10 @@ function OrdersPageContent() {
     []
   );
 
+  // Same query as the list below, so this adds no request.
+  const attention = useOrdersNeedingAttention(attentionView);
+  const attentionTotal = attention.data?.reduce((sum, category) => sum + category.total, 0);
+
   const viewToggle = (
     <Link
       href={attentionView ? "/admin/orders" : "/admin/orders?view=attention"}
@@ -95,7 +100,10 @@ function OrdersPageContent() {
   if (attentionView) {
     return (
       <div className="space-y-6 max-w-6xl mx-auto py-2">
-        <OrderListPageHeader />
+        <OrderListPageHeader
+          total={attentionTotal}
+          subtitle={attention.error ? "Could not load the orders" : undefined}
+        />
         {viewToggle}
         <AttentionList />
       </div>

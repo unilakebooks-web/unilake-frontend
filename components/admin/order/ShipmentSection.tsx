@@ -200,9 +200,9 @@ export function ShipmentSection({ order }: { order: AdminOrderDetail }) {
 
       {order.canRetryPdf && (
         <div className="rounded-2xl border-2 border-red-200 bg-red-50/60 p-5">
-          <h3 className="font-bold text-neutral-900 mb-1">The print file failed</h3>
+          <h3 className="font-bold text-neutral-900 mb-1">The print file was not built</h3>
           <p className="text-sm text-neutral-600 mb-4">
-            Every attempt to build it failed. Retrying builds it again from the chosen pages.
+            It failed or has stalled. Retrying builds it again from the chosen pages.
           </p>
           <RetryPdfButton orderId={order.id} />
         </div>

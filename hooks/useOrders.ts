@@ -102,8 +102,9 @@ export function useRetryShiprocket(orderId: string) {
   });
 }
 
-export function useOrdersNeedingAttention() {
+export function useOrdersNeedingAttention(enabled = true) {
   return useQuery({
+    enabled,
     queryKey: ["admin-orders", "attention"],
     queryFn: fetchOrdersNeedingAttention,
   });
