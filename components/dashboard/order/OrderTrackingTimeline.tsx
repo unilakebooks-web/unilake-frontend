@@ -53,7 +53,7 @@ export function OrderTrackingTimeline({
       </div>
 
       {isLoading ? (
-        <div className="flex items-center gap-2 text-gray-400 text-sm py-4">
+        <div className="flex items-center gap-2 text-gray-500 text-sm py-4">
           <Loader2 size={16} className="animate-spin" />
           Checking the latest update…
         </div>
@@ -96,20 +96,18 @@ export function OrderTrackingTimeline({
                 <div className={`pb-8 ${isLast ? "pb-0" : ""}`}>
                   <div
                     className={`font-bold text-sm ${
-                      isReached ? "text-gray-900" : "text-gray-400"
+                      isReached ? "text-gray-900" : "text-gray-500"
                     }`}
                   >
                     {step.label}
                   </div>
                   <div
-                    className={`text-sm mt-0.5 ${
-                      isReached ? "text-gray-500" : "text-gray-300"
-                    }`}
+                    className="text-sm mt-0.5 text-gray-500"
                   >
                     {step.blurb}
                   </div>
                   {date && isReached && (
-                    <div className="text-xs text-gray-400 mt-1 font-medium">{date}</div>
+                    <div className="text-xs text-gray-500 mt-1 font-medium">{date}</div>
                   )}
                 </div>
               </li>

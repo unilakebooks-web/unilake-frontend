@@ -9,7 +9,7 @@ import Image from "next/image";
 import { useCreateBlog } from "@/hooks/useBlogs";
 import { requestBlogUploadUrl } from "@/app/actions/blog";
 import { uploadToR2 } from "@/app/lib/r2-upload";
-import { BlogEditor } from "@/components/admin/blog/BlogEditor";
+import { BlogEditor, YOUTUBE_HINT } from "@/components/admin/blog/BlogEditor";
 import { BlogTagInput } from "@/components/admin/blog/BlogTagInput";
 import { BlogShareFields } from "@/components/admin/blog/BlogShareFields";
 import { FeaturedComicsPicker } from "@/components/admin/blog/FeaturedComicsPicker";
@@ -376,6 +376,7 @@ export default function CreateBlogPage() {
             onChange={setBody}
             disabled={isSaving}
             allowImages={false}
+            hint={YOUTUBE_HINT}
           />
         </div>
       </div>

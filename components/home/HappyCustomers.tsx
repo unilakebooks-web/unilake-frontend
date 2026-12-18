@@ -290,6 +290,7 @@ function VideoCard({
                 onToggleMute();
               }}
               className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/40 flex items-center justify-center backdrop-blur-sm z-20 hover:bg-black/60 transition-colors cursor-pointer"
+              aria-label={isMuted ? "Unmute video" : "Mute video"}
             >
               {isMuted ? (
                 <svg viewBox="0 0 24 24" className="w-4 h-4 text-white fill-current">

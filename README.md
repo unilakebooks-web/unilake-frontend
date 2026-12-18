@@ -230,8 +230,9 @@ a hook in `hooks/`, then use the hook in the component.
    updates arrive over the WebSocket (`app/lib/websocket.ts`), and the hook
    falls back to polling the session when the socket is quiet, so nothing
    depends on the socket alone.
-4. **Checkout** - `PricingSection` (full section + floating `CheckoutBar`, both
-   driven by `useCheckoutFlow`): pick a cover, log in, choose an address (Indian
+4. **Checkout** - `BuyButton` (below the last page + in the floating
+   `CheckoutBar`) opens `PricingSection` in a panel, all driven by
+   `useCheckoutFlow`: pick a cover, log in, choose an address (Indian
    pincodes auto-fill city and state from `data/pincodes.json`), pay with
    Razorpay. The backend confirms payment via webhook, and the page also asks
    it to confirm with Razorpay (`confirmPayment` on opening the checkout page,

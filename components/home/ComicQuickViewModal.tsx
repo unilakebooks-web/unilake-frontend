@@ -251,12 +251,12 @@ export default function ComicQuickViewModal({
                 )}
                 {comic.themes.length > 0 ? (
                   comic.themes.map((theme) => (
-                    <span key={theme.id} className={`${PILL} text-[#1F8A60] bg-[#E3F8EE] border-[#CCEFE2]/50`}>
+                    <span key={theme.id} className={`${PILL} text-[#177A52] bg-[#E3F8EE] border-[#CCEFE2]/50`}>
                       {theme.name}
                     </span>
                   ))
                 ) : (
-                  <span className={`${PILL} text-[#1F8A60] bg-[#E3F8EE] border-[#CCEFE2]/50`}>
+                  <span className={`${PILL} text-[#177A52] bg-[#E3F8EE] border-[#CCEFE2]/50`}>
                     General
                   </span>
                 )}

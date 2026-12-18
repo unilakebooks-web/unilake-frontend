@@ -7,9 +7,9 @@ import { useCountryStore } from "@/stores/useCountryStore";
  * The softcover and hardcover pricing rules for one comic in the visitor's
  * selected country, plus the currency symbol to print them with.
  *
- * Shared by the full checkout section and the compact floating checkout bar on
- * the preview page, so the two can never disagree about a price. The comic
- * query is cached by TanStack, so calling this from both costs one request.
+ * Shared by the checkout section and the Buy buttons on the preview page, so
+ * they can never disagree about a price. The comic query is cached by TanStack,
+ * so calling this from each of them costs one request.
  *
  * A rule is undefined when the comic isn't priced for that cover in the
  * selected country - callers show "N/A" and disable that option.

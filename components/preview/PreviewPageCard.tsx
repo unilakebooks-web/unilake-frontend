@@ -270,7 +270,7 @@ export default function PreviewPageCard({
                 onClick={() => step(-1)}
                 disabled={!canGoPrev}
                 aria-label="Previous version of this page"
-                className={`${arrowClass} left-0 -translate-x-1/2`}
+                className={`${arrowClass} left-0 -translate-x-4 sm:-translate-x-1/2`}
               >
                 <ChevronLeft size={24} />
               </button>
@@ -279,7 +279,7 @@ export default function PreviewPageCard({
                 onClick={() => step(1)}
                 disabled={!canGoNext}
                 aria-label="Next version of this page"
-                className={`${arrowClass} right-0 translate-x-1/2`}
+                className={`${arrowClass} right-0 translate-x-4 sm:translate-x-1/2`}
               >
                 <ChevronRight size={24} />
               </button>
@@ -287,10 +287,10 @@ export default function PreviewPageCard({
           )}
         </div>
 
-        <div className="mt-4 font-bold text-gray-400 uppercase tracking-widest text-sm">
+        <div className="mt-4 font-bold text-gray-600 uppercase tracking-widest text-sm">
           Page {page.pageNumber}
           {!isLocked && !showRegenerateSlide && variants.length > 1 && (
-            <span className="ml-2 normal-case tracking-normal text-gray-400">
+            <span className="ml-2 normal-case tracking-normal text-gray-600">
               · version {activePosition + 1} of {variants.length}
             </span>
           )}
