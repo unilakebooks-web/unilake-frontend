@@ -17,6 +17,8 @@ function StatusBadge({ status }: { status: number }) {
   );
 }
 
+const EXTRA_TARGET_KEYS = ["oldEmailMasked", "newEmailMasked", "newRole"];
+
 const TARGET_LABELS: Record<string, string> = {
   orderId: "Order",
   userId: "User",
@@ -96,21 +98,25 @@ export function ActivityLogTable({
                 <span className="font-mono text-xs text-neutral-600 break-all">{entry.route}</span>
               </td>
               <td className="px-4 py-3 font-mono text-xs text-neutral-600 break-all">
-                {entry.targets &&
-                  Object.entries(entry.targets).map(([key, value]) => (
-                    <div key={key}>
-                      {TARGET_LABELS[key] ?? key}: {value}
-                    </div>
-                  ))}
-                {entry.oldEmailMasked && entry.newEmailMasked && (
-                  <div>
-                    Email: {entry.oldEmailMasked} to {entry.newEmailMasked}
-                  </div>
+                {entry.targets ? (
+                  <>
+                    {Object.entries(entry.targets)
+                      .filter(([key]) => !EXTRA_TARGET_KEYS.includes(key))
+                      .map(([key, value]) => (
+                        <div key={key}>
+                          {TARGET_LABELS[key] ?? key}: {value}
+                        </div>
+                      ))}
+                    {entry.targets.oldEmailMasked && entry.targets.newEmailMasked && (
+                      <div>
+                        Email: {entry.targets.oldEmailMasked} to {entry.targets.newEmailMasked}
+                      </div>
+                    )}
+                    {entry.targets.newRole && <div>New role: {entry.targets.newRole}</div>}
+                  </>
+                ) : (
+                  <span className="text-neutral-400">-</span>
                 )}
-                {entry.newRole && <div>New role: {entry.newRole}</div>}
-                {!entry.targets &&
-                  !(entry.oldEmailMasked && entry.newEmailMasked) &&
-                  !entry.newRole && <span className="text-neutral-400">-</span>}
               </td>
               <td className="px-4 py-3">
                 <StatusBadge status={entry.status} />

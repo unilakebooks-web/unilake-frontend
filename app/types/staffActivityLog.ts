@@ -11,15 +11,10 @@ export interface StaffActivityEntry {
   method: string;
   /** The route as written in the router, for example /orders/:orderId/label. */
   route: string;
-  /** Ids from the route, for example { orderId }. Never a request body. */
+  /** Ids from the route, for example { orderId }. For an email change it also holds oldEmailMasked and newEmailMasked, for a role change newRole. Never a request body. */
   targets: Record<string, string> | null;
   status: number;
   ip: string | null;
-  /** Masked, for an order notification email change. */
-  oldEmailMasked?: string | null;
-  newEmailMasked?: string | null;
-  /** For a role change. */
-  newRole?: string | null;
 }
 
 export interface StaffActivityPagination {
