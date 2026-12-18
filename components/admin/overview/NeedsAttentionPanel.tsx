@@ -5,6 +5,8 @@ import {
   AlertOctagon,
   CheckCircle2,
   Clock,
+  CreditCard,
+  FileWarning,
   Mail,
   MessageSquare,
   PackageCheck,
@@ -45,8 +47,10 @@ const TONE_ICON: Record<Tone, string> = {
   neutral: "text-[#914A8C]",
 };
 
+type CountKey = Exclude<keyof NeedsAttention, "stuckOrdersUnavailable">;
+
 type AttentionItem = {
-  key: keyof NeedsAttention;
+  key: CountKey;
   label: string;
   icon: LucideIcon;
   tone: Tone;
@@ -63,6 +67,55 @@ const ITEMS: AttentionItem[] = [
     icon: AlertOctagon,
     tone: "critical",
     href: "/admin/orders?status=SHIPROCKET_FAILED",
+  },
+  {
+    key: "pdfFailed",
+    label: "Print file failed",
+    icon: FileWarning,
+    tone: "critical",
+    href: "/admin/orders?view=attention",
+  },
+  {
+    key: "paidNotStarted",
+    label: "Paid, not started",
+    icon: AlertOctagon,
+    tone: "critical",
+    href: "/admin/orders?view=attention",
+  },
+  {
+    key: "bookFailed",
+    label: "Paid, book failed",
+    icon: AlertOctagon,
+    tone: "critical",
+    href: "/admin/orders?view=attention",
+  },
+  {
+    key: "latePayment",
+    label: "Check payment",
+    icon: CreditCard,
+    tone: "critical",
+    href: "/admin/orders?view=attention",
+  },
+  {
+    key: "paidAfterDeletion",
+    label: "Paid after deletion",
+    icon: AlertOctagon,
+    tone: "critical",
+    href: "/admin/orders?view=attention",
+  },
+  {
+    key: "generationStuck",
+    label: "Pages stuck",
+    icon: Clock,
+    tone: "warning",
+    href: "/admin/orders?view=attention",
+  },
+  {
+    key: "printStalled",
+    label: "Printing stalled",
+    icon: Clock,
+    tone: "warning",
+    href: "/admin/orders?view=attention",
   },
   {
     key: "courierProblem",
@@ -122,13 +175,19 @@ export function NeedsAttentionPanel({
 }) {
   // The courier problems are inside the failed total, so take them out of that
   // card and give them their own.
-  const counts: Partial<Record<keyof NeedsAttention, number>> = {
+  const counts: Partial<Record<keyof NeedsAttention, number | boolean>> = {
     ...needsAttention,
     shiprocketFailed: needsAttention.shiprocketFailed - (needsAttention.courierProblem ?? 0),
   };
-  const visible = ITEMS.filter((item) => (counts[item.key] ?? 0) > 0);
+  // Older backends send none of the stuck-order keys, which reads as zero.
+  const visible = ITEMS.filter((item) => Number(counts[item.key] ?? 0) > 0);
+  const unavailable = needsAttention.stuckOrdersUnavailable && (
+    <p className="col-span-full text-sm text-amber-800">
+      Some stuck-order counts could not be loaded. Reload to try again.
+    </p>
+  );
 
-  if (visible.length === 0) {
+  if (visible.length === 0 && !unavailable) {
     return (
       <div className="flex items-center gap-3 py-2">
         <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
@@ -145,7 +204,8 @@ export function NeedsAttentionPanel({
   }
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+    <div id="needs-attention" className="grid grid-cols-2 lg:grid-cols-3 gap-3 scroll-mt-24">
+      {unavailable}
       {visible.map((item) => {
         const count = counts[item.key];
 

@@ -15,6 +15,9 @@ import { OrderListPageHeader } from "@/components/admin/order/OrderListPageHeade
 import { OrderListFilters } from "@/components/admin/order/OrderListFilters";
 import { OrderListTable } from "@/components/admin/order/OrderListTable";
 import { OrderPagination } from "@/components/admin/order/OrderPagination";
+import { useOrdersNeedingAttention } from "@/hooks/useOrders";
+import { AttentionList } from "@/components/admin/order/AttentionList";
+import Link from "next/link";
 
 const PAGE_SIZE = 20;
 
@@ -39,6 +42,8 @@ function OrderListSkeleton() {
 
 function OrdersPageContent() {
   const searchParams = useSearchParams();
+  // `?view=attention` swaps the filtered list for the stuck orders.
+  const attentionView = searchParams.get("view") === "attention";
 
   // Deep links from the overview's needs-attention cards arrive as
   // `?status=SHIPROCKET_FAILED`. Validated against the known set rather than
@@ -79,9 +84,40 @@ function OrdersPageContent() {
     []
   );
 
+  // Same query as the list below, so this adds no request.
+  const attention = useOrdersNeedingAttention(attentionView);
+
+  const viewToggle = (
+    <Link
+      href={attentionView ? "/admin/orders" : "/admin/orders?view=attention"}
+      className="inline-block text-sm font-semibold text-[#914A8C] hover:underline"
+    >
+      {attentionView ? "Back to all orders" : "Show orders that need attention"}
+    </Link>
+  );
+
+  if (attentionView) {
+    return (
+      <div className="space-y-6 max-w-6xl mx-auto py-2">
+        {/* No total: one order can be in several categories. */}
+        <OrderListPageHeader
+          subtitle={
+            attention.error
+              ? "Could not load the orders"
+              : attention.data && "An order can appear under more than one heading"
+          }
+        />
+        {viewToggle}
+        <AttentionList />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 max-w-6xl mx-auto py-2">
       <OrderListPageHeader total={data?.pagination.total} />
+
+      {viewToggle}
 
       <OrderListFilters
         onFiltersChange={handleFiltersChange}

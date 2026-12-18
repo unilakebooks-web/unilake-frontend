@@ -9,6 +9,9 @@ import {
   regenerateOrderPages,
   confirmDimensions,
   retryShiprocket,
+  fetchOrdersNeedingAttention,
+  retryPdf,
+  rerunPaidSteps,
   fetchOrderLabel,
   refreshTracking,
   setSentToPrinter,
@@ -95,6 +98,30 @@ export function useRetryShiprocket(orderId: string) {
   const invalidate = useOrderActionInvalidation(orderId);
   return useMutation({
     mutationFn: () => retryShiprocket(orderId),
+    onSuccess: invalidate,
+  });
+}
+
+export function useOrdersNeedingAttention(enabled = true) {
+  return useQuery({
+    enabled,
+    queryKey: ["admin-orders", "attention"],
+    queryFn: fetchOrdersNeedingAttention,
+  });
+}
+
+export function useRetryPdf(orderId: string) {
+  const invalidate = useOrderActionInvalidation(orderId);
+  return useMutation({
+    mutationFn: () => retryPdf(orderId),
+    onSuccess: invalidate,
+  });
+}
+
+export function useRerunPaidSteps(orderId: string) {
+  const invalidate = useOrderActionInvalidation(orderId);
+  return useMutation({
+    mutationFn: () => rerunPaidSteps(orderId),
     onSuccess: invalidate,
   });
 }

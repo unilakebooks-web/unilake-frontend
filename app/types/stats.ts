@@ -52,6 +52,18 @@ export interface NeedsAttention {
   shiprocketFailed: number;
   /** Part of `shiprocketFailed`: the courier cancelled, returned or lost the parcel. Older backends omit it. */
   courierProblem?: number;
+  // Stuck orders, listed on the orders page. Older backends omit them.
+  paidNotStarted?: number;
+  bookFailed?: number;
+  generationStuck?: number;
+  pdfFailed?: number;
+  printStalled?: number;
+  latePayment?: number;
+  paidAfterDeletion?: number;
+  /** Stuck orders counted once, without failed shipments and awaiting dimensions. */
+  stuckOrders?: number;
+  /** Set when the backend could not load some of the counts above. */
+  stuckOrdersUnavailable?: boolean;
   awaitingCustomerSelection: number;
   awaitingDimensions: number;
   abandonedCheckouts: number;

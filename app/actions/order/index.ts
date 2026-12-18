@@ -1,5 +1,6 @@
 import api from "@/app/lib/axios";
 import type {
+  AttentionCategory,
   ChangeNotificationEmailInput,
   ChangeNotificationEmailResponse,
 } from "@/app/types/order";
@@ -89,6 +90,25 @@ export async function confirmDimensions(
 export async function retryShiprocket(orderId: string): Promise<RetryShiprocketResponse> {
   const { data } = await api.post<RetryShiprocketResponse>(
     `/api/admin/orders/${orderId}/retry-shiprocket`
+  );
+  return data;
+}
+
+export async function fetchOrdersNeedingAttention(): Promise<AttentionCategory[]> {
+  const { data } = await api.get<{ categories: AttentionCategory[] }>(
+    "/api/admin/orders/attention"
+  );
+  return data.categories;
+}
+
+export async function retryPdf(orderId: string): Promise<{ orderId: string }> {
+  const { data } = await api.post<{ orderId: string }>(`/api/admin/orders/${orderId}/retry-pdf`);
+  return data;
+}
+
+export async function rerunPaidSteps(orderId: string): Promise<{ orderId: string }> {
+  const { data } = await api.post<{ orderId: string }>(
+    `/api/admin/orders/${orderId}/rerun-paid-steps`
   );
   return data;
 }
