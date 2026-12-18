@@ -6,6 +6,8 @@ export interface ShareState {
   active: boolean;
   token: string | null;
   showName: boolean;
+  /** What this visitor may do with the link. "claim": signed in, and the book has no account yet. */
+  access?: "manage" | "claim" | "signIn" | "otherAccount";
 }
 
 export interface CreatedShare {
