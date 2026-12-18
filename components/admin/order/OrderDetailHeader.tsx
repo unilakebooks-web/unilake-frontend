@@ -54,7 +54,7 @@ export function OrderDetailHeader({ order }: { order: AdminOrderDetail }) {
             <h1 className="text-2xl font-black text-[#914A8C] uppercase tracking-wide">
               {order.session.comic.title}
             </h1>
-            <OrderStatusBadge status={order.status} />
+            <OrderStatusBadge status={order.status} courierOutcome={order.courierOutcome} />
           </div>
           <div className="flex items-center gap-2 mt-1">
             <span className="font-mono text-xs text-neutral-500">{order.id}</span>

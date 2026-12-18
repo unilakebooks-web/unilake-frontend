@@ -1,4 +1,4 @@
-import type { OrderStatus } from "@/app/types/order";
+import type { CourierOutcome, OrderStatus } from "@/app/types/order";
 import { cn } from "@/lib/utils";
 
 /**
@@ -17,17 +17,32 @@ const STATUS_STYLES: Record<OrderStatus, { label: string; className: string }> =
   CANCELLED: { label: "CANCELLED", className: "bg-neutral-100 text-neutral-500 border-neutral-200 line-through" },
 };
 
+// A failed shipment the courier ended reads differently from a booking that never
+// went through: retrying is no use, so the badge says what happened.
+const COURIER_LABELS: Record<CourierOutcome, string> = {
+  CANCELLED: "COURIER CANCELLED",
+  RETURNING: "RETURNING (RTO)",
+  RETURNED: "RETURNED (RTO)",
+  LOST: "LOST BY COURIER",
+};
+
 export function OrderStatusBadge({
   status,
+  courierOutcome,
   className,
 }: {
   status: OrderStatus;
+  courierOutcome?: CourierOutcome | null;
   className?: string;
 }) {
-  const style = STATUS_STYLES[status] ?? {
+  const base = STATUS_STYLES[status] ?? {
     label: status,
     className: "bg-neutral-100 text-neutral-600 border-neutral-200",
   };
+  const style =
+    courierOutcome && status === "SHIPROCKET_FAILED"
+      ? { ...base, label: COURIER_LABELS[courierOutcome] }
+      : base;
 
   return (
     <span

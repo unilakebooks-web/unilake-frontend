@@ -9,6 +9,7 @@ import {
   MessageSquare,
   PackageCheck,
   Ruler,
+  Truck,
   UserCheck,
   type LucideIcon,
 } from "lucide-react";
@@ -64,6 +65,13 @@ const ITEMS: AttentionItem[] = [
     href: "/admin/orders?status=SHIPROCKET_FAILED",
   },
   {
+    key: "courierProblem",
+    label: "Courier problem",
+    icon: Truck,
+    tone: "critical",
+    href: "/admin/orders?status=SHIPROCKET_FAILED",
+  },
+  {
     key: "awaitingDimensions",
     label: "Awaiting dimensions",
     icon: Ruler,
@@ -112,7 +120,13 @@ export function NeedsAttentionPanel({
 }: {
   needsAttention: NeedsAttention;
 }) {
-  const visible = ITEMS.filter((item) => needsAttention[item.key] > 0);
+  // The courier problems are inside the failed total, so take them out of that
+  // card and give them their own.
+  const counts: Partial<Record<keyof NeedsAttention, number>> = {
+    ...needsAttention,
+    shiprocketFailed: needsAttention.shiprocketFailed - (needsAttention.courierProblem ?? 0),
+  };
+  const visible = ITEMS.filter((item) => (counts[item.key] ?? 0) > 0);
 
   if (visible.length === 0) {
     return (
@@ -133,7 +147,7 @@ export function NeedsAttentionPanel({
   return (
     <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
       {visible.map((item) => {
-        const count = needsAttention[item.key];
+        const count = counts[item.key];
 
         return (
           <Link

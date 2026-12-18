@@ -21,6 +21,15 @@ export const ORDER_STATUSES: OrderStatus[] = [
   "CANCELLED",
 ];
 
+/** What the courier did to a parcel that ended the shipment early. */
+export type CourierOutcome = "CANCELLED" | "RETURNING" | "RETURNED" | "LOST";
+
+/** The customer's extra line for that case. The backend words the label. */
+export interface ShipmentIssue {
+  code: CourierOutcome;
+  label: string;
+}
+
 export type OrderSortBy = "createdAt" | "updatedAt";
 export type SortOrder = "asc" | "desc";
 
@@ -67,6 +76,8 @@ export interface AdminOrderRow {
   /** A payment arrived that the order has not accounted for: check it in Razorpay. */
   needsPaymentCheck: boolean;
   status: OrderStatus;
+  /** Set on a failed shipment the courier ended; `undefined` from an older backend. */
+  courierOutcome?: CourierOutcome | null;
   trackingStatus: string | null;
   awbNumber: string | null;
   courierName: string | null;
@@ -131,6 +142,8 @@ export interface AdminOrderDetail {
   coverType: "HARDCOVER" | "SOFTCOVER";
 
   status: OrderStatus;
+  /** Set on a failed shipment the courier ended; `undefined` from an older backend. */
+  courierOutcome?: CourierOutcome | null;
   publicStatus: PublicOrderStatus;
 
   customer: {
@@ -359,6 +372,8 @@ export interface UserOrderRow {
   amount: string;
   currency: string;
   publicStatus: PublicOrderStatus;
+  /** The courier cancelled, returned or lost the parcel; `undefined` from an older backend. */
+  shipmentIssue?: ShipmentIssue | null;
   createdAt: string;
   /** Automatic data deletion; `undefined` (a backend that predates it) is read as false. */
   photoDeleted?: boolean;
@@ -382,6 +397,7 @@ export interface UserOrderDetail {
   discountAmount: string;
   couponCode: string | null;
   publicStatus: PublicOrderStatus;
+  shipmentIssue?: ShipmentIssue | null;
   shipping: {
     name: string | null;
     line1: string | null;

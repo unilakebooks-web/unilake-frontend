@@ -108,6 +108,10 @@ export function OrderCard({ order }: { order: UserOrderRow }) {
           </p>
         )}
 
+        {order.shipmentIssue && (
+          <p className="text-sm font-medium text-amber-800">{order.shipmentIssue.label}</p>
+        )}
+
         {action?.message && (
           <p className={`text-sm font-medium ${action.messageClass ?? "text-gray-600"}`}>
             {action.message}

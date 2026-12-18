@@ -46,7 +46,11 @@ export function ShipmentSection({ order }: { order: AdminOrderDetail }) {
   // each action is gated on the same conditions the server checks.
   const phaseADone = !!shipment.shiprocketOrderId && !!shipment.shiprocketShipmentId;
   const canGenerateAwb = status === "READY_TO_SHIP" && phaseADone && !shipment.awbNumber;
-  const canRetry = status === "SHIPROCKET_FAILED";
+  // An AWB or a courier outcome means the parcel got past booking: retrying would
+  // mark it ready to ship again, so the server refuses.
+  const courierEnded =
+    status === "SHIPROCKET_FAILED" && (!!order.courierOutcome || !!shipment.awbNumber);
+  const canRetry = status === "SHIPROCKET_FAILED" && !courierEnded;
   const canGetLabel =
     !!shipment.awbNumber &&
     !!shipment.shiprocketShipmentId &&
@@ -102,7 +106,7 @@ export function ShipmentSection({ order }: { order: AdminOrderDetail }) {
   // Shown when no action is available, so the page explains itself rather than
   // presenting a dead button.
   const idleExplanation = (() => {
-    if (canGenerateAwb || canRetry || canGetLabel || canRefreshTracking) return null;
+    if (courierEnded || canGenerateAwb || canRetry || canGetLabel || canRefreshTracking) return null;
     switch (status) {
       case "CREATED":
         return "Waiting on payment. Nothing to ship yet.";
@@ -190,6 +194,16 @@ export function ShipmentSection({ order }: { order: AdminOrderDetail }) {
       </div>
 
       {canGenerateAwb && <GenerateAwbForm order={order} />}
+
+      {courierEnded && (
+        <div className="rounded-2xl border-2 border-red-200 bg-red-50/60 p-5">
+          <h3 className="font-bold text-neutral-900 mb-1">The courier did not deliver this parcel</h3>
+          <p className="text-sm text-neutral-600">
+            It was cancelled, returned or lost. See the tracking status above, then refund the
+            customer by hand or contact Shiprocket. Retrying the Shiprocket registration is turned off.
+          </p>
+        </div>
+      )}
 
       {canRetry && (
         <div className="rounded-2xl border-2 border-red-200 bg-red-50/60 p-5">
