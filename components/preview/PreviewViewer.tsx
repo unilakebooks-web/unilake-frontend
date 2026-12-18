@@ -131,9 +131,9 @@ export default function PreviewViewer({
   );
 
   // Called ONCE for the whole page. Cover selection, the in-flight flag and the
-  // login modal all live here, so the floating CheckoutBar and the full
-  // PricingSection below the last page show the same choice, and a single
-  // modal serves both.
+  // login modal all live here, so the Buy button in the floating CheckoutBar
+  // and the one below the last page show the same choice, and a single modal
+  // serves both.
   const checkout = useCheckoutFlow({
     sessionId: snapshot.id,
     snapshot,

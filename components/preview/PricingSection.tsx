@@ -11,13 +11,12 @@ import { formatPrice, resolveMrp } from "@/lib/utils";
 import type { CoverFormat } from "@/hooks/useCheckoutFlow";
 
 /**
- * The cover-format selector and checkout call to action. Rendered twice on the
- * preview page: full size once below the last comic page, and `compact` inside
- * CheckoutBar, which floats at the bottom of the screen while the pages scroll.
+ * The cover-format selector and checkout call to action. Shown in the panel that
+ * BuyButton opens, on the preview page.
  *
  * Presentational and fully controlled: selection, in-flight state and the
- * login modal live once in useCheckoutFlow, shared with CheckoutBar, so the
- * two always agree about what the customer picked.
+ * login modal live once in useCheckoutFlow, shared by both Buy buttons, so they
+ * always agree about what the customer picked.
  */
 /**
  * The close-up shown in each option's picture box: the book's corner, where
@@ -50,13 +49,7 @@ const COVER_OPTIONS = {
 } as const;
 
 /**
- * Every size in the section, in two sets: the full section below the last page,
- * and the compact copy that floats at the bottom of the screen (CheckoutBar).
- *
- * Only sizes differ - same structure, same text, same colours - so the floating
- * bar is the same design, just smaller. One notable difference: the full
- * section stacks its cards below md; the compact one keeps them side by side
- * at every width, shrunk to fit a phone, so it stays short enough to float.
+ * Every size in the section. The cards stack below md.
  *
  * Complete class strings, never assembled from pieces: Tailwind only generates
  * classes it can find written out in full in the source.
@@ -83,41 +76,10 @@ const SIZES = {
       "px-5 py-2.5 text-base max-w-[260px] shadow-[0px_4px_0px_#BF8902,0px_10px_20px_rgba(62,65,155,0.5)] active:translate-y-[4px]",
     spinner: 20,
   },
-  compact: {
-    container:
-      "max-w-[560px] py-2.5 px-3 rounded-[20px] border-[3px] shadow-[6px_6px_0px_#403A8B] md:max-w-[860px] md:flex-row md:flex-wrap md:items-center md:justify-center md:gap-x-3 md:gap-y-1 md:py-2 lg:gap-x-5",
-    heading: "text-sm md:text-lg leading-tight",
-    // Phone sizes (unprefixed) are budgeted for a 360px-wide screen: after the
-    // bar's and section's padding, each card gets ~117px, split into a 44px
-    // picture, a 6px gap and ~67px for "Hardcover" / "₹ 1,600". The tagline
-    // may wrap to two lines so it never widens the picture column.
-    row: "flex-row gap-1 sm:gap-3 mb-2.5 mt-2 md:mb-0 md:mt-0 md:w-auto",
-    card: "flex-1 min-w-0 gap-1.5 sm:gap-2.5 px-1.5 sm:px-2.5 py-1.5 rounded-xl max-w-[240px]",
-    cardSelected: "border-[3px]",
-    // Absolutely positioned, so it costs none of the 360px phone budget above.
-    badge: "-top-2 -right-2 w-4 h-4 sm:w-5 sm:h-5",
-    badgeIcon: 10,
-    tagline: "text-[9px] sm:text-[10px] sm:whitespace-nowrap text-center mb-0.5",
-    picture: "w-[44px] sm:w-[84px] md:w-[64px] lg:w-[84px] rounded-md",
-    right: "gap-1",
-    name: "text-[11px] tracking-normal sm:text-base sm:tracking-wide md:text-sm lg:text-base lg:tracking-wide",
-    mrp: "text-[10px] sm:text-xs mb-0.5",
-    price: "text-sm sm:text-lg",
-    choose: "text-[9px] sm:text-[10px]",
-    warning: "mb-2 px-3 py-1 text-[11px]",
-    button:
-      "px-4 py-1.5 text-sm max-w-[240px] shadow-[0px_3px_0px_#BF8902,0px_6px_14px_rgba(62,65,155,0.4)] active:translate-y-[3px] md:w-auto md:max-w-none md:px-4 md:text-xs md:tracking-normal lg:px-6 lg:text-sm lg:tracking-wide",
-    spinner: 16,
-  },
 } as const;
 
 interface PricingSectionProps {
   comicId: string;
-  /**
-   * The smaller copy used by the floating CheckoutBar. Same design, compact
-   * sizes, no outer margins (the bar positions it). Defaults to the full size.
-   */
-  compact?: boolean;
   /**
    * Preview pages that exhausted every retry and have no finished variant.
    * Non-empty blocks checkout: a customer must not be able to pay for a book
@@ -140,7 +102,6 @@ interface PricingSectionProps {
 
 export default function PricingSection({
   comicId,
-  compact = false,
   failedPageNumbers,
   selectedFormat,
   onSelectFormat,
@@ -154,7 +115,7 @@ export default function PricingSection({
 
   if (!isLoaded) return null;
 
-  const s = compact ? SIZES.compact : SIZES.full;
+  const s = SIZES.full;
 
   /**
    * Price block for one cover option: struck-through MRP above the price.
@@ -227,8 +188,8 @@ export default function PricingSection({
               src={option.src}
               alt={`${option.name} book`}
               fill
-              // The box is 104px wide at most (full section), 44–84px in the
-              // floating bar; this lets the optimizer serve a sharp 2x copy.
+              // The box is 104px wide at most; this lets the optimizer serve a
+              // sharp 2x copy.
               sizes="104px"
               // Blurred copy until the picture arrives, so the box is never blank;
               // eager so the request is not held back by the lazy-loading check.
@@ -257,8 +218,8 @@ export default function PricingSection({
   const hasFailedPages = !locked && failedPageNumbers.length > 0;
 
   return (
-    // Full: max-w-[640px] fits two ~280px option cards plus "Choose" in one row
-    // from md up; below md the cards stack. Compact: see SIZES.
+    // max-w-[640px] fits two ~280px option cards plus "Choose" in one row from
+    // md up; below md the cards stack.
     //
     // Frutiger is set ONCE here and inherited by everything inside - heading,
     // cards, prices and warning. Only its two real weights are used:
@@ -266,10 +227,7 @@ export default function PricingSection({
     // taglines, MRP and helper text (see app/fonts.ts). The button is the one
     // exception and sets Poppins itself.
     <div className={`${frutiger.className} ${s.container} w-full mx-auto flex flex-col items-center bg-[#FFFFFF] border-[#914BBC] relative`}>
-      {/* On laptop screens the floating copy drops its heading and lays out as
-          one slim row (covers and button side by side) so it covers little of
-          the page. Resuming payment keeps its wording. */}
-      <h2 className={`${s.heading} ${compact && !locked ? "md:hidden" : ""} text-center text-black font-bold`}>
+      <h2 className={`${s.heading} text-center text-black font-bold`}>
         {locked
           ? "Complete Your Payment to Unlock the Full Story"
           : "Complete Your Order to Unlock the Full Story"}
@@ -333,9 +291,8 @@ export default function PricingSection({
         )}
       </button>
 
-      {/* No LoginModal here. This section and CheckoutBar both start checkout,
-          and one modal per component would mount two dialogs for a single
-          login. PreviewViewer renders exactly one, driven by the shared
+      {/* No LoginModal here. Both Buy buttons open this section, and one modal
+          per copy would mount two dialogs for a single login. PreviewViewer renders exactly one, driven by the shared
           useCheckoutFlow state. */}
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useCoverPricing } from "@/hooks/useCoverPricing";
+import { useCountryStore } from "@/stores/useCountryStore";
 import { poppins } from "@/app/fonts";
 import { formatPrice, resolveMrp } from "@/lib/utils";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -18,7 +19,7 @@ import PricingSection from "./PricingSection";
  */
 type PricingSectionProps = React.ComponentProps<typeof PricingSection>;
 
-interface BuyButtonProps extends Omit<PricingSectionProps, "compact"> {
+interface BuyButtonProps extends PricingSectionProps {
   compact?: boolean;
   /**
    * The login window is open. The panel steps aside while it is, so two
@@ -30,6 +31,10 @@ interface BuyButtonProps extends Omit<PricingSectionProps, "compact"> {
 export default function BuyButton({ compact = false, loginOpen = false, ...pricingProps }: BuyButtonProps) {
   const [open, setOpen] = useState(false);
   const { isLoaded, softcoverRule, hardcoverRule, currencyCode } = useCoverPricing(pricingProps.comicId);
+
+  // The country list may still be on its way for a first-time visitor: until
+  // then nothing is known about prices, so no "not available" message.
+  const countryKnown = useCountryStore((state) => state.selectedCountry !== null);
 
   if (!isLoaded) return null;
 
@@ -43,9 +48,11 @@ export default function BuyButton({ compact = false, loginOpen = false, ...prici
 
   const label = pricingProps.locked
     ? "Complete payment"
-    : lowest === null
-      ? "Not available in your country"
-      : `Buy this book, from ${formatPrice(String(lowest), currencyCode)}`;
+    : !countryKnown
+      ? "Buy this book"
+      : lowest === null
+        ? "Not available in your country"
+        : `Buy this book, from ${formatPrice(String(lowest), currencyCode)}`;
 
   return (
     <div className={compact ? "w-full" : "w-full px-5 mt-8 mb-12"}>
@@ -55,8 +62,8 @@ export default function BuyButton({ compact = false, loginOpen = false, ...prici
         disabled={!canBuy}
         aria-haspopup="dialog"
         className={`${poppins.className} ${
-          compact ? "py-2.5 text-sm max-w-[420px]" : "py-3 text-base max-w-[420px]"
-        } mx-auto flex w-full items-center justify-center rounded-full border-2 border-[#1e1c4a] bg-[#3E419B] px-5 font-extrabold uppercase tracking-wide text-white shadow-[0px_4px_0px_#BF8902,0px_10px_20px_rgba(62,65,155,0.5)] transition-all hover:brightness-110 active:translate-y-[4px] active:shadow-[0px_0px_0px_#BF8902,0px_4px_10px_rgba(62,65,155,0.5)] disabled:cursor-not-allowed disabled:opacity-70`}
+          compact ? "py-2.5 text-sm" : "py-3 text-base"
+        } max-w-[420px] mx-auto flex w-full items-center justify-center rounded-full border-2 border-[#1e1c4a] bg-[#3E419B] px-5 font-extrabold uppercase tracking-wide text-white shadow-[0px_4px_0px_#BF8902,0px_10px_20px_rgba(62,65,155,0.5)] transition-all hover:brightness-110 active:translate-y-[4px] active:shadow-[0px_0px_0px_#BF8902,0px_4px_10px_rgba(62,65,155,0.5)] disabled:cursor-not-allowed disabled:opacity-70`}
       >
         {label}
       </button>

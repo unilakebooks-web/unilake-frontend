@@ -6,20 +6,19 @@ import BuyButton from "./BuyButton";
 import type { CoverFormat } from "@/hooks/useCheckoutFlow";
 
 /**
- * Floats the checkout section at the bottom of the screen while the customer
- * scrolls through the preview pages.
+ * Floats the Buy button at the bottom of the screen while the customer scrolls
+ * through the preview pages.
  *
- * It has no design of its own: it renders the SAME PricingSection as the full
- * block below the last page, in its `compact` size, so the two always look
- * alike. This component only owns the floating - position, and sliding in and
- * out.
+ * It renders the same BuyButton as the one below the last page, in its
+ * `compact` size. This component only owns the floating - position, and
+ * sliding in and out.
  *
- * PreviewViewer decides `visible`: shown while the full section is still
+ * PreviewViewer decides `visible`: shown while the button below the last page is still
  * below the screen, hidden once it (or anything after it) scrolls into view,
  * so the two are never on screen together.
  *
- * Fully controlled, fed from the same useCheckoutFlow state as the full
- * section, so choosing a cover here is the same choice as choosing it there.
+ * Fully controlled, fed from the same useCheckoutFlow state as the other
+ * button, so a cover chosen from either one is the same choice.
  */
 interface CheckoutBarProps {
   comicId: string;
@@ -38,8 +37,8 @@ interface CheckoutBarProps {
 }
 
 export default function CheckoutBar({ visible, ...pricingProps }: CheckoutBarProps) {
-  // Laptop screens can close the bar for the rest of the visit; the full
-  // section below the last page is still there to pay from.
+  // Laptop screens can close the bar for the rest of the visit; the button
+  // below the last page is still there to pay from.
   const [dismissed, setDismissed] = useState(false);
 
   return (
@@ -48,17 +47,18 @@ export default function CheckoutBar({ visible, ...pricingProps }: CheckoutBarPro
       // scroll. translate + opacity rather than mount/unmount so it slides
       // instead of popping.
       //
-      // Bottom padding leaves room for the section's 6px offset shadow, which
-      // would otherwise be cut off by the screen edge.
+      // Bottom padding leaves room for the button's drop shadow, which would
+      // otherwise be cut off by the screen edge.
       //
       // `inert` while hidden takes the off-screen buttons out of the tab order
       // and away from screen readers, which translate alone would not.
-      className={`fixed inset-x-0 bottom-0 z-40 px-3 pb-3 pr-[18px] transition-all duration-300 ${
+      className={`fixed inset-x-0 bottom-0 z-40 px-3 pb-3 transition-all duration-300 ${
         visible && !dismissed ? "translate-y-0 opacity-100" : "translate-y-full opacity-0 pointer-events-none"
       }`}
       inert={!visible || dismissed}
     >
-      <div className="relative mx-auto w-full md:max-w-[860px]">
+      {/* As wide as the button, so the close X sits on its corner. */}
+      <div className="relative mx-auto w-full max-w-[420px]">
         <button
           type="button"
           onClick={() => {
