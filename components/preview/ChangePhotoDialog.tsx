@@ -33,8 +33,10 @@ export default function ChangePhotoDialog({
   isPending = false,
 }: ChangePhotoDialogProps) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md bg-white rounded-2xl p-6">
+    <Dialog open={open} onOpenChange={isPending ? undefined : onOpenChange}>
+      <DialogContent
+        showCloseButton={!isPending}
+        className="sm:max-w-md bg-white rounded-2xl p-6">
         <DialogHeader className="space-y-3">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
@@ -74,7 +76,12 @@ export default function ChangePhotoDialog({
             disabled={isPending}
             className="rounded-xl bg-[#403A8B] hover:bg-[#4a449d] text-white font-semibold h-10 px-5 text-sm shadow-sm cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
           >
-            {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
+            {isPending && (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                <span className="sr-only">Loading</span>
+              </>
+            )}
             Continue
           </button>
         </DialogFooter>

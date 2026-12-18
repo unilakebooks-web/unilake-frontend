@@ -206,6 +206,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
                 className="hover:text-[#FFE27A] transition-colors duration-200 cursor-pointer p-1"
                 title="Profile"
                 aria-label="Profile"
+                aria-expanded={isBrowser && isAuthenticated ? isProfileOpen : undefined}
               >
                 <User size={20} strokeWidth={2} />
               </button>
@@ -222,7 +223,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
                       setIsProfileOpen(false);
                       router.push("/dashboard");
                     }}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-white/15 transition-colors text-white cursor-pointer"
+                    className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-black/10 transition-colors text-white cursor-pointer"
                   >
                     <Settings size={16} />
                     <span className="font-medium flex-1">Dashboard</span>
@@ -234,7 +235,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
                         setIsProfileOpen(false);
                         router.push("/admin");
                       }}
-                      className="2xl:hidden w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-white/15 transition-colors text-[#FFE27A] cursor-pointer"
+                      className="2xl:hidden w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-black/10 transition-colors text-[#FFE27A] cursor-pointer"
                     >
                       <Settings size={16} />
                       <span className="font-medium flex-1">Admin Dashboard</span>
@@ -248,7 +249,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
                       setIsProfileOpen(false);
                       logout();
                     }}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-white/15 transition-colors text-white cursor-pointer"
+                    className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-black/10 transition-colors text-white cursor-pointer"
                   >
                     <LogOut size={16} />
                     <span className="font-medium flex-1">Logout</span>
@@ -265,8 +266,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
             {/* min-w = the loaded width (flag + 2-letter code + chevron), so the Profile icon beside it does not move when the list arrives */}
             <button
                onClick={() => !isLoading && !isError && countries.length > 0 && setIsOpen(!isOpen)}
-               aria-label={selectedCountry ? `Country: ${selectedCountry.name}` : "Select country"}
-               aria-haspopup="true"
+               aria-label={selectedCountry ? `Country: ${selectedCountry.name} (${selectedCountry.code})` : "Select country"}
                aria-expanded={isOpen}
                className={`flex items-center justify-center gap-2 min-w-[57px] sm:min-w-[89px] border border-white/80 rounded-full px-2.5 sm:px-3 py-1 text-[13px] hover:bg-white/10 transition-all font-medium select-none ${isLoading || isError || countries.length === 0 ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
             >
@@ -295,7 +295,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
                        selectCountry(country.code);
                        setIsOpen(false);
                      }}
-                     className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-white/15 transition-colors text-white cursor-pointer"
+                     className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-black/10 transition-colors text-white cursor-pointer"
                    >
                      <Image src={country.flagUrl} alt="" width={20} height={14} className="rounded-[2px]" />
                      <span className="font-medium flex-1">{country.name}</span>

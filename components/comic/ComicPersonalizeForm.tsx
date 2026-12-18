@@ -472,7 +472,7 @@ export default function ComicPersonalizeForm({ comic, onSuccess }: ComicPersonal
             </div>
             <div className="text-center">
               <p className="text-[#333333] font-medium">Upload Child&apos;s photo *</p>
-              <p className="text-sm text-gray-400 mt-1">1 face per photo</p>
+              <p className="text-sm text-gray-500 mt-1">1 face per photo</p>
             </div>
           </>
         )}
@@ -525,7 +525,7 @@ export default function ComicPersonalizeForm({ comic, onSuccess }: ComicPersonal
       </button>
 
       {/* Protection Text */}
-      <div className="flex items-center justify-center gap-1.5 text-gray-400">
+      <div className="flex items-center justify-center gap-1.5 text-gray-500">
         <Lock size={12} />
         <span className="text-xs">Your data is protected</span>
       </div>

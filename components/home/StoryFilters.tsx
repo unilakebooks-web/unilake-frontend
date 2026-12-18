@@ -127,7 +127,7 @@ export default function StoryFilters({ selected, onChange }: StoryFiltersProps) 
               flex items-center gap-3 sm:gap-4 px-5 py-2 rounded-full
               border-[2.5px] transition-all duration-300
               ${isActive
-                ? "border-[#7C5DFA] bg-[#7C5DFA] shadow-sm"
+                ? "border-[#7658F2] bg-[#7658F2] shadow-sm"
                 : `border-[#D6CFFF] bg-white ${openFilter === filter.id
                     ? "shadow-sm bg-[#F9F8FF]"
                     : "shadow-[0_2px_8px_rgba(0,0,0,0.06)] hover:shadow-md hover:bg-[#F9F8FF]"}`
