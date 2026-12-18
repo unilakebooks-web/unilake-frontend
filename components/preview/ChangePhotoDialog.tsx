@@ -8,13 +8,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { TriangleAlert } from "lucide-react";
+import { Loader2, TriangleAlert } from "lucide-react";
 import { hankenGrotesk } from "@/app/fonts";
 
 interface ChangePhotoDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void;
+  /** True while the next screen is loading after Continue. */
+  isPending?: boolean;
 }
 
 /**
@@ -28,6 +30,7 @@ export default function ChangePhotoDialog({
   open,
   onOpenChange,
   onConfirm,
+  isPending = false,
 }: ChangePhotoDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -60,15 +63,18 @@ export default function ChangePhotoDialog({
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="rounded-xl border border-neutral-300 hover:bg-neutral-100 font-semibold h-10 px-5 text-sm cursor-pointer"
+            disabled={isPending}
+            className="rounded-xl border border-neutral-300 hover:bg-neutral-100 font-semibold h-10 px-5 text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="rounded-xl bg-[#403A8B] hover:bg-[#4a449d] text-white font-semibold h-10 px-5 text-sm shadow-sm cursor-pointer"
+            disabled={isPending}
+            className="rounded-xl bg-[#403A8B] hover:bg-[#4a449d] text-white font-semibold h-10 px-5 text-sm shadow-sm cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
           >
+            {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
             Continue
           </button>
         </DialogFooter>

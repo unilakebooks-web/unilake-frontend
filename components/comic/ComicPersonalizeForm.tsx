@@ -14,7 +14,7 @@
  * ----------------------------------------------------------------------------
  */
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useId } from "react";
 import { chauPhilomeneOne, hankenGrotesk } from "@/app/fonts";
 import { PublicComicDetail } from "@/app/types/comic";
 import { Check, CloudUpload, Lock, Loader2, X } from "lucide-react";
@@ -44,6 +44,7 @@ interface ComicPersonalizeFormProps {
 }
 
 export default function ComicPersonalizeForm({ comic, onSuccess }: ComicPersonalizeFormProps) {
+  const fieldId = useId();
   const router = useRouter();
 
   // Everything starts empty. A pre-selected gender, age or birth month is a
@@ -303,13 +304,14 @@ export default function ComicPersonalizeForm({ comic, onSuccess }: ComicPersonal
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5 mb-6">
         {/* Name */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm text-[#333333] font-medium">
+          <label htmlFor={`${fieldId}-name`} className="text-sm text-[#333333] font-medium">
             Child&apos;s First Name *
-            <span className="ml-1 font-normal text-gray-400">
+            <span className="ml-1 font-normal text-gray-500">
               (max {MAX_NAME_LENGTH} characters)
             </span>
           </label>
           <input
+            id={`${fieldId}-name`}
             type="text"
             required
             // Hard cap rather than a validation message: the name is stamped
@@ -326,9 +328,10 @@ export default function ComicPersonalizeForm({ comic, onSuccess }: ComicPersonal
 
         {/* Gender */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm text-[#333333] font-medium">Gender *</label>
+          <label htmlFor={`${fieldId}-gender`} className="text-sm text-[#333333] font-medium">Gender *</label>
           <div className="relative">
             <select
+              id={`${fieldId}-gender`}
               className="w-full px-4 py-2.5 rounded-xl border border-gray-300 appearance-none focus:outline-none focus:border-[#3F3C95] transition-colors bg-white cursor-pointer"
               value={formData.gender}
               onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
@@ -352,9 +355,10 @@ export default function ComicPersonalizeForm({ comic, onSuccess }: ComicPersonal
 
         {/* Age */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm text-[#333333] font-medium">Age *</label>
+          <label htmlFor={`${fieldId}-age`} className="text-sm text-[#333333] font-medium">Age *</label>
           <div className="relative">
             <select
+              id={`${fieldId}-age`}
               className="w-full px-4 py-2.5 rounded-xl border border-gray-300 appearance-none focus:outline-none focus:border-[#3F3C95] transition-colors bg-white cursor-pointer"
               value={formData.age}
               onChange={(e) => setFormData({ ...formData, age: e.target.value })}
@@ -376,9 +380,10 @@ export default function ComicPersonalizeForm({ comic, onSuccess }: ComicPersonal
 
         {/* Birth Month */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm text-[#333333] font-medium">Birth Month</label>
+          <label htmlFor={`${fieldId}-month`} className="text-sm text-[#333333] font-medium">Birth Month</label>
           <div className="relative">
             <select
+              id={`${fieldId}-month`}
               className="w-full px-4 py-2.5 rounded-xl border border-gray-300 appearance-none focus:outline-none focus:border-[#3F3C95] transition-colors bg-white cursor-pointer"
               value={formData.birthMonth}
               onChange={(e) => setFormData({ ...formData, birthMonth: e.target.value })}
@@ -400,15 +405,16 @@ export default function ComicPersonalizeForm({ comic, onSuccess }: ComicPersonal
 
         {/* Parent's Email (Full width) */}
         <div className="flex flex-col gap-1.5 sm:col-span-2">
-          <label className="text-sm text-[#333333] font-medium">Email *</label>
+          <label htmlFor={`${fieldId}-email`} className="text-sm text-[#333333] font-medium">Email *</label>
           <input
+            id={`${fieldId}-email`}
             type="email"
             required
             placeholder="someone@gmail.com"
             // Styled like every other field rather than filled purple with
             // purple placeholder text - that combination read as a real entered
             // value. The example is kept, but greyed so it is clearly a hint.
-            className="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-[#333333] placeholder-gray-400 focus:outline-none focus:border-[#3F3C95] transition-colors"
+            className="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-[#333333] placeholder-gray-500 focus:outline-none focus:border-[#3F3C95] transition-colors"
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
           />

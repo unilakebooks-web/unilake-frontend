@@ -59,7 +59,7 @@ export default function SessionLoadError({ message }: SessionLoadErrorProps) {
       </p>
 
       {message && (
-        <p className="text-xs text-gray-400 max-w-md mb-6">{message}</p>
+        <p className="text-xs text-gray-500 max-w-md mb-6">{message}</p>
       )}
 
       <div className="flex flex-col sm:flex-row items-center gap-3 mt-4">

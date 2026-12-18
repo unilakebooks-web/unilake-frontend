@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -44,6 +44,7 @@ export default function UploadAnotherPhotoBanner({
 }: UploadAnotherPhotoBannerProps) {
   const router = useRouter();
   const [showDialog, setShowDialog] = useState(false);
+  const [isPending, startTransition] = useTransition();
 
   const isGenerating = GENERATION_IN_PROGRESS.includes(status);
   const isFloating = variant === "floating";
@@ -100,7 +101,10 @@ export default function UploadAnotherPhotoBanner({
       <ChangePhotoDialog
         open={showDialog}
         onOpenChange={setShowDialog}
-        onConfirm={() => router.push(`/personalize/${sessionId}/new-photo`)}
+        onConfirm={() =>
+          startTransition(() => router.push(`/personalize/${sessionId}/new-photo`))
+        }
+        isPending={isPending}
       />
     </div>
   );

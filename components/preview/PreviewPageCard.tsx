@@ -287,10 +287,10 @@ export default function PreviewPageCard({
           )}
         </div>
 
-        <div className="mt-4 font-bold text-gray-400 uppercase tracking-widest text-sm">
+        <div className="mt-4 font-bold text-gray-600 uppercase tracking-widest text-sm">
           Page {page.pageNumber}
           {!isLocked && !showRegenerateSlide && variants.length > 1 && (
-            <span className="ml-2 normal-case tracking-normal text-gray-400">
+            <span className="ml-2 normal-case tracking-normal text-gray-600">
               · version {activePosition + 1} of {variants.length}
             </span>
           )}
