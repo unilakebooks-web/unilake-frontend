@@ -1,5 +1,5 @@
 import type { StaffActivityEntry } from "@/app/types/staffActivityLog";
-import { formatAdminDateTime } from "@/lib/adminDateTime";
+import { formatAdminDateTime } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
 function StatusBadge({ status }: { status: number }) {
