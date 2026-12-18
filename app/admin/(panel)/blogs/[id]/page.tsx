@@ -485,6 +485,7 @@ export default function EditBlogPage({ params }: { params: Promise<{ id: string 
             onChange={setBody}
             disabled={isSaving}
             allowImages={false}
+            hint="To add a video, paste a YouTube link on a line of its own. The player shows on the live post."
           />
         </div>
       </div>

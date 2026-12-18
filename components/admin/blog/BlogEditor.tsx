@@ -31,6 +31,8 @@ interface BlogEditorProps {
    */
   allowImages?: boolean;
   placeholder?: string;
+  /** A short line of help shown under the editor. */
+  hint?: string;
 }
 
 const MenuBar = ({ editor, disabled, onImageClick, allowImages }: { editor: any, disabled: boolean, onImageClick: () => void, allowImages: boolean }) => {
@@ -119,6 +121,7 @@ export function BlogEditor({
   disabled = false,
   allowImages = true,
   placeholder = 'Write your blog post here...',
+  hint,
 }: BlogEditorProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -212,6 +215,7 @@ export function BlogEditor({
         onImageClick={() => !disabled && fileInputRef.current?.click()}
       />
       <EditorContent editor={editor} />
+      {hint && <p className="border-t border-gray-100 px-4 py-2 text-xs text-gray-500">{hint}</p>}
       
       {/* Tiptap styles needed for placeholder */}
       <style dangerouslySetInnerHTML={{__html: `

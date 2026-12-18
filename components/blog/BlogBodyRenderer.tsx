@@ -99,7 +99,7 @@ function parseStartSeconds(value: string | null): number {
  * youtu.be, embed or live URL. Returns null for anything else, including
  * channel/playlist links, so those stay ordinary links.
  */
-function parseYouTubeUrl(href: string): { id: string; start: number } | null {
+function parseYouTubeUrl(href: string): { id: string; start: number; isShort?: boolean } | null {
   let url: URL;
   try {
     url = new URL(href);
@@ -109,6 +109,7 @@ function parseYouTubeUrl(href: string): { id: string; start: number } | null {
 
   const host = url.hostname.replace(/^(www|m|music)\./, "");
   let id: string | null = null;
+  let isShort = false;
 
   if (host === "youtu.be") {
     id = url.pathname.split("/")[1] ?? null;
@@ -116,12 +117,14 @@ function parseYouTubeUrl(href: string): { id: string; start: number } | null {
     const [, first, second] = url.pathname.split("/");
     if (first === "watch") id = url.searchParams.get("v");
     else if (first === "shorts" || first === "embed" || first === "live") id = second ?? null;
+    isShort = first === "shorts";
   }
 
   if (!id || !YOUTUBE_ID.test(id)) return null;
   return {
     id,
     start: parseStartSeconds(url.searchParams.get("t") ?? url.searchParams.get("start")),
+    ...(isShort ? { isShort } : {}),
   };
 }
 
@@ -132,15 +135,18 @@ const LINE_BREAK = /<br\s*\/?>/;
 // One line that is nothing but a single link.
 const LINK_ONLY_LINE = /^\s*<a\s[^>]*?href="([^"]+)"[^>]*>([\s\S]*?)<\/a>\s*$/;
 
-function youTubePlayer(video: { id: string; start: number }, linkText: string): string {
+function youTubePlayer(video: { id: string; start: number; isShort?: boolean }, linkText: string): string {
   const title =
     linkText.replace(/<[^>]*>/g, "").replace(/"/g, "&quot;").trim() || "YouTube video";
   const src =
     `https://www.youtube-nocookie.com/embed/${video.id}` +
     (video.start > 0 ? `?start=${video.start}` : "");
 
+  // A Short is upright: a tall frame, centred and capped in width, so it is not shown with black bars.
+  const frame = video.isShort ? "aspect-[9/16] max-w-[360px] mx-auto" : "aspect-video";
+
   return (
-    `<div class="not-prose my-8 aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-lg">` +
+    `<div class="not-prose my-8 ${frame} w-full overflow-hidden rounded-2xl bg-black shadow-lg">` +
     `<iframe src="${src}" title="${title}" loading="lazy" ` +
     `allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ` +
     `referrerpolicy="strict-origin-when-cross-origin" allowfullscreen class="h-full w-full border-0"></iframe>` +
