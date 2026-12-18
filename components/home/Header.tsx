@@ -145,7 +145,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
           {/* Mobile Left: Hamburger */}
           <button 
             onClick={() => setIsMobileMenuOpen(true)} 
-            className="lg:hidden text-white hover:text-[#FFD54A] transition-colors cursor-pointer p-1"
+            className="lg:hidden text-white hover:text-[#FFE27A] transition-colors cursor-pointer p-1"
             aria-label="Open menu"
           >
             <Menu size={28} />
@@ -168,7 +168,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
         {/* Zone 2 - Center: Main Navigation */}
         <ul className="relative hidden lg:flex items-center justify-center gap-6 xl:gap-8 2xl:gap-10 text-white text-[15px] font-medium tracking-wide select-none whitespace-nowrap">
           {NAV_LINKS.map((item) => (
-            <li key={item.name} className={`${isActive(item.href) ? "text-[#FFD54A]" : "hover:text-[#FFD54A]"} cursor-pointer transition-colors duration-200`}>
+            <li key={item.name} className={`${isActive(item.href) ? "text-[#FFE27A]" : "hover:text-[#FFE27A]"} cursor-pointer transition-colors duration-200`}>
               <Link href={item.href} onClick={(e) => scrollToFaq(e, item.href, pathname)}>{item.name}</Link>
             </li>
           ))}
@@ -177,7 +177,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
               room beside the icons on the right, so the profile menu has the same link there. The browser check keeps the
               server page and the first browser render the same, as the sign-in state is only known in the browser. */}
           {isBrowser && !loading && isStaff(user?.role) && (
-            <li className={`${isActive("/admin") ? "text-[#FFD54A]" : "hover:text-[#FFD54A]"} cursor-pointer transition-colors duration-200 hidden 2xl:block absolute left-full top-1/2 -translate-y-1/2 ml-10`}>
+            <li className={`${isActive("/admin") ? "text-[#FFE27A]" : "hover:text-[#FFE27A]"} cursor-pointer transition-colors duration-200 hidden 2xl:block absolute left-full top-1/2 -translate-y-1/2 ml-10`}>
               <Link href="/admin">Dashboard</Link>
             </li>
           )}
@@ -203,7 +203,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
                     router.push("/login");
                   }
                 }}
-                className="hover:text-[#FFD54A] transition-colors duration-200 cursor-pointer p-1"
+                className="hover:text-[#FFE27A] transition-colors duration-200 cursor-pointer p-1"
                 title="Profile"
                 aria-label="Profile"
               >
@@ -234,7 +234,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
                         setIsProfileOpen(false);
                         router.push("/admin");
                       }}
-                      className="2xl:hidden w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-white/15 transition-colors text-[#FFD54A] cursor-pointer"
+                      className="2xl:hidden w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-white/15 transition-colors text-[#FFE27A] cursor-pointer"
                     >
                       <Settings size={16} />
                       <span className="font-medium flex-1">Admin Dashboard</span>
@@ -417,7 +417,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
                 scrollToFaq(e, item.href, pathname);
                 setIsMobileMenuOpen(false);
               }}
-              className={`py-2.5 px-4 font-medium rounded-xl transition-colors text-sm ${isActive(item.href) ? "text-[#FFD54A] bg-white/10" : "text-white hover:bg-white/10"}`}
+              className={`py-2.5 px-4 font-medium rounded-xl transition-colors text-sm ${isActive(item.href) ? "text-[#FFE27A] bg-white/10" : "text-white hover:bg-white/10"}`}
             >
               {item.name}
             </Link>
@@ -446,7 +446,7 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
                 <Link 
                   href="/admin" 
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-3.5 py-3 px-4 text-[#FFD54A] hover:bg-white/10 rounded-xl transition-colors"
+                  className="flex items-center gap-3.5 py-3 px-4 text-[#FFE27A] hover:bg-white/10 rounded-xl transition-colors"
                 >
                   <Settings size={18} strokeWidth={2.5} />
                   <span className="font-medium text-sm">Admin Dashboard</span>
