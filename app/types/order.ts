@@ -78,6 +78,8 @@ export interface AdminOrderRow {
   status: OrderStatus;
   /** Set on a failed shipment the courier ended; `undefined` from an older backend. */
   courierOutcome?: CourierOutcome | null;
+  /** Delivered after the courier reported a problem; `undefined` from an older backend. */
+  courierDelivered?: boolean;
   trackingStatus: string | null;
   awbNumber: string | null;
   courierName: string | null;
@@ -144,6 +146,8 @@ export interface AdminOrderDetail {
   status: OrderStatus;
   /** Set on a failed shipment the courier ended; `undefined` from an older backend. */
   courierOutcome?: CourierOutcome | null;
+  /** Delivered after the courier reported a problem; `undefined` from an older backend. */
+  courierDelivered?: boolean;
   publicStatus: PublicOrderStatus;
 
   customer: {

@@ -29,18 +29,22 @@ const COURIER_LABELS: Record<CourierOutcome, string> = {
 export function OrderStatusBadge({
   status,
   courierOutcome,
+  courierDelivered,
   className,
 }: {
   status: OrderStatus;
   courierOutcome?: CourierOutcome | null;
+  courierDelivered?: boolean;
   className?: string;
 }) {
   const base = STATUS_STYLES[status] ?? {
     label: status,
     className: "bg-neutral-100 text-neutral-600 border-neutral-200",
   };
-  const style =
-    courierOutcome && status === "SHIPROCKET_FAILED"
+  // Delivered in the end reads as delivered, although the order status stays failed.
+  const style = courierDelivered
+    ? STATUS_STYLES.DELIVERED
+    : courierOutcome && status === "SHIPROCKET_FAILED"
       ? { ...base, label: COURIER_LABELS[courierOutcome] }
       : base;
 

@@ -87,7 +87,7 @@ export function OrderListTable({ orders }: { orders: AdminOrderRow[] }) {
                   </div>
                 </td>
                 <td className="px-6 py-3">
-                  <OrderStatusBadge status={order.status} courierOutcome={order.courierOutcome} />
+                  <OrderStatusBadge status={order.status} courierOutcome={order.courierOutcome} courierDelivered={order.courierDelivered} />
                   {order.paidAfterDeletion && (
                     <span className="mt-1 block text-xs font-semibold text-red-700">
                       Paid after deletion
