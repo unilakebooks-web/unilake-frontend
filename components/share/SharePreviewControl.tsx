@@ -9,7 +9,7 @@ import ShareButton, { PILL_CLASSES } from "@/components/share/ShareButton";
 import { shareUrl } from "@/components/share/shareUrl";
 import { attachUser } from "@/app/actions/session";
 import LoginModal from "@/components/checkout/LoginModal";
-import { getSessionBySessionId } from "@/app/lib/session-storage";
+import { wasMadeHere } from "@/app/lib/session-storage";
 import { useCreateShare, useShareState, useStopSharing, useUpdateShareName } from "@/hooks/useShare";
 
 interface SharePreviewControlProps {
@@ -62,7 +62,7 @@ export default function SharePreviewControl({ sessionId }: SharePreviewControlPr
     if (next && access === "signIn") return setShowLogin(true);
     if (next && access === "otherAccount") return void askOtherAccount();
     // Creating a link saves an unclaimed book to the account, so only the browser that made the book may do it.
-    if (next && access === "claim" && !getSessionBySessionId(sessionId)) {
+    if (next && access === "claim" && !wasMadeHere(sessionId)) {
       return void toast.error(
         "Only the person who made this book can share it. If that is you, open it on the device you made it on."
       );
