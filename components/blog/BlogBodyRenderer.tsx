@@ -99,7 +99,7 @@ function parseStartSeconds(value: string | null): number {
  * youtu.be, embed or live URL. Returns null for anything else, including
  * channel/playlist links, so those stay ordinary links.
  */
-function parseYouTubeUrl(href: string): { id: string; start: number; isShort?: boolean } | null {
+function parseYouTubeUrl(href: string): { id: string; start: number; isShort: boolean } | null {
   let url: URL;
   try {
     url = new URL(href);
@@ -124,7 +124,7 @@ function parseYouTubeUrl(href: string): { id: string; start: number; isShort?: b
   return {
     id,
     start: parseStartSeconds(url.searchParams.get("t") ?? url.searchParams.get("start")),
-    ...(isShort ? { isShort } : {}),
+    isShort,
   };
 }
 
@@ -132,10 +132,11 @@ function parseYouTubeUrl(href: string): { id: string; start: number; isShort?: b
 // always a bare `<p>` - that is what makes these patterns exact.
 const PARAGRAPH = /<p>([\s\S]*?)<\/p>/g;
 const LINE_BREAK = /<br\s*\/?>/;
-// One line that is nothing but a single link.
-const LINK_ONLY_LINE = /^\s*<a\s[^>]*?href="([^"]+)"[^>]*>([\s\S]*?)<\/a>\s*$/;
+// One line that is nothing but a single link. The link text may not cross into another <a> tag, or a
+// line with two links and words between them would count as one link and lose everything after the first.
+const LINK_ONLY_LINE = /^\s*<a\s[^>]*?href="([^"]+)"[^>]*>((?:(?!<\/?a\b)[\s\S])*)<\/a>\s*$/;
 
-function youTubePlayer(video: { id: string; start: number; isShort?: boolean }, linkText: string): string {
+function youTubePlayer(video: { id: string; start: number; isShort: boolean }, linkText: string): string {
   const title =
     linkText.replace(/<[^>]*>/g, "").replace(/"/g, "&quot;").trim() || "YouTube video";
   const src =

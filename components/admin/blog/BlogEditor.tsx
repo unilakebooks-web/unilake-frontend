@@ -14,6 +14,10 @@ import { requestBlogUploadUrl } from '@/app/actions/blog';
 import { uploadToR2 } from '@/app/lib/r2-upload';
 import { useRef, useCallback } from 'react';
 
+/** Help shown under the editor on the blog post create and edit pages. */
+export const YOUTUBE_HINT =
+  "To add a video, paste a YouTube link on a line of its own. The player shows on the live post.";
+
 interface BlogEditorProps {
   content: string;
   onChange: (content: string) => void;

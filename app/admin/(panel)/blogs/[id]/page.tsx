@@ -9,7 +9,7 @@ import Image from "next/image";
 import { useBlog, useUpdateBlog, useToggleBlogStatus } from "@/hooks/useBlogs";
 import { requestBlogUploadUrl } from "@/app/actions/blog";
 import { uploadToR2 } from "@/app/lib/r2-upload";
-import { BlogEditor } from "@/components/admin/blog/BlogEditor";
+import { BlogEditor, YOUTUBE_HINT } from "@/components/admin/blog/BlogEditor";
 import { BlogTagInput } from "@/components/admin/blog/BlogTagInput";
 import { BlogShareFields } from "@/components/admin/blog/BlogShareFields";
 import { FeaturedComicsPicker } from "@/components/admin/blog/FeaturedComicsPicker";
@@ -485,7 +485,7 @@ export default function EditBlogPage({ params }: { params: Promise<{ id: string 
             onChange={setBody}
             disabled={isSaving}
             allowImages={false}
-            hint="To add a video, paste a YouTube link on a line of its own. The player shows on the live post."
+            hint={YOUTUBE_HINT}
           />
         </div>
       </div>
