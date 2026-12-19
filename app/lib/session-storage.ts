@@ -65,8 +65,31 @@ export function getSessionBySessionId(sessionId: string): StoredSession | null {
   return null;
 }
 
+// The stored entry above is one per comic, so a book for a second child replaces the first. The ids of the books made
+// in this browser are also kept here, newest last, so that each of them is still known to be this browser's own.
+const MADE_HERE_KEY = "unilake_made_here";
+const MADE_HERE_LIMIT = 20;
+
+function madeHereIds(): string[] {
+  try {
+    const ids: unknown = JSON.parse(localStorage.getItem(MADE_HERE_KEY) ?? "[]");
+    return Array.isArray(ids) ? ids : [];
+  } catch {
+    return [];
+  }
+}
+
+export function wasMadeHere(sessionId: string): boolean {
+  return madeHereIds().includes(sessionId) || !!getSessionBySessionId(sessionId);
+}
+
 export function saveSession(comicId: string, data: StoredSession): void {
   try {
+    // The entry about to be replaced is remembered too: it may be from before this list existed.
+    const previous = getSession(comicId)?.sessionId;
+    const added = previous ? [previous, data.sessionId] : [data.sessionId];
+    const ids = [...madeHereIds().filter((id) => !added.includes(id)), ...added];
+    localStorage.setItem(MADE_HERE_KEY, JSON.stringify([...new Set(ids)].slice(-MADE_HERE_LIMIT)));
     localStorage.setItem(`${STORAGE_KEY_PREFIX}${comicId}`, JSON.stringify(data));
   } catch (error) {
     console.error("Failed to save session to localStorage:", error);
