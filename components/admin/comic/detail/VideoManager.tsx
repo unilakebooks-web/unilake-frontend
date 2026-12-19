@@ -7,16 +7,12 @@ import { ComicDetail } from "@/app/types/comic";
 import { useSetComicVideo } from "@/hooks/useComics";
 import { getComicVideoUploadUrl } from "@/app/actions/comic";
 import { uploadToR2 } from "@/app/lib/r2-upload";
+import { MAX_VIDEO_BYTES } from "@/app/lib/video-limits";
 import { toast } from "sonner";
 
 interface VideoManagerProps {
   comic: ComicDetail;
 }
-
-// Frontend-only cap, matching the rest of the system - presigned URLs sign no
-// ContentLength, so R2 itself will accept any size. This stops the accident,
-// not a determined caller.
-const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
 
 // MOV is deliberately absent: the backend validator rejects it, and no browser
 // reliably plays video/quicktime in a <video> tag anyway.

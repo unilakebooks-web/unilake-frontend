@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { UploadCloud, Video, Loader2, CheckCircle2, AlertCircle, RefreshCw, X } from "lucide-react";
 import { requestVideoUploadUrl, createCustomerReview } from "@/app/actions/customerReview";
 import { uploadToR2 } from "@/app/lib/r2-upload";
+import { MAX_VIDEO_BYTES } from "@/app/lib/video-limits";
 import { toast } from "sonner";
 
 interface ReviewUploadModalProps {
@@ -16,7 +17,6 @@ interface ReviewUploadModalProps {
 }
 
 const ALLOWED_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
-const MAX_VIDEO_BYTES = 100 * 1024 * 1024; // 100 MB
 
 export function ReviewUploadModal({
   open,
@@ -55,7 +55,7 @@ export function ReviewUploadModal({
     if (!file) return;
 
     if (file.size > MAX_VIDEO_BYTES) {
-      setErrorMessage(`Video must be under 100 MB. Please compress it and try again.`);
+      setErrorMessage(`Video must be under 150 MB. Please compress it and try again.`);
       setSelectedFile(null);
       if (previewUrl) URL.revokeObjectURL(previewUrl);
       setPreviewUrl(null);
@@ -203,7 +203,7 @@ export function ReviewUploadModal({
               </p>
               <div className="text-[12px] font-semibold text-[#914A8C]/80 flex flex-col items-center gap-0.5 mt-1 text-center">
                 <p>Supported formats: MP4, WebM, MOV</p>
-                <p>Max size: 100 MB</p>
+                <p>Max size: 150 MB</p>
               </div>
             </div>
           ) : (
