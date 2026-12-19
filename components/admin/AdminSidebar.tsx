@@ -29,6 +29,7 @@ import {
   ShieldCheck,
   Search,
   History,
+  UserX,
 } from "lucide-react";
 import { useAuth } from "@/app/hooks/useAuth";
 import { UserRole } from "@/app/types/auth";
@@ -54,6 +55,7 @@ const NAV_ITEMS = [
   { label: "Coupons", icon: Ticket, href: "/admin/coupons" },
   { label: "Emails", icon: Send, href: "/admin/emails" },
   { label: "Data deletion", icon: ShieldCheck, href: "/admin/data-deletion" },
+  { label: "Data requests", icon: UserX, href: "/admin/data-requests" },
   { label: "Sample Books", icon: FlaskConical, href: "/admin/samples" },
   { label: "Themes", icon: Palette, href: "/admin/themes" },
   { label: "Users", icon: Users, href: "/admin/users" },

@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   ShoppingCart,
   MapPin,
+  ShieldCheck,
   Heart,
   LogOut,
 } from "lucide-react";
@@ -26,6 +27,7 @@ import {
 const NAV_ITEMS = [
   { label: "Orders", icon: ShoppingCart, href: "/dashboard/orders" },
   { label: "Addresses", icon: MapPin, href: "/dashboard/addresses" },
+  { label: "My Data", icon: ShieldCheck, href: "/dashboard/my-data" },
 ];
 
 export function DashboardSidebar() {
