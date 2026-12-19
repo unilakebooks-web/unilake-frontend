@@ -4,6 +4,7 @@ import {
   createCustomerReview,
   toggleCustomerReviewStatus,
   deleteCustomerReview,
+  reorderCustomerReviews,
 } from "@/app/actions/customerReview";
 
 export function useCustomerReviews() {
@@ -42,6 +43,19 @@ export function useDeleteCustomerReview() {
     mutationFn: deleteCustomerReview,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-customer-reviews"] });
+    },
+  });
+}
+
+export function useReorderCustomerReviews() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: reorderCustomerReviews,
+    // The answer is the full list in the saved order: put it straight in the
+    // cache so the screen does not flash while a refetch runs.
+    onSuccess: (reviews) => {
+      queryClient.setQueryData(["admin-customer-reviews"], reviews);
     },
   });
 }
