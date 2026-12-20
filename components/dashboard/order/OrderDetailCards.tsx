@@ -136,6 +136,21 @@ export function OrderDetailCards({ order }: { order: UserOrderDetail }) {
                   <dd className="font-semibold text-gray-900">{order.courierName}</dd>
                 </div>
               )}
+              {order.trackingUrl && (
+                <div>
+                  <dt className="text-gray-500">Tracking</dt>
+                  <dd>
+                    <a
+                      href={order.trackingUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-[#914A8C] underline"
+                    >
+                      Track your parcel
+                    </a>
+                  </dd>
+                </div>
+              )}
             </dl>
           </div>
         </div>

@@ -35,6 +35,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/app/hooks/useAuth";
 import { UserRole } from "@/app/types/auth";
+import { useUnreadCounts } from "@/hooks/useUnread";
 
 import {
   Sidebar,
@@ -42,6 +43,7 @@ import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarFooter,
@@ -90,6 +92,12 @@ export function AdminSidebar() {
       ? NAV_ITEMS.filter((item) => SUB_ADMIN_NAV_HREFS.includes(item.href))
       : NAV_ITEMS;
 
+  const unread = useUnreadCounts(pathname);
+  const unreadByHref: Record<string, number> = {
+    "/admin/orders": unread?.orders ?? 0,
+    "/admin/contact-enquiries": unread?.contactEnquiries ?? 0,
+  };
+
   const [loggingOut, setLoggingOut] = useState(false);
 
   const handleLogout = async () => {
@@ -119,6 +127,7 @@ export function AdminSidebar() {
             <SidebarMenu>
               {navItems.map((item) => {
                 const isActive = pathname === item.href;
+                const unreadCount = unreadByHref[item.href] ?? 0;
                 return (
                   <SidebarMenuItem key={item.label}>
                     <SidebarMenuButton
@@ -133,6 +142,14 @@ export function AdminSidebar() {
                       <item.icon className="shrink-0" />
                       <span>{item.label}</span>
                     </SidebarMenuButton>
+                    {unreadCount > 0 && (
+                      <SidebarMenuBadge
+                        aria-label={`${unreadCount} new`}
+                        className="bg-[#FFD54A] font-bold !text-[#914A8C]"
+                      >
+                        {unreadCount > 99 ? "99+" : unreadCount}
+                      </SidebarMenuBadge>
+                    )}
                   </SidebarMenuItem>
                 );
               })}
