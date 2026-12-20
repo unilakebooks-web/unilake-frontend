@@ -1,7 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { chauPhilomeneOne, hankenGrotesk } from "@/app/fonts";
 import HomeHeaderSection from "@/components/home/HomeHeaderSection";
 import Footer from "@/components/home/Footer";
+
+export const metadata: Metadata = {
+  title: "Page Not Found",
+};
 
 /**
  * The page for every address that does not exist (and for an unknown or unpublished comic, which the comic
