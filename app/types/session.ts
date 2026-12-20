@@ -1,4 +1,5 @@
 import type { AppliedCoupon } from "./coupon";
+import type { PreviewCredit, SessionPaidPreview } from "./paidPreview";
 
 export type SessionStatus =
   | "CREATED"
@@ -50,6 +51,8 @@ export interface SessionPage {
   pageId: string;
   pageNumber: number;
   isPreviewPage: boolean;
+  /** Unlocked by the paid preview. Optional: an older backend sends none. */
+  isPaidPreview?: boolean;
   hasFace: boolean;
   /**
    * The admin's uploaded page artwork - blank speech bubbles, no face swap.
@@ -120,6 +123,10 @@ export interface SessionSnapshot {
   cancellation?: { refund?: CancellationRefund } | null;
   /** Payments made in a replaced payment window that are being sent back. */
   refundedPaymentIds?: string[];
+  /** Optional: an older backend sends neither. */
+  paidPreview?: SessionPaidPreview | null;
+  /** A preview fee already paid that can be used on this book. */
+  previewCredit?: PreviewCredit | null;
   /** Only in the answer to a cover change: the code that no longer applied. */
   couponRemoved?: string | null;
 }
@@ -145,6 +152,9 @@ export interface CheckoutResponse {
   listAmount: string | null;
   discountAmount: string;
   couponCode: string | null;
+  /** The preview credit taken off; "0" when none, absent from an older backend. */
+  previewAdvance?: string;
+  previewDiscount?: string;
 }
 
 export interface GenerateResponse {

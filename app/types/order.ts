@@ -80,6 +80,8 @@ export interface CancelOrderInput {
   reason: string;
   printerInformed?: boolean;
   courierCancelled?: boolean;
+  /** Also send back the preview fee this order used. Left out means yes. */
+  refundPreviewFee?: boolean;
 }
 
 export interface CancelOrderResponse {
@@ -344,6 +346,15 @@ export interface AdminOrderDetail {
   /** Null when page 1 has not generated yet - an order at CREATED, or a failed page 1. */
   generatedCover: GeneratedCover | null;
 
+  /** The preview fee behind this order. Absent from an older backend. */
+  paidPreview?: {
+    id: string;
+    fee: string;
+    advance: string;
+    discount: string;
+    refunded: boolean;
+  } | null;
+
   webhookEvents: WebhookEvent[];
 
   /**
@@ -519,6 +530,9 @@ export interface UserOrderDetail {
   listAmount: string | null;
   discountAmount: string;
   couponCode: string | null;
+  /** Preview fee already paid and the discount on top of it. Absent from an older backend. */
+  previewAdvance?: string;
+  previewDiscount?: string;
   publicStatus: PublicOrderStatus;
   shipmentIssue?: ShipmentIssue | null;
   refund?: CustomerRefund | null;
@@ -771,4 +785,13 @@ export interface OrderAttention {
   categories: AttentionCategory[];
   /** `undefined` from an older backend. */
   refundCategories?: RefundAttentionCategory[];
+  /** Paid previews with failed pages or a stuck refund. They have no order to link to. */
+  paidPreviews?: {
+    id: string;
+    status: string;
+    fee: string;
+    paidAt: string | null;
+    orderSessionId: string;
+    comicTitle: string;
+  }[];
 }

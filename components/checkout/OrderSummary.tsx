@@ -6,6 +6,7 @@ import { useCountryStore } from "@/stores/useCountryStore";
 import { formatPrice, resolveMrp } from "@/lib/utils";
 import { currencySymbolFor } from "@/lib/currencySymbol";
 import { PAYMENT_MINIMUM } from "./couponOffers";
+import { applyPreviewCredit, PAID_PREVIEW_CURRENCY } from "@/lib/paidPreview";
 import { toImageUrl } from "@/lib/imageUrl";
 
 interface OrderSummaryProps {
@@ -103,6 +104,45 @@ export default function OrderSummary({ snapshot, coupon }: OrderSummaryProps) {
     ? resolveMrp(pricingRule)
     : { mrp: NaN, showMrp: false };
 
+  // A preview fee already paid. With a coupon the server sends the amounts taken off.
+  const credit = currencyCode === PAID_PREVIEW_CURRENCY ? snapshot.previewCredit : null;
+  const creditLines =
+    !coupon && credit && pricingRule && snapshot.coverType
+      ? applyPreviewCredit(price, credit, snapshot.coverType)
+      : null;
+  // The coupon stored on an unpaid order comes without those amounts: the credit is then worked out
+  // on the price after the coupon, as payment will do.
+  const couponCredit =
+    coupon && coupon.previewAdvance === undefined && coupon.listAmount && credit && snapshot.coverType
+      ? applyPreviewCredit(
+          String(
+            (Math.round(parseFloat(coupon.listAmount) * 100) -
+              Math.round(parseFloat(coupon.discountAmount) * 100)) /
+              100
+          ),
+          credit,
+          snapshot.coverType
+        )
+      : null;
+
+  /** The advance and discount rows of a paid preview; nothing when both are zero. */
+  const previewRows = (advance?: string, discount?: string, currency = currencyCode) => (
+    <>
+      {Number(advance) > 0 && (
+        <div className="flex items-center justify-between gap-3 text-sm font-semibold text-gray-600">
+          <span>Preview fee already paid</span>
+          <span className="shrink-0 text-green-700">-{formatPrice(String(advance), currency)}</span>
+        </div>
+      )}
+      {Number(discount) > 0 && (
+        <div className="flex items-center justify-between gap-3 text-sm font-semibold text-gray-600">
+          <span>Preview discount</span>
+          <span className="shrink-0 text-green-700">-{formatPrice(String(discount), currency)}</span>
+        </div>
+      )}
+    </>
+  );
+
   return (
     <div className="bg-white rounded-2xl p-6 border-2 border-gray-100 shadow-sm">
       <h2 className="text-xl font-bold text-[#3F3C95] mb-6">Order Summary</h2>
@@ -165,21 +205,29 @@ export default function OrderSummary({ snapshot, coupon }: OrderSummaryProps) {
       </div>
       
       {/* Shipping is included in the price. Without a coupon the total is the
-          current price rule for this country and cover, as read on this page;
+          current price rule for this country and cover, as read on this page (less a preview credit);
           with a coupon it is the coupon's final amount from the server. An order
           whose payment has already started is charged its stored amount, so an
-          admin price change after that point is not reflected here. Nothing is
-          calculated here. */}
+          admin price change after that point is not reflected here. */}
       {!coupon && pricingRule && (
         <div className="mt-6 pt-4 border-t border-gray-100 space-y-2">
+          {creditLines && (
+            <>
+              <div className="flex items-center justify-between gap-3 text-sm font-semibold text-gray-600">
+                <span>Price</span>
+                <span className="shrink-0">{formatPrice(price, currencyCode)}</span>
+              </div>
+              {previewRows(creditLines.advance, creditLines.discount)}
+            </>
+          )}
           <div className="flex items-center justify-between gap-3 text-sm font-semibold text-gray-600">
             <span>Shipping</span>
             <span className="shrink-0 text-green-700">Free</span>
           </div>
           <div className="flex items-center justify-between gap-3 text-[#3F3C95]">
-            <span className="text-base font-bold">Total</span>
+            <span className="text-base font-bold">{creditLines ? "You pay" : "Total"}</span>
             <span className="text-xl sm:text-2xl font-black whitespace-nowrap">
-              {formatPrice(price, currencyCode)}
+              {formatPrice(creditLines?.payable ?? price, currencyCode)}
             </span>
           </div>
         </div>
@@ -199,6 +247,11 @@ export default function OrderSummary({ snapshot, coupon }: OrderSummaryProps) {
               -{formatPrice(coupon.discountAmount, coupon.currency)}
             </span>
           </div>
+          {previewRows(
+            couponCredit?.advance ?? coupon.previewAdvance,
+            couponCredit?.discount ?? coupon.previewDiscount,
+            coupon.currency
+          )}
           <div className="flex items-center justify-between gap-3 text-sm font-semibold text-gray-600">
             <span>Shipping</span>
             <span className="shrink-0 text-green-700">Free</span>
@@ -206,7 +259,7 @@ export default function OrderSummary({ snapshot, coupon }: OrderSummaryProps) {
           <div className="flex items-center justify-between gap-3 text-[#3F3C95]">
             <span className="text-base font-bold">You pay</span>
             <span className="text-xl sm:text-2xl font-black whitespace-nowrap">
-              {formatPrice(coupon.finalAmount, coupon.currency)}
+              {formatPrice(couponCredit?.payable ?? coupon.finalAmount, coupon.currency)}
             </span>
           </div>
           {/* Display only: both amounts have at most two decimals, so the float comparison is exact. */}

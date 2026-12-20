@@ -7,6 +7,7 @@ import { poppins } from "@/app/fonts";
 import { formatPrice, resolveMrp } from "@/lib/utils";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import PricingSection from "./PricingSection";
+import { applyPreviewCredit, PAID_PREVIEW_CURRENCY } from "@/lib/paidPreview";
 
 /**
  * The one Buy button that stands in for the cover choice on the preview page.
@@ -38,10 +39,14 @@ export default function BuyButton({ compact = false, loginOpen = false, ...prici
 
   if (!isLoaded) return null;
 
-  // "From" the lowest price among the covers this country has a price for.
+  // "From" the lowest price among the covers this country has a price for, after any preview credit.
+  const credit = currencyCode === PAID_PREVIEW_CURRENCY ? pricingProps.previewCredit : null;
   const prices = [softcoverRule, hardcoverRule]
     .filter((rule): rule is NonNullable<typeof rule> => !!rule)
-    .map((rule) => resolveMrp(rule).price)
+    .map((rule) => {
+      const price = resolveMrp(rule).price;
+      return credit ? Number(applyPreviewCredit(String(price), credit, rule.coverType).payable) : price;
+    })
     .filter((price) => !Number.isNaN(price));
   const lowest = prices.length ? Math.min(...prices) : null;
   const canBuy = pricingProps.locked || lowest !== null;

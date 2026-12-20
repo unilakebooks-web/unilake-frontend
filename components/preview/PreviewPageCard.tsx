@@ -57,6 +57,8 @@ interface PreviewPageCardProps {
    * still works.
    */
   canRegenerate?: boolean;
+  /** A failed page of a paid preview that can be tried again before the book is bought. */
+  canRetryExtraPage?: boolean;
 }
 
 /** Variant caps - must match MAX_VARIANTS_BEFORE/AFTER_PAYMENT in the backend's config/generation.ts. */
@@ -74,6 +76,7 @@ export default function PreviewPageCard({
   generatingFact,
   readOnly = false,
   canRegenerate = true,
+  canRetryExtraPage = false,
 }: PreviewPageCardProps) {
   // Every variant is navigable, including ones still generating: a pending variant is
   // exactly what the user wants to see the status of after hitting regenerate.
@@ -105,7 +108,7 @@ export default function PreviewPageCard({
   // anything else arriving would yank the view away from what they chose to look at.
   const awaitedVariantRef = useRef<number | null>(null);
 
-  const isLocked = isPaid ? false : !page.isPreviewPage;
+  const isLocked = isPaid ? false : !page.isPreviewPage && !page.isPaidPreview;
 
   const maxRegenerations = isPaid ? MAX_VARIANTS_AFTER_PAYMENT : MAX_VARIANTS_BEFORE_PAYMENT;
   const triesLeft = maxRegenerations - variants.length;
@@ -249,8 +252,29 @@ export default function PreviewPageCard({
             {/* After showRegenerateSlide, so navigating to the regenerate slide
                 still works from a failed page - which is what the copy tells
                 the user to do. */}
-            {!isLocked && !showRegenerateSlide && hasFailed && (
+            {!isLocked && !showRegenerateSlide && hasFailed && (isPaid || page.isPreviewPage || !page.isPaidPreview) && (
               <PageErrorPlaceholder />
+            )}
+
+            {/* An extra preview page has no regenerate slide, so it offers its own retry. */}
+            {!isLocked && hasFailed && !isPaid && page.isPaidPreview && !page.isPreviewPage && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
+                <AlertTriangle size={32} className="text-amber-600" />
+                <p className="text-sm font-semibold text-gray-700">
+                  We couldn&apos;t create this page.
+                </p>
+                {canRetryExtraPage && (
+                  <button
+                    type="button"
+                    onClick={handleRegenerate}
+                    disabled={isLoadingRegenerate}
+                    className="inline-flex items-center gap-2 rounded-full bg-[#3F3C95] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#3F3C95]/90 disabled:opacity-70"
+                  >
+                    {isLoadingRegenerate && <Loader2 size={16} className="animate-spin" />}
+                    Try again
+                  </button>
+                )}
+              </div>
             )}
 
             {!isLocked && !showRegenerateSlide && !isGenerating && imageUrl && (

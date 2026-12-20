@@ -14,6 +14,9 @@ export interface AppliedCoupon {
   /** What the customer pays. */
   finalAmount: string;
   currency: string;
+  /** The preview credit also taken off; "0" when none, absent from an older backend. */
+  previewAdvance?: string;
+  previewDiscount?: string;
 }
 
 /** A coupon offered on the checkout page; it works for this order right now. */

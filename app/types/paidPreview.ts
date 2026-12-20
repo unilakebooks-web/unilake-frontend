@@ -1,0 +1,71 @@
+// Paid preview types. Money values are decimal STRINGS, exactly as the API sends them.
+
+export type PaidPreviewStatus = "PENDING" | "PAID" | "APPLIED" | "LAPSED" | "REFUNDED";
+
+/** The preview credit a buyer can use on a book. */
+export interface PreviewCredit {
+  fee: string;
+  softcoverAdjustment: string;
+  hardcoverAdjustment: string;
+  expiresAt: string;
+}
+
+/** The paid preview bought on a session, with the values promised at purchase. */
+export interface SessionPaidPreview extends PreviewCredit {
+  status: PaidPreviewStatus;
+  canRetry: boolean;
+}
+
+/** The offer as customers see it. The four texts arrive with their placeholders filled. */
+export interface PublicPaidPreviewSettings {
+  enabled: boolean;
+  fee: string;
+  softcoverAdjustment: string;
+  hardcoverAdjustment: string;
+  previewPercent: number;
+  validDays: number;
+  heading: string;
+  description: string;
+  buttonLabel: string;
+  termsText: string;
+}
+
+export interface PaidPreviewCheckoutResponse {
+  razorpayOrderId: string;
+  razorpayKeyId: string;
+  /** In paise. */
+  amount: number;
+  currency: string;
+  notificationEmail: string | null;
+}
+
+/** The settings as the admin API returns them. The texts keep their placeholders. */
+export interface PaidPreviewSettings {
+  enabled: boolean;
+  fee: string;
+  softcoverAdjustment: string;
+  hardcoverAdjustment: string;
+  previewPercent: number;
+  heading: string;
+  description: string;
+  buttonLabel: string;
+  termsText: string;
+  gstin: string | null;
+  sacCode: string | null;
+  gstRatePercent: string | null;
+}
+
+export interface PaidPreviewSettingsInput {
+  enabled: boolean;
+  fee: number;
+  softcoverAdjustment: number;
+  hardcoverAdjustment: number;
+  previewPercent: number;
+  heading: string;
+  description: string;
+  buttonLabel: string;
+  termsText: string;
+  gstin: string | null;
+  sacCode: string | null;
+  gstRatePercent: number | null;
+}

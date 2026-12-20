@@ -107,6 +107,14 @@ export interface StatsSummary {
   refunded?: { currency: string; total: string; orderCount: number }[];
   /** Refunds asked for and not yet paid out, not ranged. */
   refundsNotCompleted?: { currency: string; total: string; count: number }[];
+  /** Paid previews of the range; `revenue` is in rupees, net of refunds, and counted in the totals above. */
+  paidPreviews?: {
+    sold: number;
+    usedOnBooks: number;
+    lapsed: number;
+    refunded: number;
+    revenue: string;
+  };
   /** Live snapshot. Every OrderStatus key is present, zeros included. */
   ordersByStatus: Record<OrderStatus, number>;
   /** Range-filtered. */

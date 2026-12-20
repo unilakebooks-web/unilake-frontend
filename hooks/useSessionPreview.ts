@@ -106,6 +106,20 @@ export function useSessionPreview(sessionId: string | null) {
         return 2_000;
       }
 
+      // The extra pages of a paid preview are made while the status stays PREVIEW_READY.
+      const extraPagesPending = query.state.data?.pages.some(
+        (page) =>
+          page.isPaidPreview &&
+          !page.isPreviewPage &&
+          !page.variants.some((v) => v.status === "SD_READY" || v.status === "FAILED")
+      );
+      if (
+        extraPagesPending &&
+        (polledStatus === "PREVIEW_READY" || polledStatus === "AWAITING_PAYMENT")
+      ) {
+        return 10_000;
+      }
+
       if (wsConnected) return false;
       return polledStatus === "PHOTO_UPLOADED" || polledStatus === "GENERATING_PREVIEW" || polledStatus === "GENERATING_PAID"
         ? 10_000
@@ -234,6 +248,12 @@ export function useSessionPreview(sessionId: string | null) {
           )
         )
       );
+
+      // A failed extra page changes what the purchase offers (retry, or a refund): read it again.
+      const cached = queryClient.getQueryData<SessionSnapshot>(["session", sessionId]);
+      if (cached?.pages.some((p) => p.pageNumber === event.pageNumber && p.isPaidPreview)) {
+        queryClient.invalidateQueries({ queryKey: ["session", sessionId] });
+      }
     }
   }, [sessionId, queryClient]);
 

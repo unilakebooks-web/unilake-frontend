@@ -9,6 +9,8 @@ import hardcoverPicture from "@/public/assets/home_page/hardcover.jpeg";
 import { Check, Loader2 } from "lucide-react";
 import { formatPrice, resolveMrp } from "@/lib/utils";
 import type { CoverFormat } from "@/hooks/useCheckoutFlow";
+import type { PreviewCredit } from "@/app/types/paidPreview";
+import { applyPreviewCredit, PAID_PREVIEW_CURRENCY } from "@/lib/paidPreview";
 
 /**
  * The cover-format selector and checkout call to action. Shown in the panel that
@@ -97,6 +99,8 @@ interface PricingSectionProps {
    * still be changed, and the button resumes payment.
    */
   locked?: boolean;
+  /** A preview fee already paid, taken off whichever cover is bought. */
+  previewCredit?: PreviewCredit | null;
 }
 
 export default function PricingSection({
@@ -108,6 +112,7 @@ export default function PricingSection({
   isCheckoutDisabled,
   onCheckout,
   locked = false,
+  previewCredit,
 }: PricingSectionProps) {
   const { isLoaded, softcoverRule, hardcoverRule, currencyCode } =
     useCoverPricing(comicId);
@@ -115,13 +120,14 @@ export default function PricingSection({
   if (!isLoaded) return null;
 
   const s = SIZES.full;
+  const credit = currencyCode === PAID_PREVIEW_CURRENCY ? previewCredit : null;
 
   /**
    * Price block for one cover option: struck-through MRP above the price.
    * "N/A" when the comic isn't priced for the selected country; the MRP line
    * is dropped when there is no real discount to show.
    */
-  const renderPrice = (rule: typeof softcoverRule) => {
+  const renderPrice = (rule: typeof softcoverRule, format: CoverFormat) => {
     if (!rule) return <span className={`${s.price} font-bold`}>N/A</span>;
 
     const { price, mrp, showMrp } = resolveMrp(rule);
@@ -136,6 +142,11 @@ export default function PricingSection({
         <span className={`${s.price} font-bold leading-none whitespace-nowrap`}>
           {formatPrice(String(price), currencyCode)}
         </span>
+        {credit && (
+          <span className={`${s.choose} mt-1 font-bold text-green-700 whitespace-nowrap`}>
+            You pay {formatPrice(applyPreviewCredit(String(price), credit, format).payable, currencyCode)}
+          </span>
+        )}
       </div>
     );
   };
@@ -201,7 +212,7 @@ export default function PricingSection({
         {/* Right: name over price. */}
         <div className={`${s.right} flex flex-col items-center min-w-0`}>
           <span className={`${s.name} font-bold leading-none`}>{option.name}</span>
-          {renderPrice(rule)}
+          {renderPrice(rule, format)}
         </div>
       </button>
     );
@@ -244,6 +255,14 @@ export default function PricingSection({
 
         {renderOption("HARDCOVER", hardcoverRule)}
       </div>
+
+      {credit && (
+        <p className={`${s.warning} w-full max-w-[400px] rounded-2xl border border-emerald-200 bg-emerald-50 text-center text-emerald-900`}>
+          Your preview fee of {formatPrice(credit.fee, currencyCode)} counts towards this book:{" "}
+          {formatPrice(credit.softcoverAdjustment, currencyCode)} off softcover,{" "}
+          {formatPrice(credit.hardcoverAdjustment, currencyCode)} off hardcover.
+        </p>
+      )}
 
       {hasFailedPages && (
         <div

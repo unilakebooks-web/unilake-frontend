@@ -40,6 +40,7 @@ export function CancelOrderDialog({
   const [reason, setReason] = useState(order.cancellation?.reason ?? "");
   const [printerInformed, setPrinterInformed] = useState(false);
   const [courierCancelled, setCourierCancelled] = useState(false);
+  const [refundFee, setRefundFee] = useState(true);
   const [error, setError] = useState<{ code?: string; message: string } | null>(null);
   // Kept after a refusal: the order may only now turn out to need a confirmation.
   const [asked, setAsked] = useState({ printer: false, courier: false });
@@ -54,6 +55,9 @@ export function CancelOrderDialog({
     error?.code === "COURIER_CANCEL_UNKNOWN" ||
     (cancellation?.courier === "api" && !!cancellation.requestedAt);
   const remaining = order.refund?.remaining ?? "0";
+  // The preview fee this order used; offered back together with the order.
+  const preview = order.paidPreview;
+  const usedFee = preview && !preview.refunded && Number(preview.advance) > 0 ? preview.fee : null;
   const tooSmall = tooSmallToRefund(remaining, order.currency);
   const refundAmount = Number(remaining) > 0 && !tooSmall ? remaining : null;
   const blocked =
@@ -68,6 +72,7 @@ export function CancelOrderDialog({
         reason: reason.trim(),
         ...(printerInformed && { printerInformed: true }),
         ...(courierCancelled && { courierCancelled: true }),
+        ...(usedFee && { refundPreviewFee: refundFee }),
       });
       onCouponNote(result.couponNote);
       onClose();
@@ -141,6 +146,18 @@ export function CancelOrderDialog({
           />
         </div>
 
+        {usedFee && (
+          <label className="flex items-start gap-2 text-sm text-neutral-900">
+            <input
+              type="checkbox"
+              checked={refundFee}
+              disabled={isPending}
+              onChange={(e) => setRefundFee(e.target.checked)}
+              className="mt-1"
+            />
+            Also refund the preview fee of {order.currency} {usedFee}.
+          </label>
+        )}
         {needsPrinter && (
           <label className="flex items-start gap-2 text-sm text-neutral-900">
             <input

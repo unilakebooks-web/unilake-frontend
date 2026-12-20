@@ -4,6 +4,7 @@ import { useState } from "react";
 import { X } from "lucide-react";
 import BuyButton from "./BuyButton";
 import type { CoverFormat } from "@/hooks/useCheckoutFlow";
+import type { PreviewCredit } from "@/app/types/paidPreview";
 
 /**
  * Floats the Buy button at the bottom of the screen while the customer scrolls
@@ -32,6 +33,7 @@ interface CheckoutBarProps {
   onCheckout: () => void;
   /** Resuming an unpaid checkout - see PricingSection. */
   locked?: boolean;
+  previewCredit?: PreviewCredit | null;
   /** The login window is open - see BuyButton. */
   loginOpen?: boolean;
 }

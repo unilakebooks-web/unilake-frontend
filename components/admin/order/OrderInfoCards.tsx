@@ -6,6 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { CreditCard, FileText, MapPin, Pencil, Sparkles, User } from "lucide-react";
 import type { AdminOrderDetail } from "@/app/types/order";
 import { SentToPrinterControl } from "./SentToPrinterControl";
+import { RefundPreviewFeeButton } from "./RefundPreviewFeeButton";
 import { AddressHistory } from "./AddressHistory";
 import { EditAddressDialog } from "./EditAddressDialog";
 import { ChangeNotificationEmailDialog } from "./ChangeNotificationEmailDialog";
@@ -190,6 +191,21 @@ export function OrderInfoCards({ order }: { order: AdminOrderDetail }) {
             />
           </>
         )}
+        {order.paidPreview && (
+          <>
+            <Field
+              label="Preview fee paid"
+              wrapLabel
+              value={`${order.currency} ${order.paidPreview.fee}${order.paidPreview.refunded ? " (refunded)" : ""}`}
+            />
+            {Number(order.paidPreview.advance) > 0 && (
+              <Field label="Advance taken off" wrapLabel value={`-${order.currency} ${order.paidPreview.advance}`} />
+            )}
+            {Number(order.paidPreview.discount) > 0 && (
+              <Field label="Preview discount" wrapLabel value={`-${order.currency} ${order.paidPreview.discount}`} />
+            )}
+          </>
+        )}
         <Field label="Cover type" value={order.coverType} />
         <Field label="Pricing country" value={order.countryCode} />
         <Field
@@ -208,6 +224,7 @@ export function OrderInfoCards({ order }: { order: AdminOrderDetail }) {
             ) : null
           }
         />
+        <RefundPreviewFeeButton order={order} />
       </Card>
 
       <Card title="Book & child" icon={<Sparkles className="w-4 h-4" />}>

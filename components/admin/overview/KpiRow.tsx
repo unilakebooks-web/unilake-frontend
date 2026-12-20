@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Hourglass, IndianRupee, Receipt, ShoppingBag, Undo2 } from "lucide-react";
+import { AlertTriangle, Eye, Hourglass, IndianRupee, Receipt, ShoppingBag, Undo2 } from "lucide-react";
 import type { StatsSummary } from "@/app/types/stats";
 import { formatMoney, formatMoneyCompact } from "@/lib/utils";
 import { StatTile } from "./StatTile";
@@ -150,6 +150,16 @@ export function KpiRow({
               : "#needs-attention"
         }
       />
+
+      {/* Only once a preview has been sold in the range. */}
+      {summary?.paidPreviews && summary.paidPreviews.sold > 0 && (
+        <StatTile
+          icon={Eye}
+          label="Paid previews sold"
+          value={String(summary.paidPreviews.sold)}
+          sub={`${formatMoneyCompact(summary.paidPreviews.revenue, "INR")} · ${summary.paidPreviews.usedOnBooks} used · ${summary.paidPreviews.lapsed} lapsed · ${summary.paidPreviews.refunded} refunded`}
+        />
+      )}
 
       {/* Older backends send neither figure. */}
       {summary?.refunded && (
