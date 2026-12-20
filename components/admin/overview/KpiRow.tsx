@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, IndianRupee, Receipt, ShoppingBag } from "lucide-react";
+import { AlertTriangle, Hourglass, IndianRupee, Receipt, ShoppingBag, Undo2 } from "lucide-react";
 import type { StatsSummary } from "@/app/types/stats";
 import { formatMoney, formatMoneyCompact } from "@/lib/utils";
 import { StatTile } from "./StatTile";
@@ -57,11 +57,25 @@ export function KpiRow({
   // do not send it).
   const stuckCount = attention?.stuckOrders ?? 0;
 
+  // Refunds reported by Razorpay alone are for information, so not counted here.
+  const refundCounts = attention?.refunds;
+  const refundActions = refundCounts
+    ? refundCounts.cancelUnfinished +
+      (refundCounts.courierBookingLive ?? 0) +
+      refundCounts.refundMissing +
+      refundCounts.refundWaiting +
+      refundCounts.disputeOpen
+    : 0;
+
+  const refunded = primaryBucket(summary?.refunded ?? []);
+  const unfinished = summary?.refundsNotCompleted ?? [];
+  const unfinishedCount = unfinished.reduce((sum, bucket) => sum + bucket.count, 0);
+
   // Only the counts that genuinely need an admin to act. Awaiting-selection
   // is the customer's move and abandoned checkouts are nobody's fault, so
   // neither belongs in a number meant to read as a to-do list.
   const actionableCount = attention
-    ? attention.shiprocketFailed + attention.awaitingDimensions + stuckCount
+    ? attention.shiprocketFailed + attention.awaitingDimensions + stuckCount + refundActions
     : 0;
 
   const covers = summary?.coverTypeSplit;
@@ -131,11 +145,38 @@ export function KpiRow({
         href={
           actionableCount === 0
             ? undefined
-            : actionableCount === stuckCount
+            : actionableCount === stuckCount + refundActions
               ? "/admin/orders?view=attention"
               : "#needs-attention"
         }
       />
+
+      {/* Older backends send neither figure. */}
+      {summary?.refunded && (
+        <StatTile
+          icon={Undo2}
+          label="Refunded"
+          value={refunded ? formatMoneyCompact(refunded.total, refunded.currency) : "None"}
+          sub={
+            summary.refunded.length > 1
+              ? `plus ${secondaryCurrencies(summary.refunded, refunded?.currency)}`
+              : `on orders of ${rangeLabel === "all time" ? "" : "the "}${rangeLabel}`
+          }
+        />
+      )}
+
+      {summary?.refundsNotCompleted && (
+        <StatTile
+          icon={Hourglass}
+          label="Refunds not completed"
+          value={String(unfinishedCount)}
+          sub={
+            unfinishedCount > 0
+              ? unfinished.map((bucket) => formatMoneyCompact(bucket.total, bucket.currency)).join(" · ")
+              : "All refunds are paid out"
+          }
+        />
+      )}
     </div>
   );
 }

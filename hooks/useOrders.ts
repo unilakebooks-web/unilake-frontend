@@ -21,10 +21,15 @@ import {
   fetchUserOrders,
   fetchUserOrder,
   fetchOrderTracking,
+  cancelOrder,
+  refundOrder,
+  closeFailedRefund,
 } from "@/app/actions/order";
 import type {
   AdminOrderPages,
   AdminOrdersFilters,
+  CancelOrderInput,
+  RefundOrderInput,
   ConfirmDimensionsInput,
   EditOrderAddressInput,
   MarkAddressSyncedInput,
@@ -107,6 +112,35 @@ export function useOrdersNeedingAttention(enabled = true) {
     enabled,
     queryKey: ["admin-orders", "attention"],
     queryFn: fetchOrdersNeedingAttention,
+  });
+}
+
+export function useCancelOrder(orderId: string) {
+  const invalidate = useOrderActionInvalidation(orderId);
+  return useMutation({
+    mutationFn: (input: CancelOrderInput) => cancelOrder(orderId, input),
+    onSuccess: invalidate,
+    // A refusal means the screen is stale, and a courier with no answer leaves the order held.
+    onError: invalidate,
+  });
+}
+
+export function useRefundOrder(orderId: string) {
+  const invalidate = useOrderActionInvalidation(orderId);
+  return useMutation({
+    mutationFn: (input: RefundOrderInput) => refundOrder(orderId, input),
+    onSuccess: invalidate,
+    onError: invalidate,
+  });
+}
+
+export function useCloseFailedRefund(orderId: string) {
+  const invalidate = useOrderActionInvalidation(orderId);
+  return useMutation({
+    mutationFn: ({ refundId, reason }: { refundId: string; reason: string }) =>
+      closeFailedRefund(orderId, refundId, reason),
+    onSuccess: invalidate,
+    onError: invalidate,
   });
 }
 

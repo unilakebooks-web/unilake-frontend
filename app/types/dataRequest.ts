@@ -58,7 +58,12 @@ export interface DataRequestsResponse {
 }
 
 export interface ErasureBlocker {
-  code: "STAFF_ACCOUNT" | "ORDER_NOT_DELIVERED" | "PAYMENT_OPEN" | "BOOK_BEING_MADE";
+  code:
+    | "STAFF_ACCOUNT"
+    | "ORDER_NOT_DELIVERED"
+    | "PAYMENT_OPEN"
+    | "REFUND_UNFINISHED"
+    | "BOOK_BEING_MADE";
   message: string;
   orderId?: string;
 }

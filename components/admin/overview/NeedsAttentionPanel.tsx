@@ -12,10 +12,12 @@ import {
   PackageCheck,
   Ruler,
   Truck,
+  Undo2,
   UserCheck,
   type LucideIcon,
 } from "lucide-react";
 import type { NeedsAttention } from "@/app/types/stats";
+import type { RefundAttentionKey } from "@/app/types/order";
 import { cn } from "@/lib/utils";
 
 /**
@@ -47,7 +49,9 @@ const TONE_ICON: Record<Tone, string> = {
   neutral: "text-[#914A8C]",
 };
 
-type CountKey = Exclude<keyof NeedsAttention, "stuckOrdersUnavailable">;
+type CountKey =
+  | Exclude<keyof NeedsAttention, "stuckOrdersUnavailable" | "refunds">
+  | RefundAttentionKey;
 
 type AttentionItem = {
   key: CountKey;
@@ -101,6 +105,48 @@ const ITEMS: AttentionItem[] = [
     label: "Paid after deletion",
     icon: AlertOctagon,
     tone: "critical",
+    href: "/admin/orders?view=attention",
+  },
+  {
+    key: "cancelUnfinished",
+    label: "Cancel not finished",
+    icon: Undo2,
+    tone: "critical",
+    href: "/admin/orders?view=attention",
+  },
+  {
+    key: "courierBookingLive",
+    label: "Courier booking live",
+    icon: Truck,
+    tone: "critical",
+    href: "/admin/orders?view=attention",
+  },
+  {
+    key: "refundMissing",
+    label: "Refund missing",
+    icon: Undo2,
+    tone: "critical",
+    href: "/admin/orders?view=attention",
+  },
+  {
+    key: "disputeOpen",
+    label: "Payment disputed",
+    icon: CreditCard,
+    tone: "critical",
+    href: "/admin/orders?view=attention",
+  },
+  {
+    key: "refundWaiting",
+    label: "Refund waiting",
+    icon: Undo2,
+    tone: "warning",
+    href: "/admin/orders?view=attention",
+  },
+  {
+    key: "outsideRefund",
+    label: "Refunded in Razorpay",
+    icon: Undo2,
+    tone: "neutral",
     href: "/admin/orders?view=attention",
   },
   {
@@ -175,15 +221,17 @@ export function NeedsAttentionPanel({
 }) {
   // The courier problems are inside the failed total, so take them out of that
   // card and give them their own.
-  const counts: Partial<Record<keyof NeedsAttention, number | boolean>> = {
-    ...needsAttention,
+  const { refunds, ...others } = needsAttention;
+  const counts: Partial<Record<CountKey | "stuckOrdersUnavailable", number | boolean>> = {
+    ...others,
+    ...refunds,
     shiprocketFailed: needsAttention.shiprocketFailed - (needsAttention.courierProblem ?? 0),
   };
   // Older backends send none of the stuck-order keys, which reads as zero.
   const visible = ITEMS.filter((item) => Number(counts[item.key] ?? 0) > 0);
-  const unavailable = needsAttention.stuckOrdersUnavailable && (
+  const unavailable = (needsAttention.stuckOrdersUnavailable || refunds === null) && (
     <p className="col-span-full text-sm text-amber-800">
-      Some stuck-order counts could not be loaded. Reload to try again.
+      Some order counts could not be loaded. Reload to try again.
     </p>
   );
 

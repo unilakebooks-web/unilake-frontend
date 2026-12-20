@@ -1,6 +1,10 @@
 import api from "@/app/lib/axios";
 import type {
-  AttentionCategory,
+  CancelOrderInput,
+  CancelOrderResponse,
+  OrderAttention,
+  RefundOrderInput,
+  RefundOrderResponse,
   ChangeNotificationEmailInput,
   ChangeNotificationEmailResponse,
 } from "@/app/types/order";
@@ -94,11 +98,31 @@ export async function retryShiprocket(orderId: string): Promise<RetryShiprocketR
   return data;
 }
 
-export async function fetchOrdersNeedingAttention(): Promise<AttentionCategory[]> {
-  const { data } = await api.get<{ categories: AttentionCategory[] }>(
-    "/api/admin/orders/attention"
+export async function fetchOrdersNeedingAttention(): Promise<OrderAttention> {
+  const { data } = await api.get<OrderAttention>("/api/admin/orders/attention");
+  return data;
+}
+
+export async function cancelOrder(
+  orderId: string,
+  input: CancelOrderInput
+): Promise<CancelOrderResponse> {
+  const { data } = await api.post<CancelOrderResponse>(
+    `/api/admin/orders/${orderId}/cancel`,
+    input
   );
-  return data.categories;
+  return data;
+}
+
+export async function refundOrder(
+  orderId: string,
+  input: RefundOrderInput
+): Promise<RefundOrderResponse> {
+  const { data } = await api.post<RefundOrderResponse>(
+    `/api/admin/orders/${orderId}/refund`,
+    input
+  );
+  return data;
 }
 
 export async function retryPdf(orderId: string): Promise<{ orderId: string }> {
@@ -109,6 +133,18 @@ export async function retryPdf(orderId: string): Promise<{ orderId: string }> {
 export async function rerunPaidSteps(orderId: string): Promise<{ orderId: string }> {
   const { data } = await api.post<{ orderId: string }>(
     `/api/admin/orders/${orderId}/rerun-paid-steps`
+  );
+  return data;
+}
+
+export async function closeFailedRefund(
+  orderId: string,
+  refundId: string,
+  reason: string
+): Promise<RefundOrderResponse> {
+  const { data } = await api.post<RefundOrderResponse>(
+    `/api/admin/orders/${orderId}/refunds/${refundId}/close`,
+    { reason }
   );
   return data;
 }
