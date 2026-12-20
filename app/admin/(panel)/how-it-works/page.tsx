@@ -5,13 +5,12 @@ import { toast } from "sonner";
 import { useHowItWorks, useSaveHowItWorks } from "@/hooks/useHowItWorks";
 import { requestHowItWorksUploadUrl } from "@/app/actions/howItWorks";
 import { uploadToR2 } from "@/app/lib/r2-upload";
+import { MAX_VIDEO_BYTES } from "@/app/lib/video-limits";
 import { HowItWorksStep } from "@/app/types/howItWorks";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { AlertCircle, Film, Image as ImageIcon, Trash2, Plus, GripVertical, Loader2 } from "lucide-react";
 import Image from "next/image";
-
-const MAX_VIDEO_BYTES = 50 * 1024 * 1024; // 50MB
 
 export default function HowItWorksAdminPage() {
   const { data: howItWorks, isLoading, isError } = useHowItWorks();
@@ -60,7 +59,7 @@ export default function HowItWorksAdminPage() {
     if (!file) return;
 
     if (file.size > MAX_VIDEO_BYTES) {
-      toast.error("Video must be under 50 MB. Please compress it and try again.");
+      toast.error("Video must be under 150 MB. Please compress it and try again.");
       if (videoInputRef.current) videoInputRef.current.value = "";
       return;
     }
@@ -256,7 +255,7 @@ export default function HowItWorksAdminPage() {
           {/* Video Column */}
           <div className="space-y-3">
             <label className="block text-sm font-bold text-gray-700">Explainer Video</label>
-            <p className="text-xs text-gray-500 mb-2">Max 50MB. MP4 or WebM. Best: vertical 9:16 (1080 × 1920); the frame on the site is 9:16.</p>
+            <p className="text-xs text-gray-500 mb-2">Max 150MB. MP4 or WebM. Best: vertical 9:16 (1080 × 1920); the frame on the site is 9:16.</p>
             
             {videoUrl ? (
               <div className="relative rounded-2xl overflow-hidden border border-gray-200 bg-black aspect-[9/16] max-h-[400px] w-full flex items-center justify-center">
