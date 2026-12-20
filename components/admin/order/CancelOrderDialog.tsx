@@ -22,6 +22,11 @@ import { getErrorCode, getErrorMessage } from "@/lib/utils";
 const MIN_REASON = 3;
 const MAX_REASON = 300;
 
+// ⚠️ Same value as MIN_INR_REFUND in the backend config/refunds.ts.
+export function tooSmallToRefund(amount: string, currency: string): boolean {
+  return currency === "INR" && Number(amount) > 0 && Number(amount) < 1;
+}
+
 export function CancelOrderDialog({
   order,
   onClose,
@@ -48,7 +53,9 @@ export function CancelOrderDialog({
     error?.code === "COURIER_CANCEL_FAILED" ||
     error?.code === "COURIER_CANCEL_UNKNOWN" ||
     (cancellation?.courier === "api" && !!cancellation.requestedAt);
-  const refundAmount = Number(order.refund?.remaining ?? 0) > 0 ? order.refund!.remaining : null;
+  const remaining = order.refund?.remaining ?? "0";
+  const tooSmall = tooSmallToRefund(remaining, order.currency);
+  const refundAmount = Number(remaining) > 0 && !tooSmall ? remaining : null;
   const blocked =
     reason.trim().length < MIN_REASON ||
     (needsPrinter && !printerInformed) ||
@@ -65,7 +72,7 @@ export function CancelOrderDialog({
       onCouponNote(result.couponNote);
       onClose();
       if (!result.refund) {
-        toast.success("Order cancelled. There was nothing left to refund.");
+        toast.success("Order cancelled. There was nothing left that could be refunded.");
       } else if (result.refund.status === "FAILED") {
         toast.error(
           `Order cancelled, but the refund failed. ${result.refund.failureReason ?? "Refund it from this page."}`
@@ -102,7 +109,9 @@ export function CancelOrderDialog({
           <li>
             {refundAmount
               ? `The customer is refunded ${order.currency} ${refundAmount}, less anything already refunded in Razorpay, and emailed.`
-              : "There is nothing left to refund. The customer is emailed about the cancellation."}
+              : tooSmall
+                ? `The ${order.currency} ${remaining} left is below what Razorpay can refund, so nothing more is refunded. The customer is emailed about the cancellation.`
+                : "There is nothing left to refund. The customer is emailed about the cancellation."}
           </li>
           {cancellation?.courier === "api" && !needsCourier && (
             <li>The Shiprocket booking is cancelled first.</li>

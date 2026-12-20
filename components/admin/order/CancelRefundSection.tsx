@@ -10,7 +10,7 @@ import { UserRole } from "@/app/types/auth";
 import { useCancelOrder } from "@/hooks/useOrders";
 import type { AdminOrderDetail, Refund, RefundStatus } from "@/app/types/order";
 import { cn, getErrorMessage } from "@/lib/utils";
-import { CancelOrderDialog } from "./CancelOrderDialog";
+import { CancelOrderDialog, tooSmallToRefund } from "./CancelOrderDialog";
 import { RefundOrderDialog } from "./RefundOrderDialog";
 import { CloseRefundDialog } from "./CloseRefundDialog";
 
@@ -114,7 +114,10 @@ export function CancelRefundSection({ order }: { order: AdminOrderDetail }) {
   const isPending = !isCancelled && !!cancellation.requestedAt;
   const canCancel = isMaster && cancellation.action === "cancel";
   const canRefund =
-    isMaster && cancellation.action === "refund" && Number(refund.remaining) > 0;
+    isMaster &&
+    cancellation.action === "refund" &&
+    Number(refund.remaining) > 0 &&
+    !tooSmallToRefund(refund.remaining, order.currency);
   // One made at Razorpay does not block the rest.
   const refundInProgress = refund.history.some(
     (row) => (row.status === "REQUESTED" || row.status === "PENDING") && row.source !== "RAZORPAY"
