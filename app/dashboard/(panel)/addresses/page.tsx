@@ -110,6 +110,7 @@ export default function AddressesPage() {
                 ? deleteMutation.variables
                 : null
           }
+          deletingId={deleteMutation.isPending ? deleteMutation.variables : null}
           onAddFirst={() => setModalState({ open: true, mode: "create", target: null })}
         />
       )}

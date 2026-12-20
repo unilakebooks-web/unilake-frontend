@@ -8,9 +8,11 @@ interface AddressCardProps {
   onSetDefault: (id: string) => void;
   /** A change to this address is being saved. */
   isBusy?: boolean;
+  /** The change being saved is the removal of this address. */
+  isDeleting?: boolean;
 }
 
-export function AddressCard({ address, onEdit, onDelete, onSetDefault, isBusy }: AddressCardProps) {
+export function AddressCard({ address, onEdit, onDelete, onSetDefault, isBusy, isDeleting }: AddressCardProps) {
   return (
     <div className="flex flex-col p-6 bg-white rounded-2xl border-2 border-[#914A8C]/20 shadow-sm relative overflow-hidden transition-all hover:border-[#914A8C]/40">
       {/* Default Badge */}
@@ -61,10 +63,10 @@ export function AddressCard({ address, onEdit, onDelete, onSetDefault, isBusy }:
           <button
             onClick={() => onDelete(address)}
             disabled={isBusy}
-            className="flex items-center justify-center w-8 h-8 rounded-full bg-gray-50 text-gray-500 hover:bg-red-50 hover:text-red-500 transition-colors cursor-pointer"
+            className="flex items-center justify-center w-8 h-8 rounded-full bg-gray-50 text-gray-500 hover:bg-red-50 hover:text-red-500 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default disabled:hover:bg-gray-50 disabled:hover:text-gray-500"
             title="Delete"
           >
-            <Trash2 size={14} />
+            {isDeleting ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
           </button>
         </div>
         
@@ -74,7 +76,7 @@ export function AddressCard({ address, onEdit, onDelete, onSetDefault, isBusy }:
             disabled={isBusy}
             className="text-xs font-semibold text-[#914A8C] hover:text-[#7a3e75] transition-colors cursor-pointer flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-default"
           >
-            {isBusy ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />}
+            {isBusy && !isDeleting ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />}
             Set as Default
           </button>
         )}
