@@ -4,7 +4,7 @@ import type { CancellationRefund } from "@/app/types/session";
 export const ORDER_CANCELLED_TITLE = "Your order was cancelled";
 
 const MESSAGES: Record<CancellationRefund, string> = {
-  sent: "Your money has been refunded to the way you paid. It usually reaches your account in 5 to 7 working days. We have emailed you the details.",
+  sent: "Your money has been refunded to the way you paid. It usually reaches your account in 5 to 7 working days.",
   sending: "Your refund is being sent now. This page will update in a moment.",
   delayed: "Your refund has not gone through yet. Our team is looking after it. Please write to us if you do not see it soon.",
   settled: "Our team has settled your refund. If you have not received your money, please write to us.",
