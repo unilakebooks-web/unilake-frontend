@@ -342,22 +342,26 @@ export default function ComicThumbnailCarousel({
 
       {/* Dots Indicator */}
       {slides.length > 1 && (
-        <div className="flex items-center gap-2">
+        <div className="-my-2 flex items-center">
           {slides.map((slide, idx) => (
             <button
               key={`${slide.kind}-${slide.url}`}
               onClick={() => setCurrentIndex(idx)}
-              className={`transition-all duration-300 rounded-full ${
-                idx === safeIndex
-                  ? "w-8 h-2 bg-[#914A8C]"
-                  : "w-2 h-2 bg-[#914A8C]/30 hover:bg-[#914A8C]/50"
-              }`}
+              className="group flex h-6 min-w-6 items-center justify-center"
               aria-label={
                 slide.kind === "video"
                   ? "Go to video slide"
                   : `Go to slide ${idx + 1}`
               }
-            />
+            >
+              <span
+                className={`transition-all duration-300 rounded-full ${
+                  idx === safeIndex
+                    ? "w-8 h-2 bg-[#914A8C]"
+                    : "w-2 h-2 bg-[#914A8C]/30 group-hover:bg-[#914A8C]/50"
+                }`}
+              />
+            </button>
           ))}
         </div>
       )}

@@ -157,6 +157,7 @@ export default function GoogleReviews() {
                       have shown every review as 5/5 regardless of its rating. */}
                   <div
                     className="flex items-center gap-0.5 mb-4 pl-6"
+                    role="img"
                     aria-label={`${review.rating} out of ${MAX_RATING} stars`}
                   >
                     {Array.from({ length: MAX_RATING }, (_, i) => i + 1).map(
@@ -182,9 +183,9 @@ export default function GoogleReviews() {
                   </p>
 
                   {/* Author Name */}
-                  <h4 className={`${hankenGrotesk.className} text-[#000000] font-extrabold text-base sm:text-lg`}>
+                  <h3 className={`${hankenGrotesk.className} text-[#000000] font-extrabold text-base sm:text-lg`}>
                     {review.customerName}
-                  </h4>
+                  </h3>
 
                   {/* Solid Black Quotation Mark in bottom-right */}
                   <div

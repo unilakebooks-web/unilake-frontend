@@ -54,7 +54,7 @@ export default async function Hero({ heroImages: preloaded }: { heroImages?: Her
 
 
 
-            <h2 className={`${chauPhilomeneOne.className} text-[clamp(1.35rem,4vw+0.3rem,2.375rem)] leading-tight font-bold text-[#D9531A]`}>
+            <h2 className={`${chauPhilomeneOne.className} text-[clamp(1.5rem,4vw+0.3rem,2.375rem)] leading-tight font-bold text-[#D9531A]`}>
 
               When They See Themselves
 

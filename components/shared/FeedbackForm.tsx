@@ -105,11 +105,11 @@ export default function FeedbackForm({
           <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-4">
             <CheckCircle2 className="w-8 h-8" />
           </div>
-          <h4
+          <h3
             className={`${hankenGrotesk.className} font-bold text-xl text-neutral-800 mb-2`}
           >
             Thank you for your feedback!
-          </h4>
+          </h3>
           <p className={`${hankenGrotesk.className} text-neutral-600`}>
             We read every message that comes in and use it to make our books
             better.
