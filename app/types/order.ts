@@ -341,6 +341,9 @@ export interface AdminOrderDetail {
    * ⚠️ From the backend's order.service.ts; `undefined` from an older backend.
    */
   replacedPaymentRefunds?: {
+    id: string;
+    /** A failed one an admin closed as settled another way. */
+    closedAt: string | null;
     razorpayPaymentId: string;
     amount: string;
     currency: string;

@@ -10,12 +10,15 @@ const MESSAGES: Record<CancellationRefund, string> = {
   settled: "Our team has settled your refund. If you have not received your money, please write to us.",
 };
 
-export function orderCancelledMessage(refund: CancellationRefund): string {
-  return MESSAGES[refund];
+/** `refund` is left out for someone who is not signed in as the owner: nothing about money then. */
+export function orderCancelledMessage(refund?: CancellationRefund): string {
+  return refund
+    ? MESSAGES[refund]
+    : "This order was cancelled. Sign in to the account it was placed with to see the details.";
 }
 
 /** How often to look again while the refund is not settled; false when nothing more will change. */
-export function cancellationRecheckMs(refund: CancellationRefund): number | false {
+export function cancellationRecheckMs(refund?: CancellationRefund): number | false {
   if (refund === "sending") return 3_000;
   return refund === "delayed" ? 30_000 : false;
 }

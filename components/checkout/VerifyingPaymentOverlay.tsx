@@ -33,7 +33,7 @@ export default function VerifyingPaymentOverlay({ sessionId, paymentId }: Verify
     "verifying" | "slow" | "timeout" | "failed" | "cancelled" | "sentBack"
   >("verifying");
   // Only read once the order is known to be cancelled.
-  const [refund, setRefund] = useState<CancellationRefund>("sending");
+  const [refund, setRefund] = useState<CancellationRefund | undefined>();
   // Bumped by "Check again" to restart the loop. It is the ONLY piece of state in
   // this effect's deps - see the note below.
   const [restartKey, setRestartKey] = useState(0);

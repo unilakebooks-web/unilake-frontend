@@ -111,10 +111,11 @@ export interface SessionSnapshot {
   /** The coupon applied to this session's unpaid order, if any. */
   coupon: AppliedCoupon | null;
   /**
-   * Set when the order was cancelled, with where its money stands.
+   * Set when the order was cancelled, with where its money stands. Anyone but the owner and staff
+   * gets it without `refund`.
    * ⚠️ Both fields come from the backend's session.service.ts. Optional: an older backend sends neither.
    */
-  cancellation?: { refund: CancellationRefund } | null;
+  cancellation?: { refund?: CancellationRefund } | null;
   /** Payments made in a replaced payment window that are being sent back. */
   refundedPaymentIds?: string[];
 }
