@@ -65,6 +65,14 @@ export default function PaymentButton({
       // 1. Load Razorpay script
       await loadRazorpayScript();
 
+      // The cover can be changed before payment, so this tab may be showing an old price.
+      const { data: latest } = await api.get<SessionSnapshot>(`/api/public/sessions/${sessionId}`);
+      if (latest.coverType !== snapshot.coverType) {
+        toast.error("The cover of this book was changed. Check the new price before paying.");
+        setTimeout(() => window.location.reload(), 2500);
+        return;
+      }
+
       // 2. Initiate checkout on backend
       const checkoutData = await initiateCheckout(sessionId, couponCode);
       onCheckoutStarted?.(checkoutData.couponCode);

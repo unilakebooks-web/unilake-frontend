@@ -108,7 +108,7 @@ export function CancelOrderDialog({
         <ul className="list-disc pl-4 space-y-1 text-sm text-neutral-600">
           <li>
             {refundAmount
-              ? `The customer is refunded ${order.currency} ${refundAmount}, less anything already refunded in Razorpay, and emailed.`
+              ? `The customer is refunded ${order.currency} ${refundAmount}, less anything already refunded, and emailed.`
               : tooSmall
                 ? `The ${order.currency} ${remaining} left is below what Razorpay can refund, so nothing more is refunded. The customer is emailed about the cancellation.`
                 : "There is nothing left to refund. The customer is emailed about the cancellation."}

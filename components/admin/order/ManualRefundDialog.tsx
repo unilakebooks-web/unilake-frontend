@@ -83,7 +83,9 @@ export function ManualRefundDialog({
           </DialogTitle>
           <DialogDescription className="text-xs text-neutral-500 font-medium">
             Use this only after you have paid the customer yourself. No money is sent and no refund
-            email goes out. It does not cancel the order. This cannot be undone.
+            email goes out, so tell the customer yourself. Do not record a refund made in the Razorpay
+            dashboard here, it is picked up by itself. It does not cancel the order. This cannot be
+            undone.
           </DialogDescription>
         </DialogHeader>
 
