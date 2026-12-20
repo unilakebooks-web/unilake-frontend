@@ -336,6 +336,17 @@ export interface AdminOrderDetail {
 
   webhookEvents: WebhookEvent[];
 
+  /**
+   * Payments made in a replaced payment window, each refunded by the backend.
+   * ⚠️ From the backend's order.service.ts; `undefined` from an older backend.
+   */
+  replacedPaymentRefunds?: {
+    razorpayPaymentId: string;
+    amount: string;
+    currency: string;
+    status: "REQUESTED" | "PENDING" | "PROCESSED" | "FAILED";
+  }[];
+
   /** Absent when the backend predates address edits: treat as "no history, not editable". */
   addressEditable?: { editable: boolean; reason: string | null };
   addressHistory?: AddressChange[];

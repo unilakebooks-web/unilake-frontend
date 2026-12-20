@@ -251,7 +251,7 @@ export default function PreviewPage({
       return (
         <PreviewErrorState
           title={ORDER_CANCELLED_TITLE}
-          message={orderCancelledMessage(snapshot.cancellation.refunded)}
+          message={orderCancelledMessage(snapshot.cancellation.refund)}
           note={`Write to ${SUPPORT_EMAIL}.`}
           actionLabel="Start Again"
           onAction={handleStartAgain}

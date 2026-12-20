@@ -1,8 +1,21 @@
+import type { CancellationRefund } from "@/app/types/session";
+
 /** What the customer reads about a cancelled order, on the preview page and after paying. */
 export const ORDER_CANCELLED_TITLE = "Your order was cancelled";
 
-export function orderCancelledMessage(refunded: boolean): string {
-  return refunded
-    ? "Your money has been refunded to the way you paid. It usually reaches your account in 5 to 7 working days. We have emailed you the details."
-    : "Your refund has not gone through yet. Our team is looking after it, and we will email you when it is on its way.";
+const MESSAGES: Record<CancellationRefund, string> = {
+  sent: "Your money has been refunded to the way you paid. It usually reaches your account in 5 to 7 working days. We have emailed you the details.",
+  sending: "Your refund is being sent now. This page will update in a moment.",
+  delayed: "Your refund has not gone through yet. Our team is looking after it, and we will email you when it is on its way.",
+  settled: "Our team has settled your refund. If you have not received your money, please write to us.",
+};
+
+export function orderCancelledMessage(refund: CancellationRefund): string {
+  return MESSAGES[refund];
+}
+
+/** How often to look again while the refund is not settled; false when nothing more will change. */
+export function cancellationRecheckMs(refund: CancellationRefund): number | false {
+  if (refund === "sending") return 3_000;
+  return refund === "delayed" ? 30_000 : false;
 }

@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import api from "@/app/lib/axios";
 import { confirmPayment } from "@/app/actions/session";
-import { SessionSnapshot } from "@/app/types/session";
+import { CancellationRefund, SessionSnapshot } from "@/app/types/session";
 import { useRouter } from "next/navigation";
 import { chauPhilomeneOne } from "@/app/fonts";
-import { ORDER_CANCELLED_TITLE, orderCancelledMessage } from "@/lib/orderCancelled";
+import { ORDER_CANCELLED_TITLE, orderCancelledMessage, cancellationRecheckMs } from "@/lib/orderCancelled";
 import { Button } from "@/components/ui/button";
 
 interface VerifyingPaymentOverlayProps {
@@ -33,7 +33,7 @@ export default function VerifyingPaymentOverlay({ sessionId, paymentId }: Verify
     "verifying" | "slow" | "timeout" | "failed" | "cancelled" | "sentBack"
   >("verifying");
   // Only read once the order is known to be cancelled.
-  const [refunded, setRefunded] = useState(false);
+  const [refund, setRefund] = useState<CancellationRefund>("sending");
   // Bumped by "Check again" to restart the loop. It is the ONLY piece of state in
   // this effect's deps - see the note below.
   const [restartKey, setRestartKey] = useState(0);
@@ -49,6 +49,9 @@ export default function VerifyingPaymentOverlay({ sessionId, paymentId }: Verify
     let isActive = true;
     let timerId: ReturnType<typeof setTimeout> | null = null;
     let polls = 0;
+    // Once the order is known to be cancelled, only the refund's state is still watched: the
+    // "slow" and "timeout" screens must never replace the cancellation.
+    let cancelled = false;
 
     const poll = async () => {
       if (!isActive) return;
@@ -72,8 +75,11 @@ export default function VerifyingPaymentOverlay({ sessionId, paymentId }: Verify
 
         // Before the status checks: a cancelled order's session can still read PAID.
         if (snapshot.cancellation) {
-          setRefunded(snapshot.cancellation.refunded);
+          cancelled = true;
+          setRefund(snapshot.cancellation.refund);
           setStatus("cancelled");
+          const again = cancellationRecheckMs(snapshot.cancellation.refund);
+          if (again) timerId = setTimeout(poll, again);
           return;
         }
         // This payment was made in a replaced window: it is going back, and the order is not paid by it.
@@ -102,6 +108,12 @@ export default function VerifyingPaymentOverlay({ sessionId, paymentId }: Verify
         // A network blip spends a poll and keeps trying. Only the server moves this
         // session (the webhook, or its own check with the payment provider), so
         // there is nothing else to do here.
+      }
+
+      // A blip while watching a cancelled order's refund: look again, change nothing.
+      if (cancelled) {
+        timerId = setTimeout(poll, POLL_INTERVAL_MS);
+        return;
       }
 
       polls += 1;
@@ -144,7 +156,7 @@ export default function VerifyingPaymentOverlay({ sessionId, paymentId }: Verify
           </h2>
           <p className="text-gray-600 mb-8">
             {status === "cancelled"
-              ? orderCancelledMessage(refunded)
+              ? orderCancelledMessage(refund)
               : "That payment was made in an earlier payment window, so we are refunding it in full. Your order is not paid yet. Reload the page to pay the current price."}
           </p>
           <div className="flex flex-wrap justify-center gap-4">

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { cancellationRecheckMs } from "@/lib/orderCancelled";
 import { getSession, triggerGeneration, regeneratePage } from "@/app/actions/session";
 import { SessionSnapshot, SessionStatus, Variant, WSEvent } from "@/app/types/session";
 import { SessionWebSocket } from "@/app/lib/websocket";
@@ -89,8 +90,10 @@ export function useSessionPreview(sessionId: string | null) {
     // socket is down and there is still something left to stream.
     refetchInterval: (query) => {
       const polledStatus = query.state.data?.status;
-      // Nothing more is being made for a cancelled order, though its status may still read paid.
-      if (query.state.data?.cancellation) return false;
+      // Nothing more is being made for a cancelled order, though its status may still read paid:
+      // only an unsettled refund is still watched.
+      const cancellation = query.state.data?.cancellation;
+      if (cancellation) return cancellationRecheckMs(cancellation.refund);
       
       // PAID is a brief hop before the webhook flips the session to
       // GENERATING_PAID - poll fast so the progress bar appears promptly.
