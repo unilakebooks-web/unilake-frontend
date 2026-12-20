@@ -76,8 +76,7 @@ export default function NewPhotoForm({ previousSession }: NewPhotoFormProps) {
           ? "Boy"
           : "",
     age: previousSession.age != null ? String(previousSession.age) : "",
-    // Collected but never persisted, so the server has nothing to give back.
-    birthMonth: "",
+    birthMonth: previousSession.birthMonth ?? "",
     email: previousSession.notificationEmail ?? user?.email ?? "",
     consent: false,
   });
@@ -255,6 +254,7 @@ export default function NewPhotoForm({ previousSession }: NewPhotoFormProps) {
       await updateSession(sessionId, {
         childName,
         age: parseInt(formData.age, 10),
+        ...(formData.birthMonth && { birthMonth: formData.birthMonth }),
         // Matches ComicPersonalizeForm exactly. The backend accepts THEY, but
         // neither form offers it - keep the two in step.
         pronounKey: formData.gender === "Boy" ? "HE" : "SHE",
