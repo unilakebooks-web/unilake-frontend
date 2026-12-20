@@ -156,6 +156,7 @@ export function KpiRow({
         <StatTile
           icon={Eye}
           label="Paid previews sold"
+          href="/admin/paid-preview"
           value={String(summary.paidPreviews.sold)}
           sub={`${formatMoneyCompact(summary.paidPreviews.revenue, "INR")} · ${summary.paidPreviews.usedOnBooks} used · ${summary.paidPreviews.lapsed} lapsed · ${summary.paidPreviews.refunded} refunded`}
         />

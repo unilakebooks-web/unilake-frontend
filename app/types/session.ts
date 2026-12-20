@@ -1,5 +1,5 @@
 import type { AppliedCoupon } from "./coupon";
-import type { PreviewCredit, SessionPaidPreview } from "./paidPreview";
+import type { PaidPreviewSource, PreviewCredit, SessionPaidPreview } from "./paidPreview";
 
 export type SessionStatus =
   | "CREATED"
@@ -127,6 +127,8 @@ export interface SessionSnapshot {
   paidPreview?: SessionPaidPreview | null;
   /** A preview fee already paid that can be used on this book. */
   previewCredit?: PreviewCredit | null;
+  /** An unused preview of another book of this comic whose extra pages may be shown here. */
+  previewMove?: PaidPreviewSource | null;
   /** Only in the answer to a cover change: the code that no longer applied. */
   couponRemoved?: string | null;
 }

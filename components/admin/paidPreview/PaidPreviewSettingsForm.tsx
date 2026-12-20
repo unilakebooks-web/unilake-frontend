@@ -18,6 +18,7 @@ import {
   toPayload,
   type PaidPreviewFormValues,
 } from "./paidPreviewFormSchema";
+import { PaidPreviewExample } from "./PaidPreviewExample";
 
 const PLACEHOLDERS = [
   ["{price}", "the preview fee"],
@@ -180,6 +181,13 @@ export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSet
         <Field label="Terms" hint="Shown under the button." error={errors.termsText?.message}>
           <Textarea {...register("termsText")} rows={4} className="rounded-xl bg-white" />
         </Field>
+      </Section>
+
+      <Section
+        title="What the customer sees"
+        description="An example with the values and wording above, before you save. Shown only while the offer is on, to customers in India."
+      >
+        <PaidPreviewExample control={control} />
       </Section>
 
       <Section

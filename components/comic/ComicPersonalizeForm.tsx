@@ -36,6 +36,7 @@ import { getErrorCode } from "@/lib/utils";
 import { NO_CONNECTION_MESSAGE, uploadToR2 } from "@/app/lib/r2-upload";
 import ImageCropModal from "./ImageCropModal";
 import { PhotoGuidelinesButton } from "./PhotoGuidelines";
+import PaidPreviewNote from "./PaidPreviewNote";
 import { MAX_NAME_LENGTH } from "@/lib/dialogueTokens";
 import { useAuth } from "@/app/hooks/useAuth";
 
@@ -492,6 +493,8 @@ export default function ComicPersonalizeForm({ comic, onSuccess }: ComicPersonal
           I confirm that I am 18 years of age or older and that I have received permission from the child&apos;s parent or legal guardian to provide this information for the creation of a personalized storybook, in compliance with the <Link href="/privacy" className="text-[#3F3C95] font-medium hover:underline">Privacy Policy</Link>.
         </label>
       </div>
+
+      <PaidPreviewNote comicId={comic.id} />
 
       {/* Submit Button */}
       <button

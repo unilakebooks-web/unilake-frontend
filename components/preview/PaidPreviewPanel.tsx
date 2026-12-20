@@ -6,16 +6,19 @@ import { format } from "date-fns";
 import { toast } from "sonner";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { attachUser } from "@/app/actions/session";
-import { checkoutPaidPreview, confirmPaidPreview } from "@/app/actions/paidPreview";
+import {
+  checkoutPaidPreview,
+  confirmPaidPreview,
+  movePaidPreview,
+} from "@/app/actions/paidPreview";
 import { useAuth } from "@/app/hooks/useAuth";
 import { loadRazorpayScript } from "@/app/lib/razorpay";
 import { keepSessionUntil } from "@/app/lib/session-storage";
 import { frutiger, poppins } from "@/app/fonts";
-import { usePublicPaidPreviewSettings } from "@/hooks/usePaidPreview";
+import { usePaidPreviewOffer } from "@/hooks/usePaidPreview";
 import { useOrdersPaused } from "@/hooks/useSiteSettings";
 import { ORDERS_PAUSED_MESSAGE } from "@/lib/storeStatus";
-import { useCountryStore } from "@/stores/useCountryStore";
-import { PAID_PREVIEW_COUNTRY, PAID_PREVIEW_CURRENCY } from "@/lib/paidPreview";
+import { PAID_PREVIEW_CURRENCY } from "@/lib/paidPreview";
 import { formatPrice, getErrorCode, getErrorMessage } from "@/lib/utils";
 import LoginModal from "../checkout/LoginModal";
 import type { PreviewCredit } from "@/app/types/paidPreview";
@@ -28,7 +31,15 @@ const BUY_VALUE = "preview";
 /** Delays of the follow-up checks while a payment is not yet confirmed. */
 const RECHECK_DELAYS_MS = [6_000, 18_000, 45_000, 90_000];
 
-function CreditNote({ credit, title }: { credit: PreviewCredit; title: string }) {
+function CreditNote({
+  credit,
+  title,
+  children,
+}: {
+  credit: PreviewCredit;
+  title: string;
+  children?: React.ReactNode;
+}) {
   return (
     <div className="w-full max-w-[640px] mx-auto my-4 flex items-start gap-3 rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-900">
       <CheckCircle2 size={18} className="shrink-0 mt-0.5 text-emerald-600" />
@@ -37,6 +48,7 @@ function CreditNote({ credit, title }: { credit: PreviewCredit; title: string })
         {formatPrice(credit.softcoverAdjustment, PAID_PREVIEW_CURRENCY)} off the softcover or{" "}
         {formatPrice(credit.hardcoverAdjustment, PAID_PREVIEW_CURRENCY)} off the hardcover, valid
         until {format(new Date(credit.expiresAt), "d MMM yyyy")}.
+        {children}
       </span>
     </div>
   );
@@ -49,8 +61,7 @@ function CreditNote({ credit, title }: { credit: PreviewCredit; title: string })
  */
 export default function PaidPreviewPanel({ snapshot }: { snapshot: SessionSnapshot }) {
   const sessionId = snapshot.id;
-  const { data: settings } = usePublicPaidPreviewSettings();
-  const selectedCountry = useCountryStore((state) => state.selectedCountry);
+  const { settings, offered, move } = usePaidPreviewOffer(snapshot);
   const { user, isAuthenticated, loading: authLoading } = useAuth();
   const queryClient = useQueryClient();
   const ordersPaused = useOrdersPaused();
@@ -59,21 +70,11 @@ export default function PaidPreviewPanel({ snapshot }: { snapshot: SessionSnapsh
   const [isVerifying, setIsVerifying] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
   const [notCompleted, setNotCompleted] = useState(false);
+  const [isMoving, setIsMoving] = useState(false);
 
   const purchase = snapshot.paidPreview ?? null;
   const credit = snapshot.previewCredit ?? null;
   const bought = purchase?.status === "PAID";
-
-  const inIndia =
-    selectedCountry?.code === PAID_PREVIEW_COUNTRY &&
-    (!snapshot.shippingCountry || snapshot.shippingCountry === PAID_PREVIEW_COUNTRY);
-  const offered =
-    !!settings?.enabled &&
-    inIndia &&
-    (snapshot.status === "PREVIEW_READY" || snapshot.status === "AWAITING_PAYMENT") &&
-    (!purchase || purchase.status === "PENDING") &&
-    !credit &&
-    snapshot.pages.some((page) => !page.isPreviewPage && !page.isPaidPreview);
 
   const refresh = useCallback(
     () => queryClient.invalidateQueries({ queryKey: ["session", sessionId] }),
@@ -186,11 +187,50 @@ export default function PaidPreviewPanel({ snapshot }: { snapshot: SessionSnapsh
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authLoading, isAuthenticated, offered]);
 
+  const startMove = async () => {
+    setIsMoving(true);
+    try {
+      await movePaidPreview(sessionId);
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Could not show the extra pages. Please try again."));
+    }
+    await refresh();
+    setIsMoving(false);
+  };
+
   if (bought && purchase) {
     return <CreditNote credit={purchase} title="Your preview is paid." />;
   }
   if (credit) {
-    return <CreditNote credit={credit} title="You have already paid a preview fee for this book." />;
+    const paidFor = credit.paidFor;
+    const title = paidFor
+      ? `You paid the preview fee${
+          paidFor.paidAt ? ` on ${format(new Date(paidFor.paidAt), "d MMM yyyy")}` : ""
+        } for another copy of ${snapshot.comic.title}${
+          paidFor.childName ? `, made for ${paidFor.childName}` : ""
+        }.${paidFor.movedAway ? " Its extra pages are shown there now." : ""}`
+      : "You have already paid a preview fee for this book.";
+    return (
+      <CreditNote credit={credit} title={title}>
+        {move && (
+          <span className="mt-3 block">
+            <button
+              type="button"
+              onClick={startMove}
+              disabled={isMoving}
+              className={`${poppins.className} flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#1e1c4a] bg-[#FFD54A] px-4 py-2.5 text-sm font-extrabold text-[#3F3C95] hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70`}
+            >
+              {isMoving && <Loader2 className="animate-spin" size={18} />}
+              Show the extra pages for this photo, already paid
+            </button>
+            <span className="mt-2 block text-xs">
+              No new fee. You can do this once, and the extra pages of the earlier book are then
+              locked again.
+            </span>
+          </span>
+        )}
+      </CreditNote>
+    );
   }
   if (purchase?.status === "REFUNDED") {
     return (
