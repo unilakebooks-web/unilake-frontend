@@ -4,6 +4,8 @@ export type PhotoCheck = {
   passed: boolean;
   blockReason?: "no_face" | "multiple_faces";
   warnings: string[];
+  /** Where the one face is, in the picture's own pixels, when the check passed. */
+  face?: Box;
 };
 
 let faceDetector: FaceDetector | null = null;
@@ -62,7 +64,7 @@ function sharedPart(a: Box, b: Box): number {
   return (width * height) / Math.min(a.width * a.height, b.width * b.height);
 }
 
-type Face = { box: Box; keypoints: Detection["keypoints"] };
+type Face = { box: Box; keypoints: Detection["keypoints"]; score: number };
 
 /** Keeps the faces that count, largest first: no background specks and no face listed twice. */
 function distinctFaces(found: Face[]): Face[] {
@@ -80,7 +82,9 @@ function countedFaces(detector: FaceDetector, image: HTMLImageElement | HTMLCanv
   return distinctFaces(
     detector
       .detect(image)
-      .detections.flatMap((d) => (d.boundingBox ? [{ box: d.boundingBox, keypoints: d.keypoints }] : [])),
+      .detections.flatMap((d) =>
+        d.boundingBox ? [{ box: d.boundingBox, keypoints: d.keypoints, score: d.categories[0]?.score ?? 0 }] : [],
+      ),
   );
 }
 
@@ -108,7 +112,7 @@ function facesWithMargin(detector: FaceDetector, image: HTMLImageElement): Face[
     return [];
   }
 
-  return faces.map(({ box, keypoints }) => ({
+  return faces.map(({ box, keypoints, score }) => ({
     box: {
       originX: box.originX - image.width / 2,
       originY: box.originY - image.height / 2,
@@ -116,32 +120,46 @@ function facesWithMargin(detector: FaceDetector, image: HTMLImageElement): Face[
       height: box.height,
     },
     keypoints,
+    score,
   }));
 }
 
 /** A main face narrower than this share of the photo may be one of a group. */
 const SMALL_FACE_RATIO = 0.2;
+/** A face found in only a part of the photo counts from this score up. */
+const SURE_FACE_SCORE = 0.8;
 
 /**
  * The model shrinks the whole picture before looking, so it can see only one person in a group of small
- * faces. Looks again at four overlapping parts, where each face is larger, and adds what it finds to the
- * face already known. Keypoints of the added faces are not used.
+ * faces. Looks again at overlapping parts (perSide by perSide, each this share of the photo), where each face
+ * is larger, and adds what it is sure of to the faces already known. Keypoints of the added faces are not used.
  */
-function facesInParts(detector: FaceDetector, image: HTMLImageElement, known: Face): Face[] {
+function facesInParts(
+  detector: FaceDetector,
+  image: HTMLImageElement,
+  known: Face[],
+  perSide: number,
+  share: number,
+): Face[] {
   const canvas = document.createElement("canvas");
-  canvas.width = Math.round(image.width * 0.6);
-  canvas.height = Math.round(image.height * 0.6);
+  canvas.width = Math.round(image.width * share);
+  canvas.height = Math.round(image.height * share);
   const ctx = canvas.getContext("2d");
-  if (!ctx) return [known];
+  if (!ctx) return known;
 
-  const found = [known];
-  for (const x of [0, image.width - canvas.width]) {
-    for (const y of [0, image.height - canvas.height]) {
+  const starts = (length: number, part: number) =>
+    Array.from({ length: perSide }, (_, i) => Math.round(((length - part) * i) / (perSide - 1)));
+  const found = [...known];
+  for (const x of starts(image.width, canvas.width)) {
+    for (const y of starts(image.height, canvas.height)) {
       ctx.drawImage(image, -x, -y);
-      for (const { box, keypoints } of countedFaces(detector, canvas)) {
+      for (const { box, keypoints, score } of countedFaces(detector, canvas)) {
+        // Parts of a picture also hold shapes that only resemble a face, which mostly score low.
+        if (score < SURE_FACE_SCORE) continue;
         found.push({
           box: { originX: box.originX + x, originY: box.originY + y, width: box.width, height: box.height },
           keypoints,
+          score,
         });
       }
     }
@@ -150,9 +168,6 @@ function facesInParts(detector: FaceDetector, image: HTMLImageElement, known: Fa
 }
 
 export async function checkPhoto(blob: Blob): Promise<PhotoCheck> {
-  // If an early warm-up load failed, try once more here, as this call did before the warm-up existed.
-  const detector = await initializeFaceDetector().catch(() => initializeFaceDetector());
-  
   // Create an image element to feed to MediaPipe
   const img = new Image();
   const url = URL.createObjectURL(blob);
@@ -165,10 +180,22 @@ export async function checkPhoto(blob: Blob): Promise<PhotoCheck> {
   
   URL.revokeObjectURL(url);
   
+  return checkImage(img);
+}
+
+/** The same check on a picture that is already loaded. */
+export async function checkImage(img: HTMLImageElement): Promise<PhotoCheck> {
+  // If an early warm-up load failed, try once more here, as this call did before the warm-up existed.
+  const detector = await initializeFaceDetector().catch(() => initializeFaceDetector());
+
   let faces = countedFaces(detector, img);
   if (faces.length === 0) faces = facesWithMargin(detector, img);
-  if (faces.length === 1 && faces[0].box.width < img.width * SMALL_FACE_RATIO) {
-    faces = facesInParts(detector, img, faces[0]);
+  if (faces.length === 0 || (faces.length === 1 && faces[0].box.width < img.width * SMALL_FACE_RATIO)) {
+    let found = facesInParts(detector, img, faces, 2, 0.6);
+    if (found.length < 2) found = facesInParts(detector, img, found, 3, 0.4);
+    if (found.length < 2) found = facesInParts(detector, img, found, 4, 0.3);
+    // With no face on the whole photo, the parts can show that it is a group but cannot pass it.
+    if (faces.length || found.length > 1) faces = found;
   }
 
   if (faces.length === 0) {
@@ -198,5 +225,5 @@ export async function checkPhoto(blob: Blob): Promise<PhotoCheck> {
     warnings.push("Try centring your child's face in the photo.");
   }
 
-  return { passed: true, warnings };
+  return { passed: true, warnings, face: box };
 }
