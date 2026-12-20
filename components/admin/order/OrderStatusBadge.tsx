@@ -46,7 +46,10 @@ export function OrderStatusBadge({
     ? STATUS_STYLES.DELIVERED
     : courierOutcome && status === "SHIPROCKET_FAILED"
       ? { ...base, label: COURIER_LABELS[courierOutcome] }
-      : base;
+      : // A cancelled order whose parcel is coming back or lost says so too.
+        courierOutcome && courierOutcome !== "CANCELLED" && status === "CANCELLED"
+        ? { ...base, label: `${base.label}, ${COURIER_LABELS[courierOutcome]}` }
+        : base;
 
   return (
     <span

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
@@ -30,6 +31,7 @@ import {
   Search,
   History,
   UserX,
+  Loader2,
 } from "lucide-react";
 import { useAuth } from "@/app/hooks/useAuth";
 import { UserRole } from "@/app/types/auth";
@@ -88,11 +90,15 @@ export function AdminSidebar() {
       ? NAV_ITEMS.filter((item) => SUB_ADMIN_NAV_HREFS.includes(item.href))
       : NAV_ITEMS;
 
+  const [loggingOut, setLoggingOut] = useState(false);
+
   const handleLogout = async () => {
+    setLoggingOut(true);
     try {
       await logout("/");
     } catch (e) {
       console.error(e);
+      setLoggingOut(false);
     }
   };
 
@@ -140,10 +146,11 @@ export function AdminSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton
               onClick={handleLogout}
+              disabled={loggingOut}
               tooltip="Log Out"
               className="text-red-500 hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer"
             >
-              <LogOut className="shrink-0" />
+              {loggingOut ? <Loader2 className="shrink-0 animate-spin" /> : <LogOut className="shrink-0" />}
               <span>Log Out</span>
             </SidebarMenuButton>
           </SidebarMenuItem>

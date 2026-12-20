@@ -187,7 +187,7 @@ export function GoogleReviewModal({
             {isEditMode ? "Edit Google Review" : "Add Google Review"}
           </DialogTitle>
           <DialogDescription>
-            Shown in the &quot;Excellent On Google&quot; section on the homepage.
+            Shown in the &quot;What parents say&quot; section on the homepage.
           </DialogDescription>
         </DialogHeader>
 

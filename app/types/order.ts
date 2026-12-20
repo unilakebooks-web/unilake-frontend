@@ -30,6 +30,77 @@ export interface ShipmentIssue {
   label: string;
 }
 
+// ⚠️ Cancel and refund shapes. Same as the backend (utils/refundState.ts and
+// services/order.service.ts). Money is a string.
+export type RefundState = "NONE" | "PARTIAL" | "FULL";
+
+export type RefundStatus = "REQUESTED" | "PENDING" | "PROCESSED" | "FAILED";
+
+export interface Refund {
+  id: string;
+  amount: string;
+  currency: string;
+  status: RefundStatus;
+  source: "ADMIN" | "RAZORPAY" | "DISPUTE_LOST";
+  reason: string | null;
+  failureReason: string | null;
+  razorpayRefundId: string | null;
+  requestedById: string | null;
+  createdAt: string;
+  processedAt: string | null;
+  /** A failed refund with this set needs no action. */
+  closedAt: string | null;
+}
+
+export interface OrderCancellation {
+  action: "cancel" | "refund" | "none";
+  blockedReason: string | null;
+  courier: "none" | "api" | "panel" | null;
+  releasesCoupon: boolean;
+  needsPrinterConfirmation: boolean;
+  needsCourierConfirmation: boolean;
+  /** Held by a cancellation that can no longer happen. */
+  holdToRemove: boolean;
+  /** Cancelled, but the courier booking may still be live. */
+  courierBookingLive: boolean;
+  requestedAt: string | null;
+  cancelledAt: string | null;
+  reason: string | null;
+  cancelledById: string | null;
+}
+
+/** What the customer is shown of a refund. */
+export interface CustomerRefund {
+  state: "PARTIAL" | "FULL";
+  amount: string;
+}
+
+export interface CancelOrderInput {
+  reason: string;
+  printerInformed?: boolean;
+  courierCancelled?: boolean;
+}
+
+export interface CancelOrderResponse {
+  orderId: string;
+  status: "CANCELLED";
+  refund: Refund | null;
+  couponNote: string | null;
+}
+
+export interface RefundOrderInput {
+  /** Left out: everything not yet refunded. */
+  amount?: string;
+  /** The refunded total the screen showed, so a stale screen is refused. */
+  alreadyRefunded: string;
+  reason: string;
+}
+
+export interface RefundOrderResponse {
+  orderId: string;
+  refund: Refund;
+}
+
 export type OrderSortBy = "createdAt" | "updatedAt";
 export type SortOrder = "asc" | "desc";
 
@@ -97,6 +168,10 @@ export interface AdminOrderRow {
   pdfDeleted?: boolean;
   /** Paid after the photo and files were deleted: no book can be made. */
   paidAfterDeletion?: boolean;
+  /** Refunds and cancellation; `undefined` from an older backend. */
+  refundState?: RefundState;
+  refundedAmount?: string;
+  cancelPending?: boolean;
 }
 
 export interface AdminOrdersPagination {
@@ -228,6 +303,20 @@ export interface AdminOrderDetail {
     deliveredAt: string | null;
     sentToPrinterAt: string | null;
   };
+
+  /** These three are `undefined` from an older backend. */
+  refund?: {
+    state: RefundState;
+    refundedAmount: string;
+    /** Still open to a new refund: unconfirmed requests are already taken off. */
+    remaining: string;
+    history: Refund[];
+  };
+  cancellation?: OrderCancellation;
+  dispute?: {
+    id: string;
+    status: "open" | "under_review" | "action_required" | "won" | "lost" | "closed";
+  } | null;
 
   /** Decided by the server (print-ready PDF exists, order not cancelled). */
   canMarkSentToPrinter: boolean;
@@ -380,6 +469,8 @@ export interface UserOrderRow {
   publicStatus: PublicOrderStatus;
   /** The courier cancelled, returned or lost the parcel; `undefined` from an older backend. */
   shipmentIssue?: ShipmentIssue | null;
+  /** `undefined` from an older backend. */
+  refund?: CustomerRefund | null;
   createdAt: string;
   /** Automatic data deletion; `undefined` (a backend that predates it) is read as false. */
   photoDeleted?: boolean;
@@ -404,6 +495,7 @@ export interface UserOrderDetail {
   couponCode: string | null;
   publicStatus: PublicOrderStatus;
   shipmentIssue?: ShipmentIssue | null;
+  refund?: CustomerRefund | null;
   shipping: {
     name: string | null;
     line1: string | null;
@@ -618,4 +710,35 @@ export interface AttentionCategory {
   /** All of them; `orders` holds at most the newest few dozen. */
   total: number;
   orders: AttentionOrder[];
+}
+
+/** Cancellations and refunds that need a person. ⚠️ Same keys as the backend (services/refundAttention.service.ts). */
+export type RefundAttentionKey =
+  | "cancelUnfinished"
+  | "courierBookingLive"
+  | "refundMissing"
+  | "refundWaiting"
+  | "outsideRefund"
+  | "disputeOpen";
+
+export interface RefundAttentionOrder {
+  id: string;
+  status: OrderStatus;
+  amount: string;
+  refundedAmount: string;
+  currency: string;
+  createdAt: string;
+  comicTitle: string;
+}
+
+export interface RefundAttentionCategory {
+  key: RefundAttentionKey;
+  total: number;
+  orders: RefundAttentionOrder[];
+}
+
+export interface OrderAttention {
+  categories: AttentionCategory[];
+  /** `undefined` from an older backend. */
+  refundCategories?: RefundAttentionCategory[];
 }

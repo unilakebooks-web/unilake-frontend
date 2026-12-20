@@ -97,6 +97,12 @@ export function OrderDetailCards({ order }: { order: UserOrderDetail }) {
               <h3 className="min-w-0 break-words font-bold text-gray-900 text-lg leading-tight">{comic.title}</h3>
               <OrderStatusPill status={order.publicStatus} className="max-w-full whitespace-normal" />
             </div>
+            {order.refund && (
+              <p className="text-sm font-medium text-gray-600">
+                {order.refund.state === "FULL" ? "Refunded" : "Partly refunded"}:{" "}
+                {formatPrice(order.refund.amount, order.currency)}
+              </p>
+            )}
             {order.shipmentIssue && (
               <p className="text-sm font-medium text-amber-800">{order.shipmentIssue.label}</p>
             )}

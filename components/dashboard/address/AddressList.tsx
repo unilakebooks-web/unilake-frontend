@@ -8,9 +8,11 @@ interface AddressListProps {
   onDelete: (address: SavedAddress) => void;
   onSetDefault: (id: string) => void;
   onAddFirst: () => void;
+  busyId?: string | null;
+  deletingId?: string | null;
 }
 
-export function AddressList({ addresses, onEdit, onDelete, onSetDefault, onAddFirst }: AddressListProps) {
+export function AddressList({ addresses, onEdit, onDelete, onSetDefault, onAddFirst, busyId, deletingId }: AddressListProps) {
   if (addresses.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center p-12 bg-white/50 backdrop-blur-sm rounded-[24px] border-2 border-dashed border-[#914A8C]/30 min-h-[400px] text-center">
@@ -41,6 +43,8 @@ export function AddressList({ addresses, onEdit, onDelete, onSetDefault, onAddFi
           onEdit={onEdit}
           onDelete={onDelete}
           onSetDefault={onSetDefault}
+          isBusy={busyId === address.id}
+          isDeleting={deletingId === address.id}
         />
       ))}
     </div>

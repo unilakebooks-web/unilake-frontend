@@ -1,6 +1,6 @@
 // Shared size scale for every purple-band heading on the home page.
 // Each step is the largest size the tightest banner can take at that width:
-// "Choose Your Story" + dragon and "Excellent On Google" + UFO bound it on
+// "Choose Your Story" + dragon and "What parents say" + UFO bound it on
 // mobile through xl; the rest have more room. leading-[1.05] keeps the
 // headings that wrap to two lines on mobile inside the band's flat strip.
 export const BANNER_HEADING_SIZE =

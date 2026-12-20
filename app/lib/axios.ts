@@ -6,10 +6,11 @@ const baseURL = process.env.NEXT_PUBLIC_AUTH_URL || "http://localhost:8080";
 // Calls made while a page is built on the server must not hang it for ever (before this a stuck backend call kept
 // the page waiting until the hosting platform cut it off). Longer than the slowest backend wake-up seen in a week of
 // logs (14 s), so a slow but real answer is still used. The browser keeps no limit: uploads and the admin restart
-// are slow on purpose. Nor does `next build`: pages that swallow a failed fetch would otherwise be built empty and
-// stay that way until the next deploy, so the build keeps waiting for the backend as it always did.
-const SERVER_REQUEST_TIMEOUT_MS = 20000;
-const isServerRequestWithLimit = typeof window === "undefined" && process.env.NEXT_PHASE !== "phase-production-build";
+// are slow on purpose. `next build` has one too, because it gives up on a page after 60 s: a hanging backend would
+// otherwise fail the deploy. A page calls the settings and then its lists, so two limits must fit inside that. A
+// page built with content missing is rebuilt once its cache time has passed.
+const SERVER_REQUEST_TIMEOUT_MS = 25000;
+const isServerRequestWithLimit = typeof window === "undefined";
 
 /** The same limit in milliseconds for a server-side call that does not go through `api` (0 = none), such as a bare fetch. */
 export const SERVER_REQUEST_TIMEOUT = isServerRequestWithLimit ? SERVER_REQUEST_TIMEOUT_MS : 0;

@@ -108,6 +108,13 @@ export function OrderCard({ order }: { order: UserOrderRow }) {
           </p>
         )}
 
+        {order.refund && (
+          <p className="text-sm font-medium text-gray-600">
+            {order.refund.state === "FULL" ? "Refunded" : "Partly refunded"}:{" "}
+            {formatPrice(order.refund.amount, order.currency)}
+          </p>
+        )}
+
         {order.shipmentIssue && (
           <p className="text-sm font-medium text-amber-800">{order.shipmentIssue.label}</p>
         )}

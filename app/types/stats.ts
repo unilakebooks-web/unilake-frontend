@@ -1,5 +1,5 @@
 import type { CoverType } from "@/app/types/comic";
-import type { OrderStatus } from "@/app/types/order";
+import type { OrderStatus, RefundAttentionKey } from "@/app/types/order";
 
 // Response shapes for GET /api/admin/stats/* - the admin overview dashboard.
 //
@@ -64,6 +64,8 @@ export interface NeedsAttention {
   stuckOrders?: number;
   /** Set when the backend could not load some of the counts above. */
   stuckOrdersUnavailable?: boolean;
+  /** Cancellations and refunds needing a person; null when they could not be loaded. */
+  refunds?: Record<RefundAttentionKey, number> | null;
   awaitingCustomerSelection: number;
   awaitingDimensions: number;
   abandonedCheckouts: number;
@@ -101,6 +103,10 @@ export interface StatsSummary {
   revenue: RevenueBucket[];
   /** All time, regardless of range. */
   lifetime: LifetimeBucket[];
+  /** Money given back on orders of the range. `revenue` is already net of it. */
+  refunded?: { currency: string; total: string; orderCount: number }[];
+  /** Refunds asked for and not yet paid out, not ranged. */
+  refundsNotCompleted?: { currency: string; total: string; count: number }[];
   /** Live snapshot. Every OrderStatus key is present, zeros included. */
   ordersByStatus: Record<OrderStatus, number>;
   /** Range-filtered. */

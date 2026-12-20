@@ -25,6 +25,7 @@ import { StatusBreakdown } from "@/components/admin/overview/StatusBreakdown";
 import { RecentOrders } from "@/components/admin/overview/RecentOrders";
 import { TopComics } from "@/components/admin/overview/TopComics";
 import { StorefrontHealth } from "@/components/admin/overview/StorefrontHealth";
+import { BooksFunnel } from "@/components/admin/overview/BooksFunnel";
 
 const RANGE_SUBTITLE: Record<StatsRange, string> = {
   "7d": "Last 7 days",
@@ -139,6 +140,9 @@ export default function OverviewPage() {
           )}
         </OverviewPanel>
       </div>
+
+      {/* Books started and how far they got. Its own query, same range. */}
+      <BooksFunnel range={range} />
 
       {/* Band 5 - storefront config. Independent query, no range. */}
       <OverviewPanel

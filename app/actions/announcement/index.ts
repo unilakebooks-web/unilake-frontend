@@ -30,10 +30,15 @@ export async function deleteAnnouncement(id: string): Promise<void> {
   await api.delete(`/api/admin/announcements/${id}`);
 }
 
+/** Throws on failure, so that "could not load" is not mistaken for "no announcements". */
+export async function fetchPublicAnnouncementsOrThrow(): Promise<Announcement[]> {
+  const { data } = await api.get<Announcement[]>("/api/public/announcements");
+  return data || [];
+}
+
 export async function fetchPublicAnnouncements(): Promise<Announcement[]> {
   try {
-    const { data } = await api.get<Announcement[]>("/api/public/announcements");
-    return data || [];
+    return await fetchPublicAnnouncementsOrThrow();
   } catch {
     return [];
   }

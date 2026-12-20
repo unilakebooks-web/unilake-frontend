@@ -9,6 +9,7 @@ import { OrderDetailHeader } from "@/components/admin/order/OrderDetailHeader";
 import { SupersededPaymentNotice } from "@/components/admin/order/SupersededPaymentNotice";
 import { PaidAfterDeletionNotice } from "@/components/admin/order/PaidAfterDeletionNotice";
 import { OrderInfoCards } from "@/components/admin/order/OrderInfoCards";
+import { CancelRefundSection } from "@/components/admin/order/CancelRefundSection";
 import { ShipmentSection } from "@/components/admin/order/ShipmentSection";
 import { OrderPagesSection } from "@/components/admin/order/OrderPagesSection";
 import { WebhookEventsLog } from "@/components/admin/order/WebhookEventsLog";
@@ -76,6 +77,7 @@ export default function OrderDetailPage({
       <OrderDetailHeader order={order} />
       <SupersededPaymentNotice order={order} />
       <PaidAfterDeletionNotice order={order} />
+      <CancelRefundSection key={order.id} order={order} />
       <ShipmentSection order={order} />
       <OrderPagesSection order={order} />
       <OrderInfoCards order={order} />
