@@ -298,7 +298,11 @@ export default function PreviewPage({
           title="This preview has expired"
           // ⚠️ "7 days" repeats the backend preview lifetime (SESSION_LIFETIME_DAYS in services/session.service.ts)
           // and config/dataDeletion.ts, and PHOTO_CONFIDENTIAL_TEXT (components/comic/PhotoGuidelines.tsx). Two repos, change both.
-          message="Previews are kept for 7 days. Please personalize your comic again. It only takes a moment."
+          message={
+            snapshot.paidPreview
+              ? "This preview is no longer kept. Please personalize your comic again. It only takes a moment."
+              : "Previews are kept for 7 days. Please personalize your comic again. It only takes a moment."
+          }
           note={
             <>
               Photos and previews are deleted after a few days, as described in our <PrivacyPolicyLink />.

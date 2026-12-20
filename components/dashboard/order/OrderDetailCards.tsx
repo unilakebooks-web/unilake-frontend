@@ -117,6 +117,16 @@ export function OrderDetailCards({ order }: { order: UserOrderDetail }) {
                     Coupon <span className="break-all">{order.couponCode}</span>: -{formatPrice(order.discountAmount, order.currency)}
                   </dd>
                 )}
+                {Number(order.previewAdvance) > 0 && (
+                  <dd className="text-xs text-gray-500 mt-0.5">
+                    Preview fee already paid: -{formatPrice(String(order.previewAdvance), order.currency)}
+                  </dd>
+                )}
+                {Number(order.previewDiscount) > 0 && (
+                  <dd className="text-xs text-gray-500 mt-0.5">
+                    Preview discount: -{formatPrice(String(order.previewDiscount), order.currency)}
+                  </dd>
+                )}
               </div>
               <div>
                 <dt className="text-gray-500">Cover</dt>

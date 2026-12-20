@@ -159,12 +159,42 @@ export function AttentionList() {
 
   const categories = (data?.categories ?? []).filter((category) => category.total > 0);
   const refundCategories = (data?.refundCategories ?? []).filter((category) => category.total > 0);
-  if (categories.length === 0 && refundCategories.length === 0) {
+  const paidPreviews = data?.paidPreviews ?? [];
+  if (categories.length === 0 && refundCategories.length === 0 && paidPreviews.length === 0) {
     return <p className="text-sm text-neutral-500">No orders are stuck.</p>;
   }
 
   return (
     <div className="space-y-6">
+      {paidPreviews.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="font-bold text-neutral-900">Paid previews ({paidPreviews.length})</h2>
+          <p className="text-sm text-neutral-500">
+            Some extra pages failed, or a refund of the preview fee has not gone through. Open the book to
+            see the pages; check a refund in Razorpay.
+          </p>
+          <ul className="space-y-2">
+            {paidPreviews.map((preview) => (
+              <li
+                key={preview.id}
+                className="p-4 bg-white/70 backdrop-blur-sm rounded-2xl border border-[#914A8C]/15"
+              >
+                <Link
+                  href={`/personalize/${preview.orderSessionId}/preview?view=admin`}
+                  className="font-bold text-neutral-900 hover:text-[#914A8C] break-words"
+                >
+                  {preview.comicTitle}
+                </Link>
+                <p className="text-sm text-neutral-500">
+                  {preview.paidAt ? `${format(new Date(preview.paidAt), "d MMM yyyy")} · ` : ""}
+                  {formatPrice(preview.fee, "INR")} · {preview.status === "PAID" ? "failed pages or a stuck refund" : "stuck refund"} ·{" "}
+                  {preview.id.slice(0, 8)}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {refundCategories.map((category) => (
         <section key={category.key} className="space-y-2">
           <h2 className="font-bold text-neutral-900">

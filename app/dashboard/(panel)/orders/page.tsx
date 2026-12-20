@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useUserOrders } from "@/hooks/useOrders";
 import { OrderPageHeader } from "@/components/dashboard/order/OrderPageHeader";
 import { OrderList } from "@/components/dashboard/order/OrderList";
+import { PaidPreviewList } from "@/components/dashboard/order/PaidPreviewList";
 
 export default function OrdersPage() {
   const { data: orders, isLoading, error, refetch } = useUserOrders();
@@ -12,6 +13,8 @@ export default function OrdersPage() {
   return (
     <div className="space-y-6 max-w-4xl mx-auto py-2 font-poppins">
       <OrderPageHeader count={orders?.length} />
+
+      <PaidPreviewList />
 
       {isLoading ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

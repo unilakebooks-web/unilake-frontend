@@ -12,6 +12,7 @@ import { useRotatingFact } from "@/hooks/useRotatingFact";
 import PreviewProgress from "./PreviewProgress";
 import PreviewPageCard from "./PreviewPageCard";
 import BuyButton from "./BuyButton";
+import PaidPreviewPanel from "./PaidPreviewPanel";
 import CheckoutBar from "./CheckoutBar";
 import SendToPrintSection from "./SendToPrintSection";
 import SendToPrintBar from "./SendToPrintBar";
@@ -96,6 +97,15 @@ export default function PreviewViewer({
 
   const coverUrl = snapshot.comic.coverThumbnailUrls?.[0];
 
+  // The extra pages of a paid preview, while they are being made.
+  const extraPages = isPaid ? [] : snapshot.pages.filter((p) => p.isPaidPreview && !p.isPreviewPage);
+  const extraPagesReady = extraPages.filter((p) => newestReadyIndex(p) !== null).length;
+  const extraPagesPending = extraPages.some(
+    (p) => newestReadyIndex(p) === null && !p.variants.some((v) => v.status === "FAILED")
+  );
+  // The paid preview panel sits just before the first page that is not free.
+  const paidPreviewIndex = isPaid || adminView ? -1 : snapshot.pages.findIndex((p) => !p.isPreviewPage);
+
   // Only the pages the user has deliberately navigated. Everything else falls
   // back to the newest finished variant, so variants arriving over the socket
   // surface on their own without ever overwriting a deliberate pick.
@@ -147,6 +157,7 @@ export default function PreviewViewer({
     locked: checkout.isResume,
     comicId: snapshot.comicId,
     failedPageNumbers: failedPreviewPages,
+    previewCredit: snapshot.previewCredit,
     selectedFormat: checkout.selectedFormat,
     onSelectFormat: checkout.setSelectedFormat,
     isUpdating: checkout.isUpdating,
@@ -278,6 +289,14 @@ export default function PreviewViewer({
           pagesReady={paidPagesReady}
           totalPages={totalPaidPages}
           title="Creating the rest of your book..."
+        />
+      )}
+
+      {extraPagesPending && (
+        <PreviewProgress
+          pagesReady={extraPagesReady}
+          totalPages={extraPages.length}
+          title="Creating your extra preview pages..."
         />
       )}
 
@@ -420,6 +439,7 @@ export default function PreviewViewer({
               ref={index === 0 ? firstPageRef : undefined}
               className="w-full flex flex-col items-center"
             >
+              {index === paidPreviewIndex && <PaidPreviewPanel snapshot={snapshot} />}
               <PreviewPageCard
                 page={page}
                 comicPageMetadata={comicPageMetadata}
@@ -430,7 +450,12 @@ export default function PreviewViewer({
                 onVariantChange={handleVariantChange}
                 generatingFact={generatingFact}
                 readOnly={isSentToPrint}
-                canRegenerate={!isAwaitingPayment && !adminView}
+                canRegenerate={
+                  !isAwaitingPayment && !adminView && (isPaid || page.isPreviewPage || !page.isPaidPreview)
+                }
+                canRetryExtraPage={
+                  !adminView && !isPaid && !page.isPreviewPage && !!snapshot.paidPreview?.canRetry
+                }
               />
               <ChevronDown size={32} className="text-gray-300 mt-4" />
             </div>
