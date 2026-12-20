@@ -24,7 +24,7 @@ import { useState, useCallback, useEffect, useRef, useId } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { useDropzone } from "react-dropzone";
+import { useDropzone, type FileRejection } from "react-dropzone";
 import { toast } from "sonner";
 import { Check, CloudUpload, Loader2, X } from "lucide-react";
 import { PHOTO_CONFIDENTIAL_TEXT, PHOTO_EXAMPLES_IMAGE } from "@/components/comic/PhotoGuidelines";
@@ -38,10 +38,11 @@ import {
   confirmPhoto,
 } from "@/app/actions/session";
 import { useAuth } from "@/app/hooks/useAuth";
-import { uploadToR2 } from "@/app/lib/r2-upload";
 import { saveSession } from "@/app/lib/session-storage";
-import { normalizePhoto } from "@/app/lib/photo-normalize";
-import { checkPhoto, warmUpFaceDetector } from "@/app/lib/photo-validate";
+import { normalizePhoto, PHOTO_FILE_TYPES, rejectedPhotoMessage } from "@/app/lib/photo-normalize";
+import { warmUpFaceDetector } from "@/app/lib/photo-validate";
+import { getErrorCode } from "@/lib/utils";
+import { NO_CONNECTION_MESSAGE, uploadToR2 } from "@/app/lib/r2-upload";
 import ImageCropModal from "@/components/comic/ImageCropModal";
 import { MAX_NAME_LENGTH } from "@/lib/dialogueTokens";
 
@@ -111,9 +112,17 @@ export default function NewPhotoForm({ previousSession }: NewPhotoFormProps) {
   const [loadingStep, setLoadingStep] = useState("");
 
   const onDrop = useCallback(
-    async (acceptedFiles: File[]) => {
+    async (acceptedFiles: File[], rejections: FileRejection[]) => {
       const file = acceptedFiles[0];
-      if (!file) return;
+      const fileCount = acceptedFiles.length + rejections.length;
+      if (!file || fileCount > 1) {
+        // A photo already chosen stays; only the reason the new one was not taken is shown.
+        if (fileCount) {
+          setPhotoError(rejectedPhotoMessage(fileCount));
+          if (!normalizedPhoto) setPhotoState("rejected");
+        }
+        return;
+      }
 
       warmUpFaceDetector();
 
@@ -139,42 +148,17 @@ export default function NewPhotoForm({ previousSession }: NewPhotoFormProps) {
         );
       }
     },
-    [photoPreview],
+    [photoPreview, normalizedPhoto],
   );
 
-  const handleCropConfirm = async (croppedBlob: Blob) => {
+  // The crop window has already found and checked the face, so its picture is used as it is.
+  const handleCropConfirm = (croppedBlob: Blob) => {
     setCropModalOpen(false);
-    setPhotoState("checking");
+    if (rawImageUrl) URL.revokeObjectURL(rawImageUrl);
+    setRawImageUrl(null);
     setPhotoPreview(URL.createObjectURL(croppedBlob));
-
-    try {
-      const check = await checkPhoto(croppedBlob);
-
-      if (!check.passed) {
-        setPhotoState("rejected");
-        setPhotoError(
-          check.blockReason === "multiple_faces"
-            ? "We found more than one face. Please use a photo of just your child."
-            : "We couldn't find a face in that photo. Please try a clearer one.",
-        );
-        return;
-      }
-
-      if (check.warnings.length > 0) {
-        console.info("Photo quality warnings (not blocking):", check.warnings);
-      }
-
-      setNormalizedPhoto(croppedBlob);
-      setPhotoState("ready");
-    } catch (err) {
-      console.error("Photo check failed:", err);
-      setPhotoState("rejected");
-      setPhotoError(
-        err instanceof Error && err.message
-          ? err.message
-          : "We couldn't read that photo. Please try a different one.",
-      );
-    }
+    setNormalizedPhoto(croppedBlob);
+    setPhotoState("ready");
   };
 
   const handleCropCancel = () => {
@@ -188,13 +172,7 @@ export default function NewPhotoForm({ previousSession }: NewPhotoFormProps) {
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
-    accept: {
-      "image/jpeg": [".jpg", ".jpeg"],
-      "image/png": [".png"],
-      "image/webp": [".webp"],
-      "image/heic": [".heic"],
-      "image/heif": [".heif"],
-    },
+    accept: PHOTO_FILE_TYPES,
     maxFiles: 1,
   });
 
@@ -293,7 +271,9 @@ export default function NewPhotoForm({ previousSession }: NewPhotoFormProps) {
       console.error(error);
       const message = (error as { message?: string } | null)?.message;
       toast.error(
-        message || "An error occurred during personalization. Please try again.",
+        getErrorCode(error) === "ERR_NETWORK"
+          ? NO_CONNECTION_MESSAGE
+          : message || "An error occurred during personalization. Please try again.",
       );
       setIsLoading(false);
       setLoadingStep("");
@@ -324,7 +304,7 @@ export default function NewPhotoForm({ previousSession }: NewPhotoFormProps) {
               <li>Make sure the child’s full face is clearly visible.</li>
               <li>No hats, sunglasses, hands or objects should obstruct the face.</li>
               <li className="font-semibold text-[#C7483F]">Avoid funny/distorted expressions and blurry photos.</li>
-              <li>No group photos or distant shots.</li>
+              <li>Group photos are fine if your child’s face is clear. Avoid distant shots.</li>
             </ul>
           </div>
 
@@ -384,7 +364,7 @@ export default function NewPhotoForm({ previousSession }: NewPhotoFormProps) {
                 <CloudUpload className="w-6 h-6 lg:w-8 lg:h-8 mx-auto text-neutral-400 mb-1" />
                 <p className="text-[13px] lg:text-sm font-bold text-[#333]">Click or drag a photo here</p>
                 <p className="text-[9px] lg:text-[10px] text-neutral-500 mt-0.5">
-                  One photo • Max 10MB
+                  One photo • Max 30MB
                 </p>
               </>
             )}
@@ -405,7 +385,7 @@ export default function NewPhotoForm({ previousSession }: NewPhotoFormProps) {
           )}
 
           {photoError && (
-            <div className="mt-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
+            <div role="alert" className="mt-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800">
               {photoError}
             </div>
           )}

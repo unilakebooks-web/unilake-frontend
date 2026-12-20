@@ -13,7 +13,7 @@ import { useCreateSample, useDiscardSample } from "@/hooks/useSamples";
 import { confirmPhoto, getPhotoUploadUrl } from "@/app/actions/session";
 import { uploadToR2 } from "@/app/lib/r2-upload";
 import { normalizePhoto } from "@/app/lib/photo-normalize";
-import { checkPhoto, warmUpFaceDetector } from "@/app/lib/photo-validate";
+import { warmUpFaceDetector } from "@/app/lib/photo-validate";
 import ImageCropModal from "@/components/comic/ImageCropModal";
 import { getErrorMessage } from "@/lib/utils";
 import {
@@ -120,32 +120,11 @@ export function SampleCreateCard({
     }
   };
 
-  const handleCrop = async (blob: Blob) => {
+  const handleCrop = (blob: Blob) => {
     setCropOpen(false);
     swapUrl("raw", null);
-    setChecking(true);
-    try {
-      const check = await checkPhoto(blob);
-      if (!check.passed) {
-        setPhotoError(
-          check.blockReason === "multiple_faces"
-            ? "More than one face found. Use a photo of one child."
-            : "No face found. Use a clearer photo.",
-        );
-        return;
-      }
-      setPhoto(blob);
-      swapUrl("preview", URL.createObjectURL(blob));
-    } catch (err) {
-      setPhotoError(
-        getErrorMessage(
-          err,
-          "The photo could not be checked. Try another one.",
-        ),
-      );
-    } finally {
-      setChecking(false);
-    }
+    setPhoto(blob);
+    swapUrl("preview", URL.createObjectURL(blob));
   };
 
   const ready = isValid && picked.length > 0 && !!photo && !step;
@@ -347,7 +326,7 @@ export function SampleCreateCard({
           <input
             type="file"
             aria-labelledby="sample-photo-label"
-            accept="image/jpeg,image/png,image/webp,image/heic"
+            accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
             className="sr-only"
             onChange={(e) => {
               void handleFile(e.target.files?.[0]);

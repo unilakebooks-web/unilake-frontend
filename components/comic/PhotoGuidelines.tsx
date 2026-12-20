@@ -36,7 +36,7 @@ const PHOTO_RULES = [
   { text: "Make sure the child’s full face is clearly visible." },
   { text: "No hats, sunglasses, hands or objects should obstruct the face." },
   { text: "Avoid funny/distorted expressions and blurry photos.", important: true },
-  { text: "No group photos or distant shots." },
+  { text: "Group photos are fine if your child’s face is clear. Avoid distant shots." },
 ];
 
 function PhotoRules({

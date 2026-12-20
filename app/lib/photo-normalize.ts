@@ -10,86 +10,80 @@
 // as a bonus this sizeable library now only downloads for the few users who
 // actually pick a HEIC file, instead of everyone who opens a comic page.
 
-// Maximum dimension for the image
-const MAX_DIMENSION = 1600;
 const COMPRESSION_QUALITY = 0.9;
+/** The largest file that is opened. Only a crop of it, a much smaller picture, is uploaded. */
+const MAX_FILE_MB = 30;
 
-export async function normalizePhoto(file: File): Promise<Blob> {
-  let blobToProcess: Blob = file;
+/** The file types the photo pickers take. */
+export const PHOTO_FILE_TYPES = {
+  "image/jpeg": [".jpg", ".jpeg"],
+  "image/png": [".png"],
+  "image/webp": [".webp"],
+  "image/heic": [".heic"],
+  "image/heif": [".heif"],
+};
 
-  // Convert HEIC/HEIF to JPEG if necessary
-  if (
-    file.type === "image/heic" ||
-    file.type === "image/heif" ||
-    file.name.toLowerCase().endsWith(".heic") ||
-    file.name.toLowerCase().endsWith(".heif")
-  ) {
-    try {
-      const { default: heic2any } = await import("heic2any");
+const WRONG_TYPE_MESSAGE = "That file type cannot be used. Please choose a JPG, PNG, WebP or HEIC photo.";
 
-      const converted = await heic2any({
-        blob: file,
-        toType: "image/jpeg",
-        quality: COMPRESSION_QUALITY,
-      });
-      // heic2any can return an array of blobs if it's an image sequence; grab the first one
-      blobToProcess = Array.isArray(converted) ? converted[0] : converted;
-    } catch (e) {
-      console.error("HEIC conversion failed:", e);
-      throw new Error("Failed to convert HEIC image. Please try a different photo.");
-    }
-  }
+/** What to tell the customer when the files they added were not taken: several at once, or one of a wrong type. */
+export function rejectedPhotoMessage(fileCount: number): string {
+  return fileCount > 1 ? "Please add one photo at a time." : WRONG_TYPE_MESSAGE;
+}
 
-  return new Promise((resolve, reject) => {
+/** Whether this browser can open the picture by itself. */
+function canOpen(blob: Blob): Promise<boolean> {
+  return new Promise((resolve) => {
     const img = new Image();
-    const url = URL.createObjectURL(blobToProcess);
-
-    img.onload = () => {
+    const url = URL.createObjectURL(blob);
+    const done = (opened: boolean) => {
       URL.revokeObjectURL(url);
-      
-      let { width, height } = img;
-      
-      // Calculate new dimensions keeping aspect ratio
-      if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
-        if (width > height) {
-          height = Math.round((height * MAX_DIMENSION) / width);
-          width = MAX_DIMENSION;
-        } else {
-          width = Math.round((width * MAX_DIMENSION) / height);
-          height = MAX_DIMENSION;
-        }
-      }
-
-      const canvas = document.createElement("canvas");
-      canvas.width = width;
-      canvas.height = height;
-
-      const ctx = canvas.getContext("2d");
-      if (!ctx) {
-        return reject(new Error("Failed to get canvas context for image resizing"));
-      }
-
-      // Draw and compress
-      ctx.drawImage(img, 0, 0, width, height);
-      
-      canvas.toBlob(
-        (blob) => {
-          if (blob) {
-            resolve(blob);
-          } else {
-            reject(new Error("Failed to compress image"));
-          }
-        },
-        "image/jpeg",
-        COMPRESSION_QUALITY
-      );
+      resolve(opened);
     };
-
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error("Failed to read image file"));
-    };
-
+    img.onload = () => done(true);
+    img.onerror = () => done(false);
     img.src = url;
   });
+}
+
+/**
+ * The picture to crop from, at its full size: the file itself, or a JPEG made from a HEIC file. The browser
+ * turns it the right way up when it shows or draws it.
+ */
+export async function normalizePhoto(file: File): Promise<Blob> {
+  const name = file.name.toLowerCase();
+  const isHeic =
+    file.type === "image/heic" ||
+    file.type === "image/heif" ||
+    name.endsWith(".heic") ||
+    name.endsWith(".heif");
+  const isKnown =
+    isHeic ||
+    Object.entries(PHOTO_FILE_TYPES).some(
+      ([type, endings]) => file.type === type || endings.some((ending) => name.endsWith(ending)),
+    );
+  if (!isKnown) throw new Error(WRONG_TYPE_MESSAGE);
+  if (file.size > MAX_FILE_MB * 1024 * 1024) {
+    throw new Error(`That file is too large. Please choose a photo under ${MAX_FILE_MB} MB.`);
+  }
+
+  if (!isHeic) return file;
+
+  try {
+    const { default: heic2any } = await import("heic2any");
+
+    const converted = await heic2any({
+      blob: file,
+      toType: "image/jpeg",
+      quality: COMPRESSION_QUALITY,
+    });
+    // heic2any can return an array of blobs if it's an image sequence; grab the first one
+    return Array.isArray(converted) ? converted[0] : converted;
+  } catch (e) {
+    // Some browsers open HEIC themselves, and some files named .heic are really JPEGs.
+    if (await canOpen(file)) return file;
+    console.error("HEIC conversion failed:", e);
+    throw new Error(
+      "We couldn't convert that HEIC photo. Please save it as a JPG (or take a screenshot of it) and try again.",
+    );
+  }
 }

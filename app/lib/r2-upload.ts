@@ -5,6 +5,10 @@ interface R2UploadOptions {
   onProgress?: (percent: number) => void;
 }
 
+/** Shown when a request never reached the other end. */
+export const NO_CONNECTION_MESSAGE =
+  "We couldn't connect. Please check your internet connection and try again.";
+
 /**
  * Directly uploads raw file bytes to Cloudflare R2 via presigned URL using XMLHttpRequest
  * to provide real-time percentage progress tracking without triggering CORS / auth conflicts.
@@ -34,6 +38,9 @@ export function uploadToR2({
     xhr.onload = () => {
       if (xhr.status >= 200 && xhr.status < 300) {
         resolve();
+      } else if (xhr.status === 403) {
+        // Storage refuses a signed upload address once its few minutes have passed.
+        reject(new Error("The upload link has expired. Please try again."));
       } else {
         reject(
           new Error(
@@ -44,7 +51,7 @@ export function uploadToR2({
     };
 
     xhr.onerror = () => {
-      reject(new Error("Network error occurred while uploading directly to R2 storage."));
+      reject(new Error(NO_CONNECTION_MESSAGE));
     };
 
     xhr.onabort = () => {
