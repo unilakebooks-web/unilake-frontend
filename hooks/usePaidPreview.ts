@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   fetchPaidPreviewSettings,
   fetchPublicPaidPreviewSettings,
+  fetchUserPaidPreviews,
   refundPaidPreview,
   savePaidPreviewSettings,
 } from "@/app/actions/paidPreview";
@@ -15,6 +16,15 @@ export function usePublicPaidPreviewSettings() {
     queryKey: ["public-paid-preview-settings"],
     queryFn: fetchPublicPaidPreviewSettings,
     staleTime: 60 * 1000,
+    retry: false,
+  });
+}
+
+/** The customer's own list. A failed call leaves My Orders as it is without the feature. */
+export function useUserPaidPreviews() {
+  return useQuery({
+    queryKey: ["user-paid-previews"],
+    queryFn: fetchUserPaidPreviews,
     retry: false,
   });
 }

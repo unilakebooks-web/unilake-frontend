@@ -69,3 +69,15 @@ export interface PaidPreviewSettingsInput {
   sacCode: string | null;
   gstRatePercent: number | null;
 }
+
+/** One of the signed-in customer's paid previews, as listed in My Orders. */
+export interface UserPaidPreview {
+  id: string;
+  orderSessionId: string;
+  comicTitle: string;
+  status: Exclude<PaidPreviewStatus, "PENDING">;
+  fee: string;
+  paidAt: string | null;
+  expiresAt: string | null;
+  invoiceNumber: string | null;
+}

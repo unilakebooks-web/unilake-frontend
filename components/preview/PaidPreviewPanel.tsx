@@ -9,6 +9,7 @@ import { attachUser } from "@/app/actions/session";
 import { checkoutPaidPreview, confirmPaidPreview } from "@/app/actions/paidPreview";
 import { useAuth } from "@/app/hooks/useAuth";
 import { loadRazorpayScript } from "@/app/lib/razorpay";
+import { keepSessionUntil } from "@/app/lib/session-storage";
 import { frutiger, poppins } from "@/app/fonts";
 import { usePublicPaidPreviewSettings } from "@/hooks/usePaidPreview";
 import { useOrdersPaused } from "@/hooks/useSiteSettings";
@@ -93,6 +94,12 @@ export default function PaidPreviewPanel({ snapshot }: { snapshot: SessionSnapsh
         .catch(() => false),
     [sessionId, refresh]
   );
+
+  // The paid book is kept for longer than a free preview, so this browser remembers it as long.
+  const keepUntil = bought ? purchase?.expiresAt : undefined;
+  useEffect(() => {
+    if (keepUntil) keepSessionUntil(snapshot.comicId, sessionId, keepUntil);
+  }, [keepUntil, snapshot.comicId, sessionId]);
 
   // A payment can finish after the window was closed or while this page was not open.
   const pending = purchase?.status === "PENDING";

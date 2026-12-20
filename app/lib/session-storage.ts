@@ -30,6 +30,8 @@ interface StoredSession {
   comicId: string;
   createdAt: string; // ISO timestamp
   childName?: string;
+  /** Set for a book with a paid preview, which is kept longer than the usual lifetime. */
+  keepUntil?: string; // ISO timestamp
 }
 
 const PRELOADER_KEY_PREFIX = "unilake_preloader_";
@@ -114,8 +116,9 @@ export function getSession(comicId: string): StoredSession | null {
     const now = Date.now();
     const ageMs = now - createdAt;
 
-    // If older than the session lifetime, clear it and return null
-    if (ageMs > SESSION_TTL_MS) {
+    // If older than the session lifetime, clear it and return null. A paid preview keeps it until its own date.
+    const keptLonger = !!data.keepUntil && now < new Date(data.keepUntil).getTime();
+    if (ageMs > SESSION_TTL_MS && !keptLonger) {
       clearSession(comicId);
       return null;
     }
@@ -125,6 +128,15 @@ export function getSession(comicId: string): StoredSession | null {
     console.error("Failed to parse session from localStorage:", error);
     return null;
   }
+}
+
+/** Keeps this browser's memory of a book until `until`, if it is still the one remembered for the comic. */
+export function keepSessionUntil(comicId: string, sessionId: string, until: string): void {
+  const data = getSession(comicId);
+  if (data?.sessionId !== sessionId) return;
+  try {
+    localStorage.setItem(`${STORAGE_KEY_PREFIX}${comicId}`, JSON.stringify({ ...data, keepUntil: until }));
+  } catch {}
 }
 
 export function clearSession(comicId: string): void {

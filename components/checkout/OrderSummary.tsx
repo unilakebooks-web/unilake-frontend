@@ -110,21 +110,6 @@ export default function OrderSummary({ snapshot, coupon }: OrderSummaryProps) {
     !coupon && credit && pricingRule && snapshot.coverType
       ? applyPreviewCredit(price, credit, snapshot.coverType)
       : null;
-  // The coupon stored on an unpaid order comes without those amounts: the credit is then worked out
-  // on the price after the coupon, as payment will do.
-  const couponCredit =
-    coupon && coupon.previewAdvance === undefined && coupon.listAmount && credit && snapshot.coverType
-      ? applyPreviewCredit(
-          String(
-            (Math.round(parseFloat(coupon.listAmount) * 100) -
-              Math.round(parseFloat(coupon.discountAmount) * 100)) /
-              100
-          ),
-          credit,
-          snapshot.coverType
-        )
-      : null;
-
   /** The advance and discount rows of a paid preview; nothing when both are zero. */
   const previewRows = (advance?: string, discount?: string, currency = currencyCode) => (
     <>
@@ -247,11 +232,7 @@ export default function OrderSummary({ snapshot, coupon }: OrderSummaryProps) {
               -{formatPrice(coupon.discountAmount, coupon.currency)}
             </span>
           </div>
-          {previewRows(
-            couponCredit?.advance ?? coupon.previewAdvance,
-            couponCredit?.discount ?? coupon.previewDiscount,
-            coupon.currency
-          )}
+          {previewRows(coupon.previewAdvance, coupon.previewDiscount, coupon.currency)}
           <div className="flex items-center justify-between gap-3 text-sm font-semibold text-gray-600">
             <span>Shipping</span>
             <span className="shrink-0 text-green-700">Free</span>
@@ -259,7 +240,7 @@ export default function OrderSummary({ snapshot, coupon }: OrderSummaryProps) {
           <div className="flex items-center justify-between gap-3 text-[#3F3C95]">
             <span className="text-base font-bold">You pay</span>
             <span className="text-xl sm:text-2xl font-black whitespace-nowrap">
-              {formatPrice(couponCredit?.payable ?? coupon.finalAmount, coupon.currency)}
+              {formatPrice(coupon.finalAmount, coupon.currency)}
             </span>
           </div>
           {/* Display only: both amounts have at most two decimals, so the float comparison is exact. */}

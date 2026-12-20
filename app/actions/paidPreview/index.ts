@@ -5,6 +5,7 @@ import type {
   PaidPreviewSettingsInput,
   PaidPreviewStatus,
   PublicPaidPreviewSettings,
+  UserPaidPreview,
 } from "@/app/types/paidPreview";
 
 export async function fetchPublicPaidPreviewSettings(): Promise<PublicPaidPreviewSettings> {
@@ -25,6 +26,32 @@ export async function confirmPaidPreview(sessionId: string): Promise<{ status: P
     `/api/public/sessions/${sessionId}/paid-preview/confirm`
   );
   return data;
+}
+
+// ----- Customer (My Orders) -----
+
+export async function fetchUserPaidPreviews(): Promise<UserPaidPreview[]> {
+  const { data } = await api.get<UserPaidPreview[]>("/api/user/paid-previews");
+  return data;
+}
+
+/** The invoice of a fee whose book was not bought, saved as a file. */
+export async function downloadPaidPreviewInvoice(
+  paidPreviewId: string,
+  invoiceNumber: string
+): Promise<void> {
+  const { data } = await api.get<Blob>(`/api/user/paid-previews/${paidPreviewId}/invoice`, {
+    responseType: "blob",
+  });
+
+  const url = URL.createObjectURL(data);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${invoiceNumber}.pdf`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
 }
 
 // ----- Admin -----

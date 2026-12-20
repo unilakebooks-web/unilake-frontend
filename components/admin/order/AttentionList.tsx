@@ -187,7 +187,7 @@ export function AttentionList() {
                 </Link>
                 <p className="text-sm text-neutral-500">
                   {preview.paidAt ? `${format(new Date(preview.paidAt), "d MMM yyyy")} · ` : ""}
-                  {formatPrice(preview.fee, "INR")} · {preview.status === "REFUNDED" ? "refund pending" : "pages failed"} ·{" "}
+                  {formatPrice(preview.fee, "INR")} · {preview.status === "PAID" ? "failed pages or a stuck refund" : "stuck refund"} ·{" "}
                   {preview.id.slice(0, 8)}
                 </p>
               </li>
