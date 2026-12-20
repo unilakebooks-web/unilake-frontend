@@ -270,9 +270,9 @@ export function OrderInfoCards({ order }: { order: AdminOrderDetail }) {
           <>
             {pdfExpired ? (
               <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-                The signed download link expired on{" "}
-                {format(new Date(pdf.pdfDownloadExpiry!), "MMM d, yyyy")}. It needs to be
-                regenerated before the PDF can be downloaded again.
+                The download link expired on{" "}
+                {format(new Date(pdf.pdfDownloadExpiry!), "MMM d, yyyy · h:mm a")}. Reload the
+                page to get a new one.
               </p>
             ) : (
               // The saved filename ("Aarav_Hardcover_The_Magic_Treehouse_3f6a1c2e.pdf")
@@ -296,7 +296,7 @@ export function OrderInfoCards({ order }: { order: AdminOrderDetail }) {
             )}
             {pdf.pdfDownloadExpiry && !pdfExpired && (
               <p className="text-xs text-neutral-400">
-                Link valid until {format(new Date(pdf.pdfDownloadExpiry), "MMM d, yyyy")}
+                Link valid until {format(new Date(pdf.pdfDownloadExpiry), "MMM d, yyyy · h:mm a")}
               </p>
             )}
           </>
