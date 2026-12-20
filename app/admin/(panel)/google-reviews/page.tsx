@@ -71,7 +71,7 @@ export default function GoogleReviewsAdminPage() {
         <div>
           <h1 className="text-2xl font-bold text-neutral-900">Google Reviews</h1>
           <p className="text-sm text-neutral-500 mt-1">
-            The &quot;Excellent On Google&quot; section on the homepage. Newest
+            The &quot;What parents say&quot; section on the homepage. Newest
             reviews appear first.
           </p>
         </div>

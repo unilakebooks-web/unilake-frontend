@@ -3,6 +3,8 @@
 import { CustomerReview } from "@/app/types/customerReview";
 import { Star, Trash2 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
+import { SortableTeamMemberItem } from "@/components/admin/teamMember/SortableTeamMemberItem";
+import { SortableReviewList } from "./SortableReviewList";
 
 interface ReviewTableProps {
   reviews: CustomerReview[];
@@ -10,6 +12,7 @@ interface ReviewTableProps {
   onToggleStatus: (id: string) => void;
   onDelete: (review: CustomerReview) => void;
   onAddFirst: () => void;
+  onReorder: (reviews: CustomerReview[]) => void;
 }
 
 export function ReviewTable({
@@ -18,6 +21,7 @@ export function ReviewTable({
   onToggleStatus,
   onDelete,
   onAddFirst,
+  onReorder,
 }: ReviewTableProps) {
   if (reviews.length === 0) {
     return (
@@ -42,11 +46,13 @@ export function ReviewTable({
   }
 
   return (
+    <SortableReviewList reviews={reviews} onReorder={onReorder}>
     <div className="space-y-3">
       {reviews.map((review) => {
         const isToggling = togglingId === review.id;
         
         return (
+          <SortableTeamMemberItem key={review.id} id={review.id} label={review.customerName}>
           <div
             key={review.id}
             className={`
@@ -108,8 +114,10 @@ export function ReviewTable({
               </button>
             </div>
           </div>
+          </SortableTeamMemberItem>
         );
       })}
     </div>
+    </SortableReviewList>
   );
 }

@@ -22,7 +22,7 @@ export default function GoogleReviews() {
   const visibleReviews = allReviews.slice(0, visibleCount);
 
   // Nothing to show - render nothing at all rather than the purple
-  // "Excellent On Google" banner sitting above an empty grid. The banner is
+  // "What parents say" banner sitting above an empty grid. The banner is
   // part of this component, so hiding the section hides both.
   //
   // The same branch covers the loading pass: this section is well below the
@@ -47,7 +47,7 @@ export default function GoogleReviews() {
 
         {/* UFO + title form ONE row centered as a group (same approach as
             the dragon in ChooseStory). The UFO slot sits directly before
-            the title, so the beam's tip lands on the "E" at every width. */}
+            the title, so the beam's tip lands on the first letter at every width. */}
         {/* Leftward nudge is capped per breakpoint by the spare room beside
             the group, so the UFO never gets clipped at the viewport edge.
             None on mobile - the row already nearly fills the screen there.
@@ -97,7 +97,7 @@ export default function GoogleReviews() {
               relative
             `}
           >
-            Excellent On Google
+            What parents say
           </h2>
         </div>
       </div>

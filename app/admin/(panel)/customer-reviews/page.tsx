@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { CustomerReview } from "@/app/types/customerReview";
 import {
   useCustomerReviews,
   useToggleCustomerReviewStatus,
   useDeleteCustomerReview,
+  useReorderCustomerReviews,
 } from "@/hooks/useCustomerReviews";
 
 import { ReviewPageHeader } from "@/components/admin/customerReview/ReviewPageHeader";
@@ -24,6 +25,57 @@ export default function CustomerReviewsPage() {
   const { data: reviews = [], isLoading, isError, error, refetch } = useCustomerReviews();
   const toggleStatus = useToggleCustomerReviewStatus();
   const deleteReview = useDeleteCustomerReview();
+  const reorderReviews = useReorderCustomerReviews();
+
+  // The order the admin has dragged to but not saved (ids), or null. Kept apart
+  // from the server list so a hide, a delete or an upload (each refetches the
+  // list) never throws away an unsaved drag.
+  const [localOrder, setLocalOrder] = useState<string[] | null>(null);
+
+  // The list as shown: the dragged order, with any video added meanwhile first
+  // (where the site shows it) and any removed meanwhile left out.
+  const orderedReviews = useMemo(() => {
+    if (!localOrder) return reviews;
+    const byId = new Map(reviews.map((r) => [r.id, r]));
+    const dragged = localOrder
+      .map((id) => byId.get(id))
+      .filter((r): r is CustomerReview => r !== undefined);
+    const added = reviews.filter((r) => !localOrder.includes(r.id));
+    return [...added, ...dragged];
+  }, [reviews, localOrder]);
+
+  const isOrderDirty =
+    localOrder !== null &&
+    orderedReviews.map((r) => r.id).join(",") !== reviews.map((r) => r.id).join(",");
+
+  const handleReorder = (next: CustomerReview[]) => {
+    // A drag made while the save is in flight would be wiped by the saved answer
+    // without a word, so it is ignored (the card snaps back).
+    if (reorderReviews.isPending) return;
+    const ids = next.map((r) => r.id);
+    // Dragged back to the saved order: nothing is unsaved any more.
+    setLocalOrder(ids.join(",") === reviews.map((r) => r.id).join(",") ? null : ids);
+  };
+
+  const handleSaveOrder = async () => {
+    if (!isOrderDirty || reorderReviews.isPending) return;
+    try {
+      await reorderReviews.mutateAsync(orderedReviews.map((r) => r.id));
+      setLocalOrder(null);
+      toast.success("Order has been saved");
+    } catch (err) {
+      const failure = err as { code?: string; message?: string };
+      // A 409 means the list changed since it was loaded (another admin added or
+      // removed a video): reload it and start again from the saved order.
+      if (failure.code === "CONFLICT") {
+        toast.error("The video list changed while you were arranging it, so it was reloaded. Please arrange it again.");
+        setLocalOrder(null);
+        refetch();
+      } else {
+        toast.error("Could not save the new order: " + (failure.message || "Network error"));
+      }
+    }
+  };
 
   const handleToggleStatus = async (id: string) => {
     if (togglingId) return;
@@ -54,7 +106,12 @@ export default function CustomerReviewsPage() {
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto py-2">
-      <ReviewPageHeader onAddClick={() => setIsUploadOpen(true)} />
+      <ReviewPageHeader
+        onAddClick={() => setIsUploadOpen(true)}
+        isOrderDirty={isOrderDirty}
+        isSavingOrder={reorderReviews.isPending}
+        onSaveOrder={handleSaveOrder}
+      />
 
       {isLoading ? (
         <div className="space-y-4">
@@ -93,7 +150,8 @@ export default function CustomerReviewsPage() {
         </div>
       ) : (
         <ReviewTable
-          reviews={reviews}
+          reviews={orderedReviews}
+          onReorder={handleReorder}
           togglingId={togglingId}
           onToggleStatus={handleToggleStatus}
           onDelete={(target) => setDeleteTarget(target)}

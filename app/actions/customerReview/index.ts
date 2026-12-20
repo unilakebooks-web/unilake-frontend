@@ -34,3 +34,10 @@ export async function toggleCustomerReviewStatus(id: string): Promise<CustomerRe
 export async function deleteCustomerReview(id: string): Promise<void> {
   await api.delete(`/api/admin/customer-reviews/${id}`);
 }
+
+// Every video's id, in the new order (the whole list, hidden videos included).
+// Answers with the full list in the saved order.
+export async function reorderCustomerReviews(orderedIds: string[]): Promise<CustomerReview[]> {
+  const { data } = await api.patch<CustomerReview[]>("/api/admin/customer-reviews/reorder", { orderedIds });
+  return data;
+}
