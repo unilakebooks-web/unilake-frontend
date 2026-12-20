@@ -497,6 +497,7 @@ export default function ComicPersonalizeForm({ comic, onSuccess }: ComicPersonal
       <div className="flex items-start gap-3 mb-8">
         <div className="flex items-center h-5 mt-0.5">
           <input
+            id={`${fieldId}-consent`}
             type="checkbox"
             required
             className="w-4 h-4 rounded border-gray-300 text-[#3F3C95] focus:ring-[#3F3C95]"
@@ -504,9 +505,9 @@ export default function ComicPersonalizeForm({ comic, onSuccess }: ComicPersonal
             onChange={(e) => setFormData({ ...formData, consent: e.target.checked })}
           />
         </div>
-        <p className="text-xs text-gray-500 leading-relaxed">
+        <label htmlFor={`${fieldId}-consent`} className="text-xs text-gray-500 leading-relaxed">
           I confirm that I am 18 years of age or older and that I have received permission from the child&apos;s parent or legal guardian to provide this information for the creation of a personalized storybook, in compliance with the <Link href="/privacy" className="text-[#3F3C95] font-medium hover:underline">Privacy Policy</Link>.
-        </p>
+        </label>
       </div>
 
       {/* Submit Button */}

@@ -12,7 +12,7 @@ import Image from "next/image";
 import { MoveLeft } from "lucide-react";
 import type { Metadata } from "next";
 import { toImageUrl } from "@/lib/imageUrl";
-import { getErrorCode } from "@/lib/utils";
+import { formatDisplayDate, getErrorCode } from "@/lib/utils";
 import {
   absoluteUrl,
   clampDescription,
@@ -141,12 +141,6 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
   // cover change, so the publish switch or an unchanged save never makes the post look freshly updated.
   const publishedDate = blog.publishedAt ?? blog.createdAt;
   const updatedDate = laterDate(blog.contentUpdatedAt, publishedDate);
-  const formatDate = (iso: string) =>
-    new Date(iso).toLocaleDateString("en-US", {
-      month: "long",
-      day: "numeric",
-      year: "numeric"
-    });
   const url = absoluteUrl(`/blog/${blog.slug}`);
   const postAuthor = resolveBlogAuthor(blog, setting);
   const authorProfiles = [postAuthor?.instagramUrl, postAuthor?.linkedinUrl].filter(
@@ -214,10 +208,10 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
           <BlogAuthor author={postAuthor} />
 
           <p className={`${hankenGrotesk.className} text-[#555555] font-medium`}>
-            Published on {formatDate(publishedDate)}
+            Published on {formatDisplayDate(publishedDate)}
           </p>
           <p className={`${hankenGrotesk.className} text-[#555555] font-medium`}>
-            Last Updated On: {formatDate(updatedDate)}
+            Last Updated On: {formatDisplayDate(updatedDate)}
           </p>
         </header>
 

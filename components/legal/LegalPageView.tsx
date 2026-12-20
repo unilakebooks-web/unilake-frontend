@@ -3,6 +3,7 @@ import Footer from "@/components/home/Footer";
 import BlogBodyRenderer from "@/components/blog/BlogBodyRenderer";
 import { chauPhilomeneOne, hankenGrotesk } from "@/app/fonts";
 import type { SitePage } from "@/app/types/sitePage";
+import { formatDisplayDate } from "@/lib/utils";
 
 /**
  * Shared shell for the three legal pages (privacy, terms, refund).
@@ -11,13 +12,7 @@ import type { SitePage } from "@/app/types/sitePage";
  * than being copied into each route. Mirrors the blog detail page's structure.
  */
 export default function LegalPageView({ page }: { page: SitePage }) {
-  const updatedAt = page.updatedAt
-    ? new Date(page.updatedAt).toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      })
-    : null;
+  const updatedAt = page.updatedAt ? formatDisplayDate(page.updatedAt) : null;
 
   return (
     <main className="min-h-screen bg-[#F9E7D3] flex flex-col">

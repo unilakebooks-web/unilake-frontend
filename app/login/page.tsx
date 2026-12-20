@@ -82,7 +82,7 @@ function SocialButton({ provider, isRedirecting, redirectingTo, onClick }: Socia
             : "cursor-not-allowed opacity-70"
         }`;
 
-    const facebookClass = `${baseClass} bg-[#1877F2] text-white shadow-md
+    const facebookClass = `${baseClass} bg-[#0866FF] text-white shadow-md
         ${!isDisabled
             ? "cursor-pointer hover:shadow-lg hover:border-[#914A8C]/50 active:translate-y-[1px] active:shadow-md"
             : "cursor-not-allowed opacity-70"

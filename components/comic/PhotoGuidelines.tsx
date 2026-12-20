@@ -71,7 +71,7 @@ export const PHOTO_CONFIDENTIAL_TEXT =
   "All photos are kept confidential and used only for creating your personalized book panels. Photos for a free preview are deleted after 7 days (up to 3 days longer if you started to pay), and photos for a paid book 3 days after delivery.";
 
 function ConfidentialNote() {
-  return <p className="text-[10px] text-[#777] mt-2">* {PHOTO_CONFIDENTIAL_TEXT}</p>;
+  return <p className="text-[10px] text-[#6B6B6B] mt-2">* {PHOTO_CONFIDENTIAL_TEXT}</p>;
 }
 
 interface PhotoGuidelinesProps {

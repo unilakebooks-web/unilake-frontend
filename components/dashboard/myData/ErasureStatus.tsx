@@ -1,5 +1,6 @@
 import { toast } from "sonner";
 import { useCancelMyErasure } from "@/hooks/useMyData";
+import { formatDisplayDate } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import type { DataRequestStatus, ErasureBlocker, MyErasureRequest } from "@/app/types/dataRequest";
 import { ErasureBlockers } from "./ErasureBlockers";
@@ -11,15 +12,6 @@ const STATUS_LABELS: Partial<Record<DataRequestStatus, string>> = {
   RUNNING: "Being deleted now",
   FAILED: "Not finished yet. Our team will complete it.",
 };
-
-// The same day as in the email we send, wherever the customer is.
-const formatDate = (value: string) =>
-  new Date(value).toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Asia/Kolkata",
-  });
 
 interface ErasureStatusProps {
   request: MyErasureRequest;
@@ -37,9 +29,9 @@ export function ErasureStatus({ request, blockers }: ErasureStatusProps) {
 
   const rows = [
     ["Status", STATUS_LABELS[request.status] ?? request.status],
-    ["Asked on", formatDate(request.requestedAt)],
-    ...(request.runAfter ? [["Deleted on or after", formatDate(request.runAfter)]] : []),
-    ["Due by", formatDate(request.dueAt)],
+    ["Asked on", formatDisplayDate(request.requestedAt)],
+    ...(request.runAfter ? [["Deleted on or after", formatDisplayDate(request.runAfter)]] : []),
+    ["Due by", formatDisplayDate(request.dueAt)],
   ];
 
   return (

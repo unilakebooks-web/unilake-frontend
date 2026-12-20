@@ -63,7 +63,7 @@ function SocialButton({ provider, isRedirecting, redirectingTo, onClick }: Socia
             : "cursor-not-allowed opacity-70"
         }`;
 
-    const facebookClass = `${baseClass} bg-[#1877F2] text-white shadow-[4px_4px_0px_0px_#3F3C95]
+    const facebookClass = `${baseClass} bg-[#0866FF] text-white shadow-[4px_4px_0px_0px_#3F3C95]
         ${!isDisabled
             ? "cursor-pointer hover:-translate-x-[2px] hover:-translate-y-[2px] hover:shadow-[6px_6px_0px_0px_#3F3C95] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0px_0px_#3F3C95]"
             : "cursor-not-allowed opacity-70"

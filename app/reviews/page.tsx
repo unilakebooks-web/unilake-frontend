@@ -144,6 +144,7 @@ export default async function ReviewsPage() {
                           </h3>
                           <div
                             className="flex items-center gap-0.5"
+                            role="img"
                             aria-label={`${review.rating} out of ${MAX_RATING} stars`}
                           >
                             {Array.from(
