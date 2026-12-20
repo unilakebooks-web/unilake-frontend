@@ -1,3 +1,4 @@
+import type { CancellationRefund } from "./session";
 export type OrderStatus =
   | "CREATED"
   | "PAID"
@@ -485,6 +486,8 @@ export interface UserOrderRow {
   shipmentIssue?: ShipmentIssue | null;
   /** `undefined` from an older backend. */
   refund?: CustomerRefund | null;
+  /** A cancelled, paid order: where its money stands. `undefined` from an older backend. */
+  cancellation?: { refund: CancellationRefund } | null;
   createdAt: string;
   /** Automatic data deletion; `undefined` (a backend that predates it) is read as false. */
   photoDeleted?: boolean;
@@ -510,6 +513,8 @@ export interface UserOrderDetail {
   publicStatus: PublicOrderStatus;
   shipmentIssue?: ShipmentIssue | null;
   refund?: CustomerRefund | null;
+  /** As on the order list row. */
+  cancellation?: { refund: CancellationRefund } | null;
   shipping: {
     name: string | null;
     line1: string | null;

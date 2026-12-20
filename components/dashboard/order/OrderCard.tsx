@@ -9,6 +9,7 @@ import { formatPrice } from "@/lib/utils";
 import { OrderStatusPill } from "./OrderStatusPill";
 import { OrderCoverImage } from "./OrderCoverImage";
 import { OrderDeletedNote, getOrderDeletion } from "./OrderDeletedNote";
+import { orderCancelledMessage } from "@/lib/orderCancelled";
 
 /**
  * What the card offers for each stage. Every action goes to the preview page,
@@ -112,6 +113,12 @@ export function OrderCard({ order }: { order: UserOrderRow }) {
           <p className="text-sm font-medium text-gray-600">
             {order.refund.state === "FULL" ? "Refunded" : "Partly refunded"}:{" "}
             {formatPrice(order.refund.amount, order.currency)}
+          </p>
+        )}
+
+        {order.cancellation && (
+          <p className="text-sm font-medium text-gray-700">
+            {orderCancelledMessage(order.cancellation.refund)}
           </p>
         )}
 
