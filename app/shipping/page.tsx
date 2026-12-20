@@ -24,6 +24,8 @@ const DEFAULT_PAGE: SitePage = {
   body: [
     "<h2>Where we deliver</h2>",
     "<p>We currently deliver within India only.</p>",
+    "<h2>Delivery charges</h2>",
+    "<p>Delivery charges are included in the price of the book.</p>",
     "<h2>How long it takes</h2>",
     "<p>Each book is made for your child. We print and ship it after you click Send to Print.</p>",
     "<p>Usually, it takes about 2 business days for the book to be printed and another 4 to 7 business days to be delivered, depending on your location.</p>",
