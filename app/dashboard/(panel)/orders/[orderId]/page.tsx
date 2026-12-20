@@ -8,6 +8,7 @@ import { useOrderTracking, useUserOrder } from "@/hooks/useOrders";
 import { OrderDetailCards } from "@/components/dashboard/order/OrderDetailCards";
 import { OrderTrackingTimeline } from "@/components/dashboard/order/OrderTrackingTimeline";
 import { getOrderDeletion } from "@/components/dashboard/order/OrderDeletedNote";
+import { orderCancelledMessage } from "@/lib/orderCancelled";
 
 function BackLink() {
   return (
@@ -128,6 +129,11 @@ export default function OrderDetailPage({
           <XCircle className="w-5 h-5 text-gray-400 shrink-0 mt-0.5" />
           <div>
             <h2 className="font-bold text-gray-900 mb-1">This order was cancelled</h2>
+            {order.cancellation && (
+              <p className="text-sm font-medium text-gray-700 mb-2">
+                {orderCancelledMessage(order.cancellation.refund)}
+              </p>
+            )}
             <p className="text-sm text-gray-500">
               Get in touch if you think this is a mistake and we&apos;ll look into it.
             </p>
