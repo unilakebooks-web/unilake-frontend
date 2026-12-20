@@ -11,7 +11,7 @@ import { MAX_RATING } from "@/app/types/googleReview";
 
 const INITIAL_VISIBLE_COUNT = 3;
 
-export default function GoogleReviews() {
+export default function GoogleReviews({ showAllLink = true }: { showAllLink?: boolean }) {
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT);
   const { data: allReviews = [], isLoading } = usePublicGoogleReviews();
 
@@ -237,21 +237,23 @@ export default function GoogleReviews() {
           )}
 
           {/* Link to the full reviews page */}
-          <div className="mt-12 flex justify-center">
-            <Link
-              href="/reviews"
-              className="
-                bg-transparent hover:bg-[#8E4A92] text-[#8E4A92] hover:text-white
-                border-2 border-[#8E4A92]
-                px-8 py-3 rounded-full font-bold shadow-sm
-                transition-colors
-                flex items-center justify-center gap-2
-              "
-            >
-              <span>Read all reviews</span>
-              <MoveRight className="w-5 h-5" />
-            </Link>
-          </div>
+          {showAllLink && (
+            <div className="mt-12 flex justify-center">
+              <Link
+                href="/reviews"
+                className="
+                  bg-transparent hover:bg-[#8E4A92] text-[#8E4A92] hover:text-white
+                  border-2 border-[#8E4A92]
+                  px-8 py-3 rounded-full font-bold shadow-sm
+                  transition-colors
+                  flex items-center justify-center gap-2
+                "
+              >
+                <span>Read all reviews</span>
+                <MoveRight className="w-5 h-5" />
+              </Link>
+            </div>
+          )}
 
         </div>
       </section>
