@@ -86,7 +86,6 @@ export default function Footer() {
             alt=""
             width={110}
             height={110}
-            priority
             className="w-full h-auto object-contain"
           />
         </div>
@@ -107,7 +106,6 @@ export default function Footer() {
                   width={220}
                   height={80}
                   className="h-12 sm:h-14 lg:h-16 w-auto object-contain"
-                  priority
                 />
               </div>
 

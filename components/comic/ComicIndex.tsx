@@ -66,8 +66,8 @@ export default function ComicIndexPage() {
             </div>
           ) : comics && comics.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 pb-16">
-              {comics.map((comic) => (
-                <StoryCard key={comic.id} comic={comic} />
+              {comics.map((comic, index) => (
+                <StoryCard key={comic.id} comic={comic} position={index} />
               ))}
             </div>
           ) : (

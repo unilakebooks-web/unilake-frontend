@@ -70,7 +70,6 @@ export default function GoogleReviews() {
               alt=""
               width={822}
               height={301}
-              priority
               className="
                 absolute
                 left-0

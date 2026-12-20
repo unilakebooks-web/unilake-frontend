@@ -87,7 +87,6 @@ export default function ChooseStory({ howItWorks }: ChooseStoryProps) {
               alt=""
               width={669}
               height={374}
-              priority
               className="
                 absolute
                 left-0
@@ -215,7 +214,6 @@ export default function ChooseStory({ howItWorks }: ChooseStoryProps) {
                 alt=""
                 width={460}
                 height={392}
-                priority
                 className="
                   w-[170px]
                   sm:w-[230px]

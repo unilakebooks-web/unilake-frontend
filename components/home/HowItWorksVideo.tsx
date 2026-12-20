@@ -5,6 +5,7 @@ import { getImageProps } from "next/image";
 import { toImageUrl } from "@/lib/imageUrl";
 import { VideoSeekBar } from "@/components/shared/VideoSeekBar";
 import { useVideoPlayback } from "@/hooks/useVideoPlayback";
+import { useNearViewport } from "@/hooks/useNearViewport";
 import { playOrFallBackToMuted } from "@/lib/videoPlay";
 
 // The preview picture is the first thing the page paints. The stored file is several hundred kilobytes, so it is
@@ -29,6 +30,7 @@ export function HowItWorksVideo({ videoUrl, posterUrl, posterAlt }: { videoUrl?:
   const [isMuted, setIsMuted] = useState(false);
 
   useVideoPlayback(videoRef, videoUrl);
+  const isNear = useNearViewport(videoRef);
 
   if (!videoUrl) return null;
 
@@ -70,11 +72,11 @@ export function HowItWorksVideo({ videoUrl, posterUrl, posterAlt }: { videoUrl?:
           <video
             ref={videoRef}
             src={videoUrl}
-            poster={optimisedPoster(posterUrl)}
+            poster={isNear ? optimisedPoster(posterUrl) : undefined}
             aria-label={posterAlt || undefined}
             muted={isMuted}
             playsInline
-            preload="metadata"
+            preload={isNear ? "metadata" : "none"}
             className="w-full h-full object-cover"
             onPlay={() => setIsPlaying(true)}
             onPause={() => setIsPlaying(false)}

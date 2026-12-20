@@ -106,7 +106,6 @@ export default function ComicPageFaqSection({ faqs }: ComicPageFaqSectionProps) 
             alt="FAQ girl"
             width={741}
             height={867}
-            priority
             className="
               w-[67px]
               sm:w-[139px]
