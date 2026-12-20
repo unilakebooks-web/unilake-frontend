@@ -35,12 +35,15 @@ interface UploadAnotherPhotoBannerProps {
    * because there is no room for a rail at phone widths.
    */
   variant: "floating" | "inline";
+  /** Payment was started for this book: its order stays behind, unpaid. */
+  unpaidOrder?: boolean;
 }
 
 export default function UploadAnotherPhotoBanner({
   sessionId,
   status,
   variant,
+  unpaidOrder = false,
 }: UploadAnotherPhotoBannerProps) {
   const router = useRouter();
   const [showDialog, setShowDialog] = useState(false);
@@ -100,6 +103,12 @@ export default function UploadAnotherPhotoBanner({
       >
         Upload Another Photo
       </button>
+
+      {unpaidOrder && (
+        <p className="mt-3 text-xs text-gray-600">
+          A new photo makes a new book. This unpaid order stays in My Orders.
+        </p>
+      )}
 
       <ChangePhotoDialog
         open={showDialog}

@@ -39,7 +39,7 @@ interface PreviewViewerProps {
    *  preview-page count once that in-memory value is lost to a refresh. */
   totalPreviewPages: number;
   onRegenerate: (pageNumber: number) => Promise<RegenerateResponse | undefined>;
-  /** Checkout started but not paid: preview only, cover locked, payment resumes. */
+  /** Checkout started but not paid: preview only, payment resumes. */
   isAwaitingPayment?: boolean;
   /** Payment captured - every page unlocked. */
   isPaid?: boolean;
@@ -380,16 +380,16 @@ export default function PreviewViewer({
 
             No JS is needed to stop at the footer: a sticky element is bound by
             its parent's box, and this column ends before the Footer. */}
-        {/* Also hidden while awaiting payment: a fresh session from here would
-            leave the unpaid order behind, and this session's photo is locked.
-            And in the admin view - changing the photo is the customer's call. */}
-        {!isPaid && !isAwaitingPayment && !adminView && (
+        {/* While awaiting payment a new photo starts a new session; the unpaid
+            order stays in My Orders, and the note says so. Hidden in the admin view - changing the photo is the customer's call. */}
+        {!isPaid && !adminView && (
           <div className="hidden lg:block sticky top-24 z-20 h-0 w-full -mb-4 pointer-events-none relative">
             <div className="absolute right-[calc(100%+1.5rem)] xl:right-[calc(100%+2.5rem)] top-0 pointer-events-auto">
               <UploadAnotherPhotoBanner
                 sessionId={snapshot.id}
                 status={snapshot.status}
                 variant="floating"
+              unpaidOrder={isAwaitingPayment}
               />
             </div>
           </div>
@@ -397,12 +397,13 @@ export default function PreviewViewer({
 
         {/* Mobile fallback. There is no room for a side rail at phone widths,
             so below lg it is a normal block above the first page. */}
-        {!isPaid && !isAwaitingPayment && !adminView && (
+        {!isPaid && !adminView && (
           <div className="lg:hidden w-full">
             <UploadAnotherPhotoBanner
               sessionId={snapshot.id}
               status={snapshot.status}
               variant="inline"
+              unpaidOrder={isAwaitingPayment}
             />
           </div>
         )}

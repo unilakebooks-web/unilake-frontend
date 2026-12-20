@@ -120,6 +120,8 @@ export interface SessionSnapshot {
   cancellation?: { refund?: CancellationRefund } | null;
   /** Payments made in a replaced payment window that are being sent back. */
   refundedPaymentIds?: string[];
+  /** Only in the answer to a cover change: the code that no longer applied. */
+  couponRemoved?: string | null;
 }
 
 export interface CreateSessionResponse {
