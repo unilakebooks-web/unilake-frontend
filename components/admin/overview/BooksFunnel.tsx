@@ -57,6 +57,8 @@ export function BooksFunnel({ range }: { range: StatsRange }) {
       error={error}
       onRetry={() => refetch()}
       skeletonRows={5}
+      // The comic list is wide: on a phone it goes under the title instead of cutting the title off.
+      className="[&>header]:flex-wrap"
       action={
         comics.length > 0 && (
           <Select
