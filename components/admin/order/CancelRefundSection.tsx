@@ -67,6 +67,32 @@ function RemoveHoldButton({ orderId, reason }: { orderId: string; reason: string
   );
 }
 
+/** The admin's word that a booking which could not be taken back is now cancelled. */
+function BookingCancelledButton({ orderId, reason }: { orderId: string; reason: string | null }) {
+  const { mutateAsync, isPending } = useCancelOrder(orderId);
+
+  const handleClick = async () => {
+    try {
+      await mutateAsync({ reason: reason ?? "Booking cancelled", courierCancelled: true });
+      toast.success("Recorded: the booking is cancelled in Shiprocket.");
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Could not record it"));
+    }
+  };
+
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      disabled={isPending}
+      onClick={handleClick}
+      className="rounded-xl border-neutral-300 font-semibold h-auto min-h-10 px-5 py-2 bg-white whitespace-normal"
+    >
+      {isPending ? "Saving…" : "Booking cancelled in Shiprocket"}
+    </Button>
+  );
+}
+
 /**
  * Cancel and refund of one order. The buttons are for a Master admin only; staff still see
  * what happened. Renders nothing when there is nothing to show or do.
@@ -155,6 +181,16 @@ export function CancelRefundSection({ order }: { order: AdminOrderDetail }) {
             Cancelled{cancellation.cancelledAt ? ` on ${fmt(cancellation.cancelledAt)}` : ""}
           </p>
           {cancellation.reason && <p className="break-words">Reason: {cancellation.reason}</p>}
+        </div>
+      )}
+
+      {cancellation.courierBookingLive && (
+        <div className="space-y-3">
+          <p role="alert" className="text-sm rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-900">
+            The courier booking could not be cancelled and may still be live. Cancel it in the
+            Shiprocket panel{isMaster ? ", then confirm here." : "."}
+          </p>
+          {isMaster && <BookingCancelledButton orderId={order.id} reason={cancellation.reason} />}
         </div>
       )}
 
