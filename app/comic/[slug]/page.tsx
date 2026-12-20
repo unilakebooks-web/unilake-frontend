@@ -11,6 +11,7 @@ import { MoveLeft } from "lucide-react";
 import { usePublicFaqs } from "@/hooks/usePublicContent";
 import ComicPageFaqSection from "@/components/comic/ComicPageFaqSection";
 import ExploreMoreBooks from "@/components/comic/ExploreMoreBooks";
+import ParentReviews from "@/components/reviews/ParentReviews";
 
 interface ComicPageProps {
   params: Promise<{
@@ -65,6 +66,7 @@ export default function ComicPage({ params }: ComicPageProps) {
             <ComicDetailContent comic={comic} />
             <ComicPageFaqSection faqs={faqs || []} />
             <ExploreMoreBooks comicId={comic.id} />
+            <ParentReviews />
           </>
         )}
 

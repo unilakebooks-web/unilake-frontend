@@ -10,7 +10,8 @@ export type PageSeoSlug =
   | "PRIVACY"
   | "TERMS"
   | "REFUND"
-  | "REVIEWS";
+  | "REVIEWS"
+  | "SHIPPING";
 
 export const PAGE_SEO_SLUGS: PageSeoSlug[] = [
   "HOME",
@@ -24,6 +25,7 @@ export const PAGE_SEO_SLUGS: PageSeoSlug[] = [
   "TERMS",
   "REFUND",
   "REVIEWS",
+  "SHIPPING",
 ];
 
 /** Human labels for the admin screen. */
@@ -39,6 +41,7 @@ export const PAGE_SEO_LABELS: Record<PageSeoSlug, string> = {
   TERMS: "Terms and Conditions",
   REFUND: "Refund Policy",
   REVIEWS: "Reviews",
+  SHIPPING: "Shipping and Delivery",
 };
 
 /** The public route of each page. */
@@ -54,6 +57,7 @@ export const PAGE_SEO_ROUTES: Record<PageSeoSlug, string> = {
   TERMS: "/terms",
   REFUND: "/refund",
   REVIEWS: "/reviews",
+  SHIPPING: "/shipping",
 };
 
 /**

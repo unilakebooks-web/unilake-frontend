@@ -4,7 +4,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 
 // Pages whose address carries a private token or an account's data. next.config.ts keeps the same pages out
 // of search results.
-const PRIVATE_PREFIXES = [
+export const PRIVATE_PREFIXES = [
   "/share",
   "/personalize",
   "/unsubscribe",
@@ -22,7 +22,7 @@ const PARAM_SEGMENT = /^\[(\.\.\.)?[A-Za-z]+\]$/;
 // A fixed word of a page address (checkout, orders, new-photo). Tokens and ids are long and mixed, never this.
 const WORD_SEGMENT = /^[a-z][a-z-]{0,19}$/;
 
-const isUnder = (path: string, prefixes: string[]) =>
+export const isUnder = (path: string, prefixes: string[]) =>
   prefixes.some((p) => path === p || path.startsWith(`${p}/`));
 
 /**

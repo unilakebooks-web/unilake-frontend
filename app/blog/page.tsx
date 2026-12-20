@@ -5,6 +5,7 @@ import { chauPhilomeneOne } from "@/app/fonts";
 import Link from "next/link";
 import { MoveLeft } from "lucide-react";
 import BlogCard from "@/components/blog/BlogCard";
+import ParentReviews from "@/components/reviews/ParentReviews";
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/seo";
 
@@ -59,6 +60,8 @@ export default async function BlogIndexPage() {
           </div>
         )}
       </div>
+
+      <ParentReviews />
 
       <Footer />
     </main>

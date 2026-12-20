@@ -19,6 +19,7 @@ import LoginModal from "./LoginModal";
 
 const OTHER_ACCOUNT_MESSAGE =
   "This book is linked to a different account. Please log in with the account you used before.";
+import ParentReviews from "@/components/reviews/ParentReviews";
 import HomeHeaderSection from "@/components/home/HomeHeaderSection";
 import Footer from "@/components/home/Footer";
 
@@ -354,6 +355,9 @@ export default function CheckoutPage({ sessionId, initialSnapshot }: CheckoutPag
           </div>
         </div>
       </main>
+
+      {/* Below the payment column, and without the link away from checkout. */}
+      <ParentReviews showAllLink={false} />
 
       <Footer />
 
