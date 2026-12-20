@@ -28,10 +28,13 @@ import { BlogListItem } from "@/app/types/blog";
 export default function BlogCard({
   blog,
   titleTag: Title = "h3",
+  position,
 }: {
   blog: BlogListItem;
   /** The title's heading level: h3 under a section heading (homepage), h2 straight under the page's h1 (/blog). */
   titleTag?: "h2" | "h3";
+  /** Position in a list that opens the page: the first row's covers are loaded at once, not lazily. */
+  position?: number;
 }) {
   return (
     <Link
@@ -93,6 +96,8 @@ export default function BlogCard({
               src={blog.coverImageUrl}
               alt={blog.coverImageAlt || blog.title}
               fill
+              loading={position !== undefined && position < 3 ? "eager" : "lazy"}
+              fetchPriority={position === 0 ? "high" : undefined}
               className="object-contain transition-transform duration-500 group-hover:scale-105"
               sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
             />

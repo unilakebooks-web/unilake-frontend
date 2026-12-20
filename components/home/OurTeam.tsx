@@ -89,7 +89,6 @@ export default function OurTeam({ members }: OurTeamProps) {
             alt=""
             width={460}
             height={320}
-            priority
             className="w-full h-auto object-contain"
           />
         </div>

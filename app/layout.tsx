@@ -84,15 +84,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // next/font used to preload the Latin file of each font declared here; with the fonts self-hosted that is done by hand.
-// Geist and Geist Mono are left out: hardly any first screen uses them, and the browser still loads them when needed.
+// Geist, Geist Mono and the Poppins 300 and 900 weights are left out: hardly any first screen uses them, and the
+// browser still loads them when needed.
 const PRELOADED_FONTS = [
-  "poppins-c875c6f5d3e977ac", // 300
   "poppins-a218039a3287bcfd", // 400
   "poppins-8e6fa89aa22d24ec", // 500
   "poppins-e2334d715941921e", // 600
   "poppins-47fe1b7cd6e6ed85", // 700
   "poppins-829ba4228c966254", // 800
-  "poppins-4b766aa38fdaaae3", // 900
   "chau-philomene-one-9e4592de12c05293",
   "hanken-grotesk-c47649aa31f9e140",
 ];

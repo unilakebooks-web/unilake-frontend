@@ -246,6 +246,7 @@ export default function ComicThumbnailCarousel({
                 className="object-contain"
                 sizes="(max-width: 768px) 100vw, 400px"
                 priority
+                fetchPriority="high"
               />
             )}
 
@@ -273,7 +274,8 @@ export default function ComicThumbnailCarousel({
                   // bands from the wrapper's bg-black fill the rest).
                   className="w-full h-full object-contain"
                   playsInline
-                  preload="metadata"
+                  // Nothing is fetched while the video's slide is not the one shown, so it does not hold up the cover.
+                  preload={isVideoActive ? "metadata" : "none"}
                   onPlay={() => setIsPlaying(true)}
                   onPause={() => setIsPlaying(false)}
                   // A new file is loading (the admin replaced or re-added the video while this page is open):

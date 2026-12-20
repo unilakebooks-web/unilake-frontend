@@ -90,7 +90,6 @@ export default function ExploreMoreBooks({ comicId }: ExploreMoreBooksProps) {
               alt=""
               width={1080}
               height={540}
-              priority
               className="
                 absolute
                 left-0

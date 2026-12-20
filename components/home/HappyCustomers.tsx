@@ -8,6 +8,7 @@ import { BANNER_HEADING_SIZE } from "@/components/home/bannerHeading";
 import { CustomerReview } from "@/app/types/customerReview";
 import { VideoSeekBar } from "@/components/shared/VideoSeekBar";
 import { useVideoPlayback } from "@/hooks/useVideoPlayback";
+import { useNearViewport } from "@/hooks/useNearViewport";
 import { playOrFallBackToMuted } from "@/lib/videoPlay";
 
 const ITEMS_PER_PAGE = 3;
@@ -107,7 +108,6 @@ export default function HappyCustomers({ reviews }: HappyCustomersProps) {
             alt=""
             width={480}
             height={480}
-            priority
             className="
               w-[100px]
               sm:w-[140px]
@@ -227,6 +227,7 @@ function VideoCard({
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useVideoPlayback(videoRef, review.videoUrl);
+  const isNear = useNearViewport(videoRef);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -271,7 +272,7 @@ function VideoCard({
             src={review.videoUrl}
             muted={isMuted}
             playsInline
-            preload="metadata"
+            preload={isNear ? "metadata" : "none"}
             className="w-full h-full object-cover"
             onPause={onPaused}
             onEnded={onPaused}
