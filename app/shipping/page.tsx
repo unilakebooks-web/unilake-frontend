@@ -31,7 +31,7 @@ const DEFAULT_PAGE: SitePage = {
     "<p>Usually, it takes about 2 business days for the book to be printed and another 4 to 7 business days to be delivered, depending on your location.</p>",
     "<p>Delivery times are estimates and may vary because of courier delays, holidays, weather or other events outside our control.</p>",
     "<h2>Courier and tracking</h2>",
-    "<p>Orders are shipped through Shiprocket and its courier partners. You will receive tracking details by email once your book is shipped, and you can also follow your order in your account dashboard.</p>",
+    "<p>Orders are shipped through Shiprocket and its courier partners. You will receive tracking details by SMS and email once your book is shipped, and you can also follow your order in your account dashboard.</p>",
     "<h2>Your address</h2>",
     "<p>Please make sure your address and phone number are correct. We are not responsible for delays or failed deliveries caused by an incorrect address or an unreachable recipient.</p>",
     "<h2>Damaged or wrong book</h2>",
