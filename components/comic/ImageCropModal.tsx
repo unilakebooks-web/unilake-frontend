@@ -124,12 +124,31 @@ async function readPhoto(image: HTMLImageElement) {
   return { shownUrl, faces };
 }
 
-/** Whether the middle of the face is inside the frame. */
-function isFramed(face: FaceBox, frame: { x: number; y: number; width: number; height: number }) {
-  const x = face.originX + face.width / 2;
-  const y = face.originY + face.height / 2;
-  return x >= frame.x && x <= frame.x + frame.width && y >= frame.y && y <= frame.y + frame.height;
+type Rect = { x: number; y: number; width: number; height: number };
+
+/** Whether all of the face that is in the photo is inside the frame, give or take a tenth of its width. */
+function isWhollyFramed(face: FaceBox, frame: Rect, photo: Photo) {
+  const slack = face.width * 0.1;
+  return (
+    Math.max(face.originX, 0) >= frame.x - slack &&
+    Math.max(face.originY, 0) >= frame.y - slack &&
+    Math.min(face.originX + face.width, photo.width) <= frame.x + frame.width + slack &&
+    Math.min(face.originY + face.height, photo.height) <= frame.y + frame.height + slack
+  );
 }
+
+/** Whether any of the face is inside the frame. */
+function isInFrame(face: FaceBox, frame: Rect) {
+  return (
+    face.originX < frame.x + frame.width &&
+    face.originX + face.width > frame.x &&
+    face.originY < frame.y + frame.height &&
+    face.originY + face.height > frame.y
+  );
+}
+
+const LINK_BUTTON =
+  "self-center text-sm font-medium text-[#3F3C95] underline outline-none focus-visible:ring-2 focus-visible:ring-[#3F3C95] cursor-pointer";
 
 /** A square around one face, for the small picture of it that can be tapped. */
 function faceThumbnail(photo: Photo, face: FaceBox) {
@@ -162,7 +181,7 @@ function CropEditor({
   const [unreadable, setUnreadable] = useState(false);
   // undefined while the photo is being checked, null when the check could not run.
   const [faces, setFaces] = useState<FaceBox[] | null | undefined>(undefined);
-  // The child's face among several: its place in the list, -1 for "none of these", null before the choice.
+  // The child's face: its place in the list, -1 for "none of these", null before the customer has said.
   const [chosen, setChosen] = useState<number | null>(null);
   const [shownUrl, setShownUrl] = useState(imageSrc);
   const [crop, setCrop] = useState<Point>({ x: 0, y: 0 });
@@ -175,6 +194,7 @@ function CropEditor({
   const [side, setSide] = useState(0);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const originalRef = useRef<HTMLImageElement | null>(null);
+  const pinchingRef = useRef(false);
 
   useEffect(() => {
     let stale = false;
@@ -213,8 +233,9 @@ function CropEditor({
 
   const severalFaces = !!faces && faces.length > 1;
   const step = faces === undefined ? "search" : severalFaces && chosen === null ? "choose" : "crop";
-  // The face the frame was set around, if any.
-  const face = severalFaces ? faces[chosen ?? -1] : faces?.[0];
+  // The child's face, if it is known: the one chosen among several, or the only one unless the customer said
+  // it is not their child. With none, the customer frames by hand.
+  const face = chosen === -1 ? undefined : faces?.[severalFaces ? (chosen ?? -1) : 0];
 
   // Moves focus to the heading when the step changes, so it is read out and the keyboard is not left on a
   // button that has gone.
@@ -228,7 +249,13 @@ function CropEditor({
   const longSide = photo ? Math.max(photo.width, photo.height) : 0;
   const tightest = face ? face.width * TIGHTEST_FRAME_PER_FACE : SMALLEST_CROP_PX;
   const maxZoom = Math.max(1, longSide / tightest);
-  const clampZoom = (value: number) => Math.min(maxZoom, Math.max(1, value));
+  // The position is in screen pixels of the zoomed photo, so it grows with the zoom to keep the middle of
+  // the frame where it is.
+  const zoomTo = (value: number) => {
+    const next = Math.min(maxZoom, Math.max(1, value));
+    setCrop((at) => ({ x: (at.x * next) / zoom, y: (at.y * next) / zoom }));
+    setZoom(next);
+  };
 
   // The frame in photo pixels.
   const pixels =
@@ -241,31 +268,34 @@ function CropEditor({
         }
       : null;
 
-  // The face the book will use: the one framed for, or else the largest one the customer moved the frame to.
-  const inFrame = pixels && faces ? faces.filter((f) => isFramed(f, pixels)) : [];
-  const subject =
-    face && inFrame.includes(face)
-      ? face
-      : chosen === -1
-        ? undefined
-        : inFrame.sort((a, b) => b.width - a.width)[0];
+  // A picture is never saved with the child's face outside it.
+  const childOutside = !!face && !!photo && !!pixels && !isWhollyFramed(face, pixels, photo);
   const savedFaceWidth =
-    subject && pixels
-      ? subject.width * Math.min(1, MAX_SAVED_SIDE / Math.max(pixels.width, pixels.height))
+    face && pixels && !childOutside
+      ? face.width * Math.min(1, MAX_SAVED_SIDE / Math.max(pixels.width, pixels.height))
       : null;
   const faceTooSmall = savedFaceWidth !== null && savedFaceWidth < SMALLEST_FACE_PX;
+  // After "not my child", a face we marked that is still in the frame gets blurred.
+  const markedInFrame = chosen === -1 && !!pixels && !!faces?.some((f) => isInFrame(f, pixels));
 
   let note = "";
   if (cropFailed) {
     note = "We couldn't save that picture. Please try again, or choose a different photo.";
-  } else if (subject && faceTooSmall) {
+  } else if (childOutside) {
+    note = severalFaces
+      ? "Your child's face is outside the frame. Move the frame back over it, or choose a different face."
+      : "The face we found is outside the frame. Move the frame back over it, or tap \"This is not my child\".";
+  } else if (markedInFrame) {
     note =
-      subject.width >= SMALLEST_FACE_PX
+      "A face we marked is in the frame, so it will be blurred in the saved picture. If that is your child, go back and pick it.";
+  } else if (face && faceTooSmall) {
+    note =
+      face.width >= SMALLEST_FACE_PX
         ? "The face is too small in this frame. Zoom in closer on the face."
         : "This face is too small in the photo to make a good book. Please use a photo taken closer to your child.";
   } else if (savedFaceWidth !== null && savedFaceWidth < GOOD_FACE_PX) {
     note = "The face is quite small, so it may look soft in the book. A closer photo will look better.";
-  } else if (savedFaceWidth === null && pixels && Math.max(pixels.width, pixels.height) < SHARP_CROP_PX) {
+  } else if (!face && pixels && Math.max(pixels.width, pixels.height) < SHARP_CROP_PX) {
     note = "This is a very small part of the photo, so the face may look blurry in the book.";
   }
 
@@ -278,14 +308,14 @@ function CropEditor({
   };
 
   const handleConfirm = async () => {
-    if (!pixels || !originalRef.current) return;
+    if (!pixels || childOutside || !originalRef.current) return;
 
     setIsCropping(true);
     setCropFailed(false);
     try {
       // Only the child's face may stay readable: the book takes the largest face it can see.
-      const others = faces?.filter((f) => f !== subject) ?? [];
-      const croppedBlob = await cropImage(originalRef.current, pixels, others, subject);
+      const others = faces?.filter((f) => f !== face) ?? [];
+      const croppedBlob = await cropImage(originalRef.current, pixels, others, face);
       onConfirm(croppedBlob);
     } catch (e) {
       console.error("Failed to crop image:", e);
@@ -309,10 +339,13 @@ function CropEditor({
     description = "Tap your child's face, on the photo or in the row below it.";
   } else if (step === "crop") {
     const how = "Drag to move, pinch or use the slider to zoom. Keep the whole face and hair inside.";
+    const byHand = `Keep other people out of the frame. ${how}`;
     if (faces === null) {
-      description = `The automatic face check could not load, so please frame your child's face yourself. ${how}`;
+      description = `The automatic face check could not load, so please frame your child's face yourself. ${byHand}`;
     } else if (faces?.length === 0) {
-      description = `We couldn't find a face automatically, so please frame your child's face yourself. ${how}`;
+      description = `We couldn't find a face automatically, so please frame your child's face yourself. ${byHand}`;
+    } else if (!face) {
+      description = `Please frame your child's face yourself. ${byHand}`;
     } else {
       description = severalFaces ? `${how} Other faces will be blurred.` : how;
     }
@@ -378,6 +411,8 @@ function CropEditor({
         )}
         {photo && step === "crop" && side > 0 && (
           <Cropper
+            // Framed afresh when the customer changes whose face it is.
+            key={chosen ?? "found"}
             image={shownUrl}
             crop={crop}
             zoom={zoom}
@@ -388,8 +423,22 @@ function CropEditor({
             // The longer side fills the square, also for a photo smaller than the square.
             objectFit={photo.width >= photo.height ? "horizontal-cover" : "vertical-cover"}
             initialCroppedAreaPercentages={startFrame(photo, face)}
-            onCropChange={setCrop}
-            onZoomChange={setZoom}
+            // A pinch zooms about the middle of the frame, like the slider; moving is left to one finger.
+            onTouchRequest={(e) => {
+              pinchingRef.current = e.touches.length === 2;
+              return true;
+            }}
+            onWheelRequest={() => {
+              pinchingRef.current = false;
+              return true;
+            }}
+            onInteractionStart={({ source }) => {
+              if (source !== "touch") pinchingRef.current = false;
+            }}
+            onCropChange={(next) => {
+              if (!pinchingRef.current) setCrop(next);
+            }}
+            onZoomChange={(next) => (pinchingRef.current ? zoomTo(next) : setZoom(next))}
             onCropComplete={setArea}
             mediaProps={{ alt: "Your photo" }}
             cropperProps={{ role: "group", "aria-label": "Photo frame. Use the arrow keys to move the photo." }}
@@ -421,7 +470,7 @@ function CropEditor({
             <button
               type="button"
               onClick={() => chooseFace(-1)}
-              className="self-center text-sm font-medium text-[#3F3C95] underline outline-none focus-visible:ring-2 focus-visible:ring-[#3F3C95] cursor-pointer"
+              className={LINK_BUTTON}
             >
               My child is not marked
             </button>
@@ -435,7 +484,7 @@ function CropEditor({
                 className={ZOOM_BUTTON}
                 aria-label="Zoom out"
                 disabled={zoom <= 1}
-                onClick={() => setZoom(clampZoom(zoom / ZOOM_STEP))}
+                onClick={() => zoomTo(zoom / ZOOM_STEP)}
               >
                 <ZoomOut size={18} aria-hidden />
               </button>
@@ -448,7 +497,7 @@ function CropEditor({
                 max={Math.log(maxZoom)}
                 step={0.01}
                 value={Math.log(zoom)}
-                onChange={(e) => setZoom(clampZoom(Math.exp(Number(e.target.value))))}
+                onChange={(e) => zoomTo(Math.exp(Number(e.target.value)))}
                 className="min-w-0 flex-1 h-10 accent-[#3F3C95] cursor-pointer"
               />
               <button
@@ -456,7 +505,7 @@ function CropEditor({
                 className={ZOOM_BUTTON}
                 aria-label="Zoom in"
                 disabled={zoom >= maxZoom}
-                onClick={() => setZoom(clampZoom(zoom * ZOOM_STEP))}
+                onClick={() => zoomTo(zoom * ZOOM_STEP)}
               >
                 <ZoomIn size={18} aria-hidden />
               </button>
@@ -464,17 +513,21 @@ function CropEditor({
             {/* Always present, so a screen reader hears a note when it appears. */}
             <p
               role="status"
-              className={`text-sm empty:hidden ${faceTooSmall || cropFailed ? "text-red-600" : "text-amber-800"}`}
+              className={`text-sm empty:hidden ${
+                faceTooSmall || childOutside || cropFailed ? "text-red-600" : "text-amber-800"
+              }`}
             >
               {note}
             </p>
             {severalFaces && (
-              <button
-                type="button"
-                onClick={() => chooseFace(null)}
-                className="self-center text-sm font-medium text-[#3F3C95] underline outline-none focus-visible:ring-2 focus-visible:ring-[#3F3C95] cursor-pointer"
-              >
-                Choose a different face
+              <button type="button" onClick={() => chooseFace(null)} className={LINK_BUTTON}>
+                {chosen === -1 ? "Go back and pick a marked face" : "Choose a different face"}
+              </button>
+            )}
+            {/* The only face found may be a parent's, not the child's. */}
+            {faces?.length === 1 && (
+              <button type="button" onClick={() => chooseFace(chosen === -1 ? null : -1)} className={LINK_BUTTON}>
+                {chosen === -1 ? "Go back to the marked face" : "This is not my child"}
               </button>
             )}
           </>
@@ -487,7 +540,7 @@ function CropEditor({
             <button
               type="button"
               onClick={handleConfirm}
-              disabled={isCropping || !pixels || faceTooSmall}
+              disabled={isCropping || !pixels || childOutside || faceTooSmall}
               className={PRIMARY_BUTTON}
             >
               {isCropping ? "Cropping..." : "Use photo"}

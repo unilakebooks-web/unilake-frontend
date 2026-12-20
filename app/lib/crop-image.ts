@@ -6,6 +6,8 @@ export const MAX_SAVED_SIDE = 1600;
 const BLUR_PX = 7;
 /** A blurred patch is this much larger than the face box, to take in the forehead and chin. */
 const BLUR_SPREAD = 1.4;
+/** The sharp patch around the kept face, and what it leaves alone around another face, per face box. */
+const KEEP_SPREAD = 1.15;
 
 type Rect = { x: number; y: number; width: number; height: number };
 
@@ -44,8 +46,8 @@ export async function cropImage(
       canvas.width,
       canvas.height
     );
+  // Adds an oval around a face to the current path.
   const oval = (face: FaceBox, spread: number) => {
-    ctx.beginPath();
     ctx.ellipse(
       (face.originX + face.width / 2 - pixelCrop.x) * scale,
       (face.originY + face.height / 2 - pixelCrop.y) * scale,
@@ -73,18 +75,33 @@ export async function cropImage(
     tinyCtx.clearRect(0, 0, BLUR_PX, BLUR_PX);
     tinyCtx.drawImage(image, x, y, width, height, 0, 0, BLUR_PX, BLUR_PX);
     ctx.save();
+    ctx.beginPath();
     oval(face, BLUR_SPREAD);
     ctx.clip();
     ctx.drawImage(tiny, (x - pixelCrop.x) * scale, (y - pixelCrop.y) * scale, width * scale, height * scale);
     ctx.restore();
   }
 
-  if (keep && blurred.length) {
+  // Draws the sharp picture back inside an oval around the kept face, leaving out the faces in `around`.
+  const sharpen = (face: FaceBox, spread: number, around: FaceBox[]) => {
     ctx.save();
-    oval(keep, 1.15);
+    ctx.beginPath();
+    oval(face, spread);
     ctx.clip();
+    for (const other of around) {
+      ctx.beginPath();
+      ctx.rect(0, 0, canvas.width, canvas.height);
+      oval(other, KEEP_SPREAD);
+      ctx.clip("evenodd");
+    }
     drawCrop();
     ctx.restore();
+  };
+
+  if (keep && blurred.length) {
+    // The margin around the kept face stops short of a neighbour; the face itself is always sharp.
+    sharpen(keep, KEEP_SPREAD, blurred);
+    sharpen(keep, 1, []);
   }
 
   return new Promise((resolve, reject) => {

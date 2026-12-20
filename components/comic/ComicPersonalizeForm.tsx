@@ -134,6 +134,7 @@ export default function ComicPersonalizeForm({ comic, onSuccess }: ComicPersonal
     setCropModalOpen(false);
     if (rawImageUrl) URL.revokeObjectURL(rawImageUrl);
     setRawImageUrl(null);
+    setPhotoError(null);
     setPhotoPreview(URL.createObjectURL(croppedBlob));
     setNormalizedPhoto(croppedBlob);
     setPhotoState("ready");

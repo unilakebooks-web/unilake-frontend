@@ -156,6 +156,7 @@ export default function NewPhotoForm({ previousSession }: NewPhotoFormProps) {
     setCropModalOpen(false);
     if (rawImageUrl) URL.revokeObjectURL(rawImageUrl);
     setRawImageUrl(null);
+    setPhotoError(null);
     setPhotoPreview(URL.createObjectURL(croppedBlob));
     setNormalizedPhoto(croppedBlob);
     setPhotoState("ready");
