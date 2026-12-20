@@ -84,9 +84,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // next/font used to preload the Latin file of each font declared here; with the fonts self-hosted that is done by hand.
+// Geist and Geist Mono are left out: hardly any first screen uses them, and the browser still loads them when needed.
 const PRELOADED_FONTS = [
-  "geist-caa3a2e1cccd8315",
-  "geist-mono-797e433ab948586e",
   "poppins-c875c6f5d3e977ac", // 300
   "poppins-a218039a3287bcfd", // 400
   "poppins-8e6fa89aa22d24ec", // 500

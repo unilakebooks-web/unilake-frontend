@@ -17,7 +17,7 @@ import { getPublicHeroImages } from "@/app/actions/heroimage";
 import { fetchPublicAnnouncements } from "@/app/actions/announcement";
 import { fetchPublicComics } from "@/app/actions/comic";
 import { fetchPublicCountries } from "@/app/actions/country";
-import { comicListHandover } from "@/components/home/comicListHandover";
+import { comicListHandover, isPageRefresh } from "@/components/home/comicListHandover";
 import { absoluteUrl, buildPageMetadata, getSiteSetting, BRAND_ALTERNATE_NAME, BRAND_NAME, SITE_URL } from "@/lib/seo";
 
 /**
@@ -29,11 +29,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Rendered per request, like the other pages that show admin-managed content (see app/privacy/page.tsx): the
- * announcement banner, reviews, team, blogs and FAQs are loaded here, so a change in the admin panel shows
- * on the next visit and not after the next deploy.
+ * Built once and refreshed in the background at most every 60 seconds (like the team page), so visitors get a
+ * ready page without waiting for the backend, and a change in the admin panel shows within about a minute.
+ * A refresh that cannot load the books (the backend is down) fails on purpose below, which keeps the last good
+ * page. The build itself never fails for that reason.
  */
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function Home() {
   const setting = await getSiteSetting();
@@ -56,6 +57,8 @@ export default async function Home() {
     fetchPublicComics(),
     fetchPublicCountries(),
   ]);
+
+  if (comicsResult.status === "rejected" && isPageRefresh()) throw new Error("Could not refresh the home page");
 
   const reviews = reviewsResult.status === "fulfilled" ? reviewsResult.value : [];
   const members = teamResult.status === "fulfilled" ? teamResult.value : [];

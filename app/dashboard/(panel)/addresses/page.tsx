@@ -103,6 +103,13 @@ export default function AddressesPage() {
           onEdit={(target) => setModalState({ open: true, mode: "edit", target })}
           onDelete={(target) => setDeleteTarget(target)}
           onSetDefault={handleSetDefault}
+          busyId={
+            setDefaultMutation.isPending
+              ? setDefaultMutation.variables
+              : deleteMutation.isPending
+                ? deleteMutation.variables
+                : null
+          }
           onAddFirst={() => setModalState({ open: true, mode: "create", target: null })}
         />
       )}

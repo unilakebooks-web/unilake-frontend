@@ -247,6 +247,9 @@ export default function StoryCard({ comic }: StoryCardProps) {
         alt=""
         fill
         sizes="(max-width: 640px) 100vw, 380px"
+        // Measured as the largest picture on the catalogue's first screen, so it is not held back. One small file
+        // shared by every card.
+        loading="eager"
         className="pointer-events-none select-none z-20"
       />
 

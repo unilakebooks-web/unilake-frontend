@@ -54,7 +54,8 @@ export async function getPublicHeroImages(): Promise<HeroImage[]> {
   const baseURL = process.env.NEXT_PUBLIC_AUTH_URL || "http://localhost:8080";
   try {
     const res = await fetch(`${baseURL}/api/public/hero-images`, {
-      cache: "no-store", // Always fetch the latest active images
+      // No cache option on purpose: the home page sets how old these may be, and "no-store" would force it to be
+      // rebuilt on every visit.
       // A bare fetch has no limit of its own; without this a stuck backend would hold up the whole home page.
       signal: SERVER_REQUEST_TIMEOUT ? AbortSignal.timeout(SERVER_REQUEST_TIMEOUT) : undefined,
     });
