@@ -235,6 +235,7 @@ export default function ComicPersonalizeForm({ comic, onSuccess }: ComicPersonal
       await updateSession(sessionId, {
         childName,
         age: parseInt(formData.age, 10),
+        ...(formData.birthMonth && { birthMonth: formData.birthMonth }),
         pronounKey: formData.gender === "Boy" ? "HE" : "SHE",
         notificationEmail: formData.email,
       });

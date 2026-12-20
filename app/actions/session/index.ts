@@ -23,6 +23,7 @@ export async function updateSession(
   payload: {
     childName?: string;
     age?: number;
+    birthMonth?: string;
     pronounKey?: string;
     notificationEmail?: string;
     coverType?: "HARDCOVER" | "SOFTCOVER";

@@ -70,6 +70,8 @@ export interface SessionSnapshot {
   childName: string | null;
   pronounKey: PronounKey | null;
   age: number | null;
+  /** Optional: an older backend sends none. */
+  birthMonth?: string | null;
   notificationEmail: string | null;
   /** True when the address, phone and email were left empty because the viewer is not the signed-in owner. Optional: an older backend sends none. */
   detailsHidden?: boolean;
