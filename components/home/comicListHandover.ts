@@ -23,11 +23,3 @@ export function comicListHandover(
   }
   return dehydrate(queryClient);
 }
-
-/**
- * True when a cached page is being refreshed by the production server (not during the build or in development).
- * The pages that hand over this list throw then if it failed to load, so the last good copy stays.
- */
-export function isPageRefresh(): boolean {
-  return process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build";
-}

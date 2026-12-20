@@ -20,6 +20,12 @@ export async function fetchPublicCustomerReviews(): Promise<CustomerReview[]> {
   }
 }
 
+/** Same list, but a failed call throws, so a cached page or the screen can keep what it already has. */
+export async function fetchPublicCustomerReviewsOrThrow(): Promise<CustomerReview[]> {
+  const { data } = await api.get<CustomerReview[]>("/api/public/customer-reviews");
+  return data || [];
+}
+
 /**
  * Active Google reviews, newest first.
  *
@@ -72,6 +78,12 @@ export async function fetchPublicHowItWorks(): Promise<HowItWorks | null> {
   }
 }
 
+/** Same call, but a failure throws (see fetchPublicCustomerReviewsOrThrow). */
+export async function fetchPublicHowItWorksOrThrow(): Promise<HowItWorks | null> {
+  const { data } = await api.get<HowItWorks | null>("/api/public/how-it-works");
+  return data;
+}
+
 export async function fetchPublicFaqs(placement: FaqPlacement): Promise<Faq[]> {
   try {
     const { data } = await api.get<Faq[]>(`/api/public/faqs?placement=${placement}`);
@@ -79,6 +91,12 @@ export async function fetchPublicFaqs(placement: FaqPlacement): Promise<Faq[]> {
   } catch {
     return [];
   }
+}
+
+/** Same list, but a failed call throws (see fetchPublicCustomerReviewsOrThrow). */
+export async function fetchPublicFaqsOrThrow(placement: FaqPlacement): Promise<Faq[]> {
+  const { data } = await api.get<Faq[]>(`/api/public/faqs?placement=${placement}`);
+  return data || [];
 }
 
 export async function fetchPublicBlogs(): Promise<BlogListItem[]> {
@@ -115,6 +133,12 @@ export async function fetchPublicSiteSetting(): Promise<SiteSetting | null> {
   } catch {
     return null;
   }
+}
+
+/** Same row, but a failed call throws; null then only means that nothing is saved. */
+export async function fetchPublicSiteSettingOrThrow(): Promise<SiteSetting | null> {
+  const { data } = await api.get<SiteSetting | null>("/api/public/site-settings");
+  return data;
 }
 
 /**

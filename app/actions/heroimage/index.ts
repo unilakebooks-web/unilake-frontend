@@ -46,27 +46,30 @@ export async function deleteHeroImage(id: string): Promise<void> {
   await api.delete(`/api/admin/hero-images/${id}`);
 }
 
+/** Same images, but a failed call throws, so that a refresh of the cached home page can keep the last good one. */
+export async function getPublicHeroImagesOrThrow(): Promise<HeroImage[]> {
+  const baseURL = process.env.NEXT_PUBLIC_AUTH_URL || "http://localhost:8080";
+  const res = await fetch(`${baseURL}/api/public/hero-images`, {
+    // No cache option on purpose: the home page sets how old these may be, and "no-store" would force it to be
+    // rebuilt on every visit.
+    // A bare fetch has no limit of its own; without this a stuck backend would hold up the whole home page.
+    signal: SERVER_REQUEST_TIMEOUT ? AbortSignal.timeout(SERVER_REQUEST_TIMEOUT) : undefined,
+  });
+  if (!res.ok) throw new Error(`Hero images request failed with status ${res.status}`);
+  const json = await res.json();
+  if (json.success && Array.isArray(json.data)) {
+    return json.data;
+  }
+  throw new Error("Unexpected hero images response");
+}
+
 /**
  * Fetches only active hero slide images for the public homepage.
- * Uses a bare fetch because it does not require admin authentication.
+ * Uses a bare fetch because it does not require admin authentication. Returns [] on failure.
  */
 export async function getPublicHeroImages(): Promise<HeroImage[]> {
-  const baseURL = process.env.NEXT_PUBLIC_AUTH_URL || "http://localhost:8080";
   try {
-    const res = await fetch(`${baseURL}/api/public/hero-images`, {
-      // No cache option on purpose: the home page sets how old these may be, and "no-store" would force it to be
-      // rebuilt on every visit.
-      // A bare fetch has no limit of its own; without this a stuck backend would hold up the whole home page.
-      signal: SERVER_REQUEST_TIMEOUT ? AbortSignal.timeout(SERVER_REQUEST_TIMEOUT) : undefined,
-    });
-    if (!res.ok) {
-      return [];
-    }
-    const json = await res.json();
-    if (json.success && Array.isArray(json.data)) {
-      return json.data;
-    }
-    return [];
+    return await getPublicHeroImagesOrThrow();
   } catch (err: any) {
     if (err?.cause?.code !== "ECONNREFUSED" && err?.code !== "ECONNREFUSED") {
       console.error("Error fetching public hero images:", err);
