@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { cancellationRecheckMs } from "@/lib/orderCancelled";
 import { changeNotificationEmail } from "@/app/actions/order";
 import type { ChangeNotificationEmailInput } from "@/app/types/order";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -43,6 +44,13 @@ export function useUserOrders() {
   return useQuery({
     queryKey: ["user-orders"],
     queryFn: fetchUserOrders,
+    // Looks again while a cancelled order's refund is not settled.
+    refetchInterval: (query) => {
+      const waits = (query.state.data ?? [])
+        .map((order) => cancellationRecheckMs(order.cancellation?.refund))
+        .filter((ms) => ms !== false);
+      return waits.length ? Math.min(...waits) : false;
+    },
   });
 }
 
@@ -51,6 +59,7 @@ export function useUserOrder(orderId: string) {
     queryKey: ["user-order", orderId],
     queryFn: () => fetchUserOrder(orderId),
     enabled: !!orderId,
+    refetchInterval: (query) => cancellationRecheckMs(query.state.data?.cancellation?.refund),
   });
 }
 

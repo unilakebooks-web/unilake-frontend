@@ -108,7 +108,7 @@ export function OrderDetailCards({ order }: { order: UserOrderDetail }) {
             )}
             <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
               <div>
-                <dt className="text-gray-500">{statusCode === "AWAITING_PAYMENT" ? "Amount due" : "Total paid"}</dt>
+                <dt className="text-gray-500">{statusCode === "AWAITING_PAYMENT" ? "Amount due" : order.cancellation ? "Amount you paid" : "Total paid"}</dt>
                 <dd className="font-bold text-gray-900">
                   {formatPrice(order.amount, order.currency)}
                 </dd>
@@ -134,6 +134,21 @@ export function OrderDetailCards({ order }: { order: UserOrderDetail }) {
                 <div>
                   <dt className="text-gray-500">Courier</dt>
                   <dd className="font-semibold text-gray-900">{order.courierName}</dd>
+                </div>
+              )}
+              {order.trackingUrl && (
+                <div>
+                  <dt className="text-gray-500">Tracking</dt>
+                  <dd>
+                    <a
+                      href={order.trackingUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-[#914A8C] underline"
+                    >
+                      Track your parcel
+                    </a>
+                  </dd>
                 </div>
               )}
             </dl>

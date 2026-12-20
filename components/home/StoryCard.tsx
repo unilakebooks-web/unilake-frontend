@@ -7,7 +7,7 @@ import { PublicComicListItem } from "@/app/types/comic";
 import { CoverType } from "@/app/types/comic";
 import { useCountryStore } from "@/stores/useCountryStore";
 import { hankenGrotesk, poppins, protestStrike } from "@/app/fonts";
-import { resolveMrp } from "@/lib/utils";
+import { EAGER_CARD_COUNT, resolveMrp } from "@/lib/utils";
 import { formatAgeRange } from "@/lib/comicTags";
 import ComicQuickViewModal from "@/components/home/ComicQuickViewModal";
 import { toImageUrl } from "@/lib/imageUrl";
@@ -33,9 +33,14 @@ const subscribeNothing = () => () => {};
 
 interface StoryCardProps {
   comic: PublicComicListItem;
+  /** Position in a list that opens the page, so its first pictures are not held back. Omit further down a page. */
+  position?: number;
 }
 
-export default function StoryCard({ comic }: StoryCardProps) {
+export default function StoryCard({ comic, position }: StoryCardProps) {
+  // The first row is on screen at once; the first card's pictures are the largest things there.
+  const loading = position !== undefined && position < EAGER_CARD_COUNT ? "eager" : "lazy";
+  const fetchPriority = position === 0 ? "high" : undefined;
   // A click anywhere on the card opens the quick-view popup, except Personalise,
   // which goes straight to /comic/[id]. "Read more" opens the popup too and is
   // the keyboard path to it - the card itself is not focusable, since a
@@ -203,9 +208,10 @@ export default function StoryCard({ comic }: StoryCardProps) {
             // The box is ~76% of a card that is at most 380px wide.
             sizes="(max-width: 640px) 80vw, 300px"
             className="object-cover"
-            // Eager, not preload: the cards can now come with the page's HTML, and a preload per card would compete
-            // in the page head with the home page's main picture.
-            loading="eager"
+            // Never preloaded: the cards can come with the page's HTML, and a preload per card would compete in the
+            // page head with the main picture.
+            loading={loading}
+            fetchPriority={fetchPriority}
           />
 
           {/* Sunk into the board: a dark inner shadow on every edge, so the
@@ -247,9 +253,10 @@ export default function StoryCard({ comic }: StoryCardProps) {
         alt=""
         fill
         sizes="(max-width: 640px) 100vw, 380px"
-        // Measured as the largest picture on the catalogue's first screen, so it is not held back. One small file
-        // shared by every card.
-        loading="eager"
+        // Measured as the largest picture on the catalogue's first screen, so it is not held back there. One small
+        // file shared by every card.
+        loading={loading}
+        fetchPriority={fetchPriority}
         className="pointer-events-none select-none z-20"
       />
 

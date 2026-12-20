@@ -1,3 +1,4 @@
+import type { CancellationRefund } from "./session";
 export type OrderStatus =
   | "CREATED"
   | "PAID"
@@ -336,6 +337,20 @@ export interface AdminOrderDetail {
 
   webhookEvents: WebhookEvent[];
 
+  /**
+   * Payments made in a replaced payment window, each refunded by the backend.
+   * ⚠️ From the backend's order.service.ts; `undefined` from an older backend.
+   */
+  replacedPaymentRefunds?: {
+    id: string;
+    /** A failed one an admin closed as settled another way. */
+    closedAt: string | null;
+    razorpayPaymentId: string;
+    amount: string;
+    currency: string;
+    status: "REQUESTED" | "PENDING" | "PROCESSED" | "FAILED";
+  }[];
+
   /** Absent when the backend predates address edits: treat as "no history, not editable". */
   addressEditable?: { editable: boolean; reason: string | null };
   addressHistory?: AddressChange[];
@@ -471,6 +486,8 @@ export interface UserOrderRow {
   shipmentIssue?: ShipmentIssue | null;
   /** `undefined` from an older backend. */
   refund?: CustomerRefund | null;
+  /** A cancelled, paid order: where its money stands. `undefined` from an older backend. */
+  cancellation?: { refund: CancellationRefund } | null;
   createdAt: string;
   /** Automatic data deletion; `undefined` (a backend that predates it) is read as false. */
   photoDeleted?: boolean;
@@ -496,6 +513,8 @@ export interface UserOrderDetail {
   publicStatus: PublicOrderStatus;
   shipmentIssue?: ShipmentIssue | null;
   refund?: CustomerRefund | null;
+  /** As on the order list row. */
+  cancellation?: { refund: CancellationRefund } | null;
   shipping: {
     name: string | null;
     line1: string | null;
@@ -509,6 +528,8 @@ export interface UserOrderDetail {
   pdfDownloadUrl: string | null;
   pdfDownloadExpiry: string | null;
   courierName: string | null;
+  /** `undefined` from an older backend. */
+  trackingUrl?: string | null;
   createdAt: string;
   updatedAt: string;
   /** Automatic data deletion; `undefined` (a backend that predates it) is read as false. */

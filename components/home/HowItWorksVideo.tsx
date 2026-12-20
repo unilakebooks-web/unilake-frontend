@@ -5,9 +5,10 @@ import { getImageProps } from "next/image";
 import { toImageUrl } from "@/lib/imageUrl";
 import { VideoSeekBar } from "@/components/shared/VideoSeekBar";
 import { useVideoPlayback } from "@/hooks/useVideoPlayback";
+import { useNearViewport } from "@/hooks/useNearViewport";
 import { playOrFallBackToMuted } from "@/lib/videoPlay";
 
-// The preview picture is the first thing the page paints. The stored file is several hundred kilobytes, so it is
+// The preview picture is the first thing /how_it_work paints. The stored file is several hundred kilobytes, so it is
 // requested through the image optimiser (and the site's cached image domain) instead of as the original.
 // Anything that is not a plain picture file keeps its own address. A <video> poster is a plain address, so
 // getImageProps is used only to build that optimiser address; 414 is the box width, and the address it returns is
@@ -22,13 +23,20 @@ function optimisedPoster(url?: string): string | undefined {
   return getImageProps({ src: source, alt: "", width: POSTER_WIDTH, height: POSTER_WIDTH }).props.src;
 }
 
-export function HowItWorksVideo({ videoUrl, posterUrl, posterAlt }: { videoUrl?: string | null; posterUrl?: string; posterAlt?: string | null }) {
+export function HowItWorksVideo({ videoUrl, posterUrl, posterAlt, deferPoster }: {
+  videoUrl?: string | null;
+  posterUrl?: string;
+  posterAlt?: string | null;
+  /** For a video further down a page: the preview picture waits until the visitor is near it. */
+  deferPoster?: boolean;
+}) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   // Sound is on: the visitor's click on play is what starts the video.
   const [isMuted, setIsMuted] = useState(false);
 
   useVideoPlayback(videoRef, videoUrl);
+  const isNear = useNearViewport(videoRef);
 
   if (!videoUrl) return null;
 
@@ -70,11 +78,11 @@ export function HowItWorksVideo({ videoUrl, posterUrl, posterAlt }: { videoUrl?:
           <video
             ref={videoRef}
             src={videoUrl}
-            poster={optimisedPoster(posterUrl)}
+            poster={!deferPoster || isNear ? optimisedPoster(posterUrl) : undefined}
             aria-label={posterAlt || undefined}
             muted={isMuted}
             playsInline
-            preload="metadata"
+            preload={isNear ? "metadata" : "none"}
             className="w-full h-full object-cover"
             onPlay={() => setIsPlaying(true)}
             onPause={() => setIsPlaying(false)}

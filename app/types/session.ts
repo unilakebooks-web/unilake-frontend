@@ -63,6 +63,9 @@ export interface SessionPage {
   variants: Variant[];
 }
 
+/** "sending" is not settled yet: the screen keeps looking. */
+export type CancellationRefund = "sent" | "sending" | "delayed" | "settled";
+
 export interface SessionSnapshot {
   id: string;
   comicId: string;
@@ -70,6 +73,8 @@ export interface SessionSnapshot {
   childName: string | null;
   pronounKey: PronounKey | null;
   age: number | null;
+  /** Optional: an older backend sends none. */
+  birthMonth?: string | null;
   notificationEmail: string | null;
   /** True when the address, phone and email were left empty because the viewer is not the signed-in owner. Optional: an older backend sends none. */
   detailsHidden?: boolean;
@@ -107,6 +112,14 @@ export interface SessionSnapshot {
   pages: SessionPage[];
   /** The coupon applied to this session's unpaid order, if any. */
   coupon: AppliedCoupon | null;
+  /**
+   * Set when the order was cancelled, with where its money stands. Anyone but the owner and staff
+   * gets it without `refund`.
+   * ⚠️ Both fields come from the backend's session.service.ts. Optional: an older backend sends neither.
+   */
+  cancellation?: { refund?: CancellationRefund } | null;
+  /** Payments made in a replaced payment window that are being sent back. */
+  refundedPaymentIds?: string[];
 }
 
 export interface CreateSessionResponse {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { SessionSnapshot } from "@/app/types/session";
 import { confirmPayment, initiateCheckout } from "@/app/actions/session";
@@ -17,7 +18,8 @@ const CONFIRM_ON_DISMISS_WAIT_MS = 3_000;
 interface PaymentButtonProps {
   sessionId: string;
   snapshot: SessionSnapshot;
-  onPaymentComplete: () => void;
+  /** `paymentId` is the payment just made, so the next screen can tell what happened to it. */
+  onPaymentComplete: (paymentId: string) => void;
   onPaymentDismissed: (status: string) => void;
   /**
    * Coupon to send with checkout: undefined = none involved (no body, as before),
@@ -86,7 +88,7 @@ export default function PaymentButton({
         handler: function (response: any) {
           // Payment succeeded on Razorpay's end
           console.log("Razorpay payment success:", response.razorpay_payment_id);
-          onPaymentComplete();
+          onPaymentComplete(response.razorpay_payment_id);
         },
         modal: {
           ondismiss: async function () {
@@ -166,18 +168,14 @@ export default function PaymentButton({
         )}
       </button>
       
-      <div className="mt-4 flex items-center gap-2 text-xs text-gray-400 font-medium">
-        <LockIcon /> Secure payment powered by Razorpay
-      </div>
+      {/* Razorpay's own badge, from https://badges.razorpay.com/badge-light.png. Do not redraw or recolour it. */}
+      <Image
+        src="/assets/razorpay-badge-light.png"
+        alt="Payments powered by Razorpay"
+        width={113}
+        height={45}
+        className="mt-4"
+      />
     </div>
-  );
-}
-
-function LockIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-    </svg>
   );
 }

@@ -191,3 +191,21 @@ export function formatAdminDate(value: string | number | Date | null | undefined
     year: "numeric",
   });
 }
+
+/**
+ * Customer date, "1 Dec 2026", the style of the order pages. Read in India time, so the server and the
+ * browser show the same day.
+ */
+export function formatDisplayDate(value: string): string {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Kolkata",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).formatToParts(new Date(value));
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value;
+  return `${part("day")} ${part("month")} ${part("year")}`;
+}
+
+/** Cards that open a list are on screen at once, so this many of their pictures load without waiting. */
+export const EAGER_CARD_COUNT = 3;

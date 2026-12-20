@@ -91,7 +91,8 @@ export default function PreviewViewer({
   // PAID is the brief hop before the webhook flips to GENERATING_PAID. Showing
   // the bar from PAID means a customer arriving from their orders page sees
   // progress straight away rather than a book of blank placeholders.
-  const isGeneratingPaid = status === "GENERATING_PAID" || status === "PAID";
+  // Nothing is being made for a cancelled order, whatever its status still reads (the admin view shows it too).
+  const isGeneratingPaid = (status === "GENERATING_PAID" || status === "PAID") && !snapshot.cancellation;
 
   const coverUrl = snapshot.comic.coverThumbnailUrls?.[0];
 

@@ -4,13 +4,16 @@ import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import api from "@/app/lib/axios";
 import { confirmPayment } from "@/app/actions/session";
-import { SessionSnapshot } from "@/app/types/session";
+import { CancellationRefund, SessionSnapshot } from "@/app/types/session";
 import { useRouter } from "next/navigation";
 import { chauPhilomeneOne } from "@/app/fonts";
+import { ORDER_CANCELLED_TITLE, orderCancelledMessage, cancellationRecheckMs } from "@/lib/orderCancelled";
 import { Button } from "@/components/ui/button";
 
 interface VerifyingPaymentOverlayProps {
   sessionId: string;
+  /** The payment just made, when the payment window reported it. */
+  paymentId?: string | null;
 }
 
 /** Gap between polls. Fast enough not to feel broken right after paying. */
@@ -24,9 +27,13 @@ const CONFIRM_EVERY_POLLS = 3;
 /** The help address our emails give (SUPPORT_EMAIL in the backend's notification.service.ts): keep the two in step. */
 const SUPPORT_EMAIL = "support@unilakekids.com";
 
-export default function VerifyingPaymentOverlay({ sessionId }: VerifyingPaymentOverlayProps) {
+export default function VerifyingPaymentOverlay({ sessionId, paymentId }: VerifyingPaymentOverlayProps) {
   const router = useRouter();
-  const [status, setStatus] = useState<"verifying" | "slow" | "timeout" | "failed">("verifying");
+  const [status, setStatus] = useState<
+    "verifying" | "slow" | "timeout" | "failed" | "cancelled" | "sentBack"
+  >("verifying");
+  // Only read once the order is known to be cancelled.
+  const [refund, setRefund] = useState<CancellationRefund | undefined>();
   // Bumped by "Check again" to restart the loop. It is the ONLY piece of state in
   // this effect's deps - see the note below.
   const [restartKey, setRestartKey] = useState(0);
@@ -42,6 +49,9 @@ export default function VerifyingPaymentOverlay({ sessionId }: VerifyingPaymentO
     let isActive = true;
     let timerId: ReturnType<typeof setTimeout> | null = null;
     let polls = 0;
+    // Once the order is known to be cancelled, only the refund's state is still watched: the
+    // "slow" and "timeout" screens must never replace the cancellation.
+    let cancelled = false;
 
     const poll = async () => {
       if (!isActive) return;
@@ -52,7 +62,7 @@ export default function VerifyingPaymentOverlay({ sessionId }: VerifyingPaymentO
         // the customer waiting. A failure here only means "ask again next time".
         // Not awaited: a slow answer must not hold back the status checks (and so the time budget); the next
         // status check sees the order paid.
-        if (polls % CONFIRM_EVERY_POLLS === 0) {
+        if (!cancelled && polls % CONFIRM_EVERY_POLLS === 0) {
           void confirmPayment(sessionId).catch(() => undefined);
         }
 
@@ -62,6 +72,22 @@ export default function VerifyingPaymentOverlay({ sessionId }: VerifyingPaymentO
         if (!isActive) return;
 
         const s = snapshot.status;
+
+        // Before the status checks: a cancelled order's session can still read PAID.
+        if (snapshot.cancellation) {
+          cancelled = true;
+          setRefund(snapshot.cancellation.refund);
+          setStatus("cancelled");
+          const again = cancellationRecheckMs(snapshot.cancellation.refund);
+          if (again) timerId = setTimeout(poll, again);
+          return;
+        }
+        // This payment was made in a replaced window: it is going back, and the order is not paid by it.
+        // Only while the order is still unpaid: another payment may have paid it.
+        if (s === "AWAITING_PAYMENT" && paymentId && snapshot.refundedPaymentIds?.includes(paymentId)) {
+          setStatus("sentBack");
+          return;
+        }
 
         // Every paid page failed to generate. The money WAS taken - never phrase
         // this to the user as a failed payment.
@@ -83,6 +109,12 @@ export default function VerifyingPaymentOverlay({ sessionId }: VerifyingPaymentO
         // A network blip spends a poll and keeps trying. Only the server moves this
         // session (the webhook, or its own check with the payment provider), so
         // there is nothing else to do here.
+      }
+
+      // A blip while watching a cancelled order's refund: look again, change nothing.
+      if (cancelled) {
+        timerId = setTimeout(poll, POLL_INTERVAL_MS);
+        return;
       }
 
       polls += 1;
@@ -109,7 +141,7 @@ export default function VerifyingPaymentOverlay({ sessionId }: VerifyingPaymentO
     // `status` is deliberately NOT a dep: this effect writes it, and reading it back
     // here is what created the feedback loop. `restartKey` is the one intentional
     // re-entry point.
-  }, [sessionId, router, restartKey]);
+  }, [sessionId, paymentId, router, restartKey]);
 
   const handleRestartPoll = () => {
     setStatus("verifying");
@@ -118,7 +150,32 @@ export default function VerifyingPaymentOverlay({ sessionId }: VerifyingPaymentO
 
   return (
     <div className="fixed inset-0 bg-[#fcf9f2]/95 backdrop-blur-sm z-50 flex flex-col items-center justify-center p-6 text-center">
-      {status === "failed" ? (
+      {status === "cancelled" || status === "sentBack" ? (
+        <div className="max-w-md flex flex-col items-center" role="alert">
+          <h2 className={`${chauPhilomeneOne.className} text-3xl text-[#3F3C95] mb-4`}>
+            {status === "cancelled" ? ORDER_CANCELLED_TITLE : "Your payment is being refunded"}
+          </h2>
+          <p className="text-gray-600 mb-8">
+            {status === "cancelled"
+              ? orderCancelledMessage(refund)
+              : "That payment was made in an earlier payment window, so we are refunding it in full. Your order is not paid yet. Reload the page to pay the current price."}
+          </p>
+          <div className="flex flex-wrap justify-center gap-4">
+            <Button onClick={() => window.location.href = `mailto:${SUPPORT_EMAIL}`} variant="outline" className="rounded-full border-2 border-[#3F3C95] text-[#3F3C95] h-12 px-6">
+              Contact Support
+            </Button>
+            {status === "cancelled" ? (
+              <Button onClick={() => router.push("/")} className="bg-[#3F3C95] text-white hover:bg-[#3F3C95]/90 rounded-full h-12 px-6">
+                Return Home
+              </Button>
+            ) : (
+              <Button onClick={() => window.location.reload()} className="bg-[#3F3C95] text-white hover:bg-[#3F3C95]/90 rounded-full h-12 px-6">
+                Reload Page
+              </Button>
+            )}
+          </div>
+        </div>
+      ) : status === "failed" ? (
         <div className="max-w-md flex flex-col items-center">
           <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mb-6">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

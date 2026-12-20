@@ -28,7 +28,7 @@ export function CloseRefundDialog({
   onClose,
 }: {
   orderId: string;
-  refund: Refund;
+  refund: Pick<Refund, "id" | "amount" | "currency">;
   onClose: () => void;
 }) {
   const { mutateAsync, isPending } = useCloseFailedRefund(orderId);

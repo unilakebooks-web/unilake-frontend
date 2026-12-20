@@ -39,7 +39,7 @@ const CATEGORIES: Record<AttentionKey, { title: string; help: string }> = {
   },
   latePayment: {
     title: "Check this payment",
-    help: "Money arrived on an unpaid order, or twice on one order. Check it in Razorpay.",
+    help: "Money arrived on an unpaid order, or twice on one order. The order page says whether it is refunded automatically.",
   },
   paidAfterDeletion: {
     title: "Paid after deletion",
@@ -58,7 +58,7 @@ const REFUND_CATEGORIES: Record<RefundAttentionKey, { title: string; help: strin
   },
   refundMissing: {
     title: "Refund missing",
-    help: "Cancelled and not paid back in full, or a refund failed. Open the order and refund it, or mark the failed refund as needing no further action.",
+    help: "Cancelled and not paid back in full, or a refund failed. Open the order and refund it, or mark the failed refund as needing no further action. A failed refund of a replaced payment is refunded in Razorpay and then leaves this list.",
   },
   refundWaiting: {
     title: "Refund waiting for Razorpay",

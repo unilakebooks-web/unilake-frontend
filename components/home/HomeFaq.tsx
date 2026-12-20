@@ -106,7 +106,6 @@ export default function HomeFaq({ faqs }: HomeFaqProps) {
             alt=""
             width={328}
             height={381}
-            priority
             className="
               w-[120px]
               sm:w-[175px]
