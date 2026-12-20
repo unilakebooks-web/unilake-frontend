@@ -39,5 +39,7 @@ export const frutiger = localFont({
   ],
   variable: "--font-frutiger",
   display: "swap",
+  // Only the checkout panel and the print bar use it, so no page fetches it before it is needed.
+  preload: false,
   fallback: ["Arial", "sans-serif"],
 });

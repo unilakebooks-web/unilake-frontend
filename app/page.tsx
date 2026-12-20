@@ -3,20 +3,26 @@ import { HydrationBoundary } from "@tanstack/react-query";
 import HomeHeaderSection from "@/components/home/HomeHeaderSection";
 import Hero from "@/components/home/Hero";
 import ChooseStory from "@/components/home/ChooseStory";
-import HappyCustomers from "@/components/home/HappyCustomers";
 import GoogleReviews from "@/components/home/GoogleReviews";
-import OurTeam from "@/components/home/OurTeam";
-import HomeFaq from "@/components/home/HomeFaq";
-import LatestBlogs from "@/components/home/LatestBlogs";
+import { LiveHappyCustomers, LiveHomeFaq, LiveLatestBlogs, LiveOurTeam } from "@/components/home/LiveSections";
 import FeedbackForm from "@/components/home/FaqFeedback";
 import Footer from "@/components/home/Footer";
 import JsonLd from "@/components/seo/JsonLd";
 
-import { fetchPublicCustomerReviews, fetchPublicTeamMembers, fetchPublicHowItWorks, fetchPublicFaqs, fetchPublicBlogs } from "@/app/actions/public";
-import { getPublicHeroImages } from "@/app/actions/heroimage";
-import { fetchPublicAnnouncements } from "@/app/actions/announcement";
+import {
+  fetchPublicCustomerReviewsOrThrow,
+  fetchPublicTeamMembersOrThrow,
+  fetchPublicHowItWorksOrThrow,
+  fetchPublicFaqsOrThrow,
+  fetchPublicBlogsOrThrow,
+  fetchPublicSiteSettingOrThrow,
+  fetchPublicPageSeo,
+} from "@/app/actions/public";
+import { getPublicHeroImagesOrThrow } from "@/app/actions/heroimage";
+import { fetchPublicAnnouncementsOrThrow } from "@/app/actions/announcement";
 import { fetchPublicComics } from "@/app/actions/comic";
 import { fetchPublicCountries } from "@/app/actions/country";
+import { isPageRefresh, keepLastGoodPage } from "@/lib/pageRefresh";
 import { comicListHandover } from "@/components/home/comicListHandover";
 import { absoluteUrl, buildPageMetadata, getSiteSetting, BRAND_ALTERNATE_NAME, BRAND_NAME, SITE_URL } from "@/lib/seo";
 
@@ -29,14 +35,18 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Rendered per request, like the other pages that show admin-managed content (see app/privacy/page.tsx): the
- * announcement banner, reviews, team, blogs and FAQs are loaded here, so a change in the admin panel shows
- * on the next visit and not after the next deploy.
+ * Built once and refreshed in the background at most every 60 seconds (like the team page), so visitors get a
+ * ready page without waiting for the backend, and a change in the admin panel shows within about a minute.
+ * A refresh in which any content call fails is abandoned on purpose below, which keeps the last good page. The
+ * build itself never fails for that reason. Announcements, reviews, team, FAQs and blogs are also asked for
+ * again in the browser.
  */
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function Home() {
-  const setting = await getSiteSetting();
+  // The cached lookup answers null both for "nothing saved" and for a failure, so a refresh that got null asks
+  // again with a call that throws.
+  const setting = (await getSiteSetting()) ?? (isPageRefresh() ? await fetchPublicSiteSettingOrThrow() : null);
   // Only addresses the admin actually saved: the footer's built-in fallback links are not the brand's pages.
   const sameAs = [setting?.instagramUrl, setting?.facebookUrl, setting?.twitterUrl, setting?.youtubeUrl, setting?.linkedinUrl]
     .map((u) => u?.trim())
@@ -45,28 +55,32 @@ export default async function Home() {
   const contactEmail = setting?.email?.trim();
   const contactPhone = setting?.phone?.trim();
 
-  const [reviewsResult, teamResult, howItWorksResult, faqsResult, blogsResult, heroResult, announcementsResult, comicsResult, countriesResult] = await Promise.allSettled([
-    fetchPublicCustomerReviews(),
-    fetchPublicTeamMembers(),
-    fetchPublicHowItWorks(),
-    fetchPublicFaqs("HOME"),
-    fetchPublicBlogs(),
-    getPublicHeroImages(),
-    fetchPublicAnnouncements(),
+  const results = await Promise.allSettled([
+    fetchPublicCustomerReviewsOrThrow(),
+    fetchPublicTeamMembersOrThrow(),
+    fetchPublicHowItWorksOrThrow(),
+    fetchPublicFaqsOrThrow("HOME"),
+    fetchPublicBlogsOrThrow(),
+    getPublicHeroImagesOrThrow(),
+    fetchPublicAnnouncementsOrThrow(),
     fetchPublicComics(),
     fetchPublicCountries(),
   ]);
+  const [reviewsResult, teamResult, howItWorksResult, faqsResult, blogsResult, heroResult, announcementsResult, comicsResult, countriesResult] = results;
+
+  // The last call only checks: the page's title and description swallow a failure and would show the fixed text.
+  await keepLastGoodPage(results, fetchPublicPageSeo);
 
   const reviews = reviewsResult.status === "fulfilled" ? reviewsResult.value : [];
   const members = teamResult.status === "fulfilled" ? teamResult.value : [];
   const howItWorksData = howItWorksResult.status === "fulfilled" ? howItWorksResult.value : null;
   const homeFaqs = faqsResult.status === "fulfilled" ? faqsResult.value : [];
   const blogs = blogsResult.status === "fulfilled" ? blogsResult.value : [];
-  // Never rejects (it returns [] on failure); undefined only if it somehow did, and Hero then fetches for itself.
+  // Undefined only if the call failed, which happens during the build or in development: Hero then tries itself.
   const heroSlides = heroResult.status === "fulfilled" ? heroResult.value : undefined;
   // Loaded here so the banner is in the first HTML: fetched in the browser it arrived a moment after the page
-  // and pushed the header down, so a click aimed at a nav link missed it. The function returns [] both for "none"
-  // and for a failed request, so only a non-empty list is trusted; otherwise the banner loads itself as before.
+  // and pushed the header down, so a click aimed at a nav link missed it. Only a non-empty list is handed over;
+  // otherwise the banner loads itself as before.
   const loadedAnnouncements = announcementsResult.status === "fulfilled" ? announcementsResult.value : [];
   const announcements = loadedAnnouncements.length > 0 ? loadedAnnouncements : undefined;
 
@@ -118,13 +132,13 @@ export default async function Home() {
         <Hero heroImages={heroSlides} />
         < ChooseStory howItWorks={howItWorksData} />
       </HydrationBoundary>
-      {reviews.length > 0 && <HappyCustomers reviews={reviews} />}
+      <LiveHappyCustomers reviews={reviews} />
       <GoogleReviews />
-      {members.length > 0 && <OurTeam members={members} />}
+      <LiveOurTeam members={members} />
       
-      <HomeFaq faqs={homeFaqs} />
+      <LiveHomeFaq faqs={homeFaqs} />
       <FeedbackForm />
-      <LatestBlogs blogs={blogs} />
+      <LiveLatestBlogs blogs={blogs} />
       <Footer />
 
     </main>

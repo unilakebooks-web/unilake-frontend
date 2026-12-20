@@ -1,5 +1,5 @@
 import { useRouter } from "next/navigation";
-import { MoreHorizontal, Edit, Globe, EyeOff, FileArchive, Trash2 } from "lucide-react";
+import { MoreHorizontal, Edit, Globe, EyeOff, FileArchive, Trash2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -36,7 +36,7 @@ export function ComicRowActions({ comicId, status, orderSessionsCount, deleteEli
   const retired = deleteEligibility?.kind === "retired";
   const deleteBlocked = deleteEligibility ? !deleteEligibility.canDelete : orderSessionsCount > 0;
   const blockedReason = deleteEligibility?.reason ?? DELETE_BLOCKED_REASON;
-  const { mutateAsync: updateStatus } = useUpdateComicStatus();
+  const { mutateAsync: updateStatus, isPending } = useUpdateComicStatus();
 
   const handleStatusChange = async (newStatus: ComicStatus) => {
     try {
@@ -49,8 +49,8 @@ export function ComicRowActions({ comicId, status, orderSessionsCount, deleteEli
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="h-8 w-8 p-0 rounded-lg hover:bg-neutral-100 flex items-center justify-center outline-none">
-        <MoreHorizontal className="h-4 w-4 text-neutral-600" />
+      <DropdownMenuTrigger disabled={isPending} className="h-8 w-8 p-0 rounded-lg hover:bg-neutral-100 flex items-center justify-center outline-none">
+        {isPending ? <Loader2 className="h-4 w-4 text-neutral-600 animate-spin" /> : <MoreHorizontal className="h-4 w-4 text-neutral-600" />}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48 rounded-xl p-1 bg-white border border-neutral-100 shadow-xl">
         <DropdownMenuItem 
