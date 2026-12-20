@@ -17,13 +17,14 @@ import {
  * components/personalize/NewPhotoForm.tsx so both pages stay in sync.
  */
 export const PHOTO_EXAMPLES_IMAGE = {
-  src: "/assets/home_page/personalize_page_image.jpeg",
+  src: "/assets/home_page/photo_examples.jpeg",
   width: 1546,
   height: 958,
   alt:
     "Photo examples. Good: a smiling child, a happy child, and a detailed close-up of a child's face. " +
+    "Also good: a group photo, where you choose your child. " +
     "Bad: a child wearing a hat and sunglasses, a child making a scrunched-up face, " +
-    "a child standing far away in a field, and a group photo with multiple faces.",
+    "and a child standing far away in a field.",
 };
 
 /**
@@ -36,7 +37,7 @@ const PHOTO_RULES = [
   { text: "Make sure the child’s full face is clearly visible." },
   { text: "No hats, sunglasses, hands or objects should obstruct the face." },
   { text: "Avoid funny/distorted expressions and blurry photos.", important: true },
-  { text: "No group photos or distant shots." },
+  { text: "Group photos are fine if your child’s face is clear. Avoid distant shots." },
 ];
 
 function PhotoRules({

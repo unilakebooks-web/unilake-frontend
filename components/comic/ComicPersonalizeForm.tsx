@@ -19,7 +19,7 @@ import { chauPhilomeneOne, hankenGrotesk } from "@/app/fonts";
 import { PublicComicDetail } from "@/app/types/comic";
 import { Check, CloudUpload, Lock, Loader2, X } from "lucide-react";
 import Link from "next/link";
-import { useDropzone } from "react-dropzone";
+import { useDropzone, type FileRejection } from "react-dropzone";
 import Image from "next/image";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
@@ -29,10 +29,11 @@ import {
   getPhotoUploadUrl,
   confirmPhoto,
 } from "@/app/actions/session";
-import { uploadToR2 } from "@/app/lib/r2-upload";
 import { saveSession } from "@/app/lib/session-storage";
-import { normalizePhoto } from "@/app/lib/photo-normalize";
-import { checkPhoto, warmUpFaceDetector } from "@/app/lib/photo-validate";
+import { normalizePhoto, PHOTO_FILE_TYPES, rejectedPhotoMessage } from "@/app/lib/photo-normalize";
+import { warmUpFaceDetector } from "@/app/lib/photo-validate";
+import { getErrorCode } from "@/lib/utils";
+import { NO_CONNECTION_MESSAGE, uploadToR2 } from "@/app/lib/r2-upload";
 import ImageCropModal from "./ImageCropModal";
 import { PhotoGuidelinesButton } from "./PhotoGuidelines";
 import { MAX_NAME_LENGTH } from "@/lib/dialogueTokens";
@@ -91,9 +92,17 @@ export default function ComicPersonalizeForm({ comic, onSuccess }: ComicPersonal
     "July", "August", "September", "October", "November", "December"
   ];
 
-  const onDrop = useCallback(async (acceptedFiles: File[]) => {
+  const onDrop = useCallback(async (acceptedFiles: File[], rejections: FileRejection[]) => {
     const file = acceptedFiles[0];
-    if (!file) return;
+    const fileCount = acceptedFiles.length + rejections.length;
+    if (!file || fileCount > 1) {
+      // A photo already chosen stays; only the reason the new one was not taken is shown.
+      if (fileCount) {
+        setPhotoError(rejectedPhotoMessage(fileCount));
+        if (!normalizedPhoto) setPhotoState("rejected");
+      }
+      return;
+    }
 
     warmUpFaceDetector();
 
@@ -118,41 +127,17 @@ export default function ComicPersonalizeForm({ comic, onSuccess }: ComicPersonal
           : "We couldn't read that photo. Please try a different one."
       );
     }
-  }, [photoPreview]);
+  }, [photoPreview, normalizedPhoto]);
 
-  const handleCropConfirm = async (croppedBlob: Blob) => {
+  // The crop window has already found and checked the face, so its picture is used as it is.
+  const handleCropConfirm = (croppedBlob: Blob) => {
     setCropModalOpen(false);
-    setPhotoState("checking");
+    if (rawImageUrl) URL.revokeObjectURL(rawImageUrl);
+    setRawImageUrl(null);
+    setPhotoError(null);
     setPhotoPreview(URL.createObjectURL(croppedBlob));
-
-    try {
-      const check = await checkPhoto(croppedBlob);
-
-      if (!check.passed) {
-        setPhotoState("rejected");
-        setPhotoError(
-          check.blockReason === "multiple_faces"
-            ? "We found more than one face. Please use a photo of just your child."
-            : "We couldn't find a face in that photo. Please try a clearer one."
-        );
-        return;
-      }
-
-      if (check.warnings.length > 0) {
-        console.info("Photo quality warnings (not blocking):", check.warnings);
-      }
-
-      setNormalizedPhoto(croppedBlob);
-      setPhotoState("ready");
-    } catch (err) {
-      console.error("Photo check failed:", err);
-      setPhotoState("rejected");
-      setPhotoError(
-        err instanceof Error && err.message
-          ? err.message
-          : "We couldn't read that photo. Please try a different one."
-      );
-    }
+    setNormalizedPhoto(croppedBlob);
+    setPhotoState("ready");
   };
 
   const handleCropCancel = () => {
@@ -166,13 +151,7 @@ export default function ComicPersonalizeForm({ comic, onSuccess }: ComicPersonal
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
-    accept: {
-      "image/jpeg": [".jpg", ".jpeg"],
-      "image/png": [".png"],
-      "image/webp": [".webp"],
-      "image/heic": [".heic"],
-      "image/heif": [".heif"],
-    },
+    accept: PHOTO_FILE_TYPES,
     maxFiles: 1,
   });
 
@@ -275,7 +254,11 @@ export default function ComicPersonalizeForm({ comic, onSuccess }: ComicPersonal
     } catch (error) {
       console.error(error);
       const message = (error as { message?: string } | null)?.message;
-      toast.error(message || "An error occurred during personalization. Please try again.");
+      toast.error(
+        getErrorCode(error) === "ERR_NETWORK"
+          ? NO_CONNECTION_MESSAGE
+          : message || "An error occurred during personalization. Please try again.",
+      );
       setIsLoading(false);
       setLoadingStep("");
     }
@@ -473,7 +456,7 @@ export default function ComicPersonalizeForm({ comic, onSuccess }: ComicPersonal
             </div>
             <div className="text-center">
               <p className="text-[#333333] font-medium">Upload Child&apos;s photo *</p>
-              <p className="text-sm text-gray-500 mt-1">1 face per photo</p>
+              <p className="text-sm text-gray-500 mt-1">Your child&apos;s face should be clear</p>
             </div>
           </>
         )}
@@ -481,7 +464,7 @@ export default function ComicPersonalizeForm({ comic, onSuccess }: ComicPersonal
 
       {/* Only hard blocks surface here. Quality warnings are advisory and stay silent. */}
       {photoError ? (
-        <p className="text-sm text-red-600 mt-2 mb-6 text-center">{photoError}</p>
+        <p role="alert" className="text-sm text-red-600 mt-2 mb-6 text-center">{photoError}</p>
       ) : (
         <div className="mb-6" />
       )}
