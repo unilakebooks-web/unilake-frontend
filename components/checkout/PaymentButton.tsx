@@ -17,7 +17,8 @@ const CONFIRM_ON_DISMISS_WAIT_MS = 3_000;
 interface PaymentButtonProps {
   sessionId: string;
   snapshot: SessionSnapshot;
-  onPaymentComplete: () => void;
+  /** `paymentId` is the payment just made, so the next screen can tell what happened to it. */
+  onPaymentComplete: (paymentId: string) => void;
   onPaymentDismissed: (status: string) => void;
   /**
    * Coupon to send with checkout: undefined = none involved (no body, as before),
@@ -86,7 +87,7 @@ export default function PaymentButton({
         handler: function (response: any) {
           // Payment succeeded on Razorpay's end
           console.log("Razorpay payment success:", response.razorpay_payment_id);
-          onPaymentComplete();
+          onPaymentComplete(response.razorpay_payment_id);
         },
         modal: {
           ondismiss: async function () {

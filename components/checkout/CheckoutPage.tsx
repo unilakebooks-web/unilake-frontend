@@ -33,6 +33,8 @@ interface CheckoutPageProps {
 export default function CheckoutPage({ sessionId, initialSnapshot }: CheckoutPageProps) {
   const [snapshot, setSnapshot] = useState<SessionSnapshot>(initialSnapshot);
   const [isVerifying, setIsVerifying] = useState(false);
+  // The payment made on this visit, if the payment window reported one.
+  const [paidPaymentId, setPaidPaymentId] = useState<string | null>(null);
   const [paymentStatus, setPaymentStatus] = useState<string | null>(null);
   const [loginDismissed, setLoginDismissed] = useState(false);
   // Set when linking the order to the account failed; "Try again" clears it and bumps the counter.
@@ -202,7 +204,8 @@ export default function CheckoutPage({ sessionId, initialSnapshot }: CheckoutPag
     }
   };
 
-  const handlePaymentComplete = () => {
+  const handlePaymentComplete = (paymentId: string) => {
+    setPaidPaymentId(paymentId);
     setIsVerifying(true);
   };
 
@@ -335,6 +338,13 @@ export default function CheckoutPage({ sessionId, initialSnapshot }: CheckoutPag
               onCouponRejected={handleCouponRejected}
             />
             
+            {!!snapshot.refundedPaymentIds?.length && (
+              <div role="alert" className="p-4 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-sm font-medium">
+                A payment made in an earlier payment window is being refunded to you in full. It did not pay
+                for this order. We have emailed you the details.
+              </div>
+            )}
+
             {paymentStatus === "AWAITING_PAYMENT" && (
               <div className="p-4 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-sm font-medium">
                 Payment was not completed. You can try again when you&apos;re
@@ -347,7 +357,7 @@ export default function CheckoutPage({ sessionId, initialSnapshot }: CheckoutPag
 
       <Footer />
 
-      {isVerifying && <VerifyingPaymentOverlay sessionId={sessionId} />}
+      {isVerifying && <VerifyingPaymentOverlay sessionId={sessionId} paymentId={paidPaymentId} />}
 
       {/* No callbackPath: returning to this page is exactly what we want. */}
       <LoginModal

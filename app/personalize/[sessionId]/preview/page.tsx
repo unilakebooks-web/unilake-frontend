@@ -15,6 +15,7 @@ import { clearSession, isValidSessionId, consumeShowPreloader, getSessionBySessi
 import { useAuth } from "@/app/hooks/useAuth";
 import { isStaff } from "@/app/types/auth";
 import { SUPPORT_EMAIL } from "@/lib/dataDeletion";
+import { ORDER_CANCELLED_TITLE, orderCancelledMessage } from "@/lib/orderCancelled";
 import { PrivacyPolicyLink } from "@/components/shared/PrivacyPolicyLink";
 import { comicHref } from "@/lib/comicUrl";
 
@@ -136,6 +137,7 @@ export default function PreviewPage({
     isExpired ||
     !!snapshot?.filesDeleted ||
     !!snapshot?.paidAfterDeletion ||
+    !!snapshot?.cancellation ||
     hasNoPreviewPages ||
     status === "FAILED" ||
     (!isLoading && !snapshot);
@@ -242,6 +244,20 @@ export default function PreviewPage({
     // book's files are only deleted after delivery, except one paid after the deletion (`paidAfterDeletion`).
     // An unpaid deleted session is already `isExpired`. A flag from an older backend is undefined: false.
     const adminNote = adminView ? " Admin view: the customer sees this same message." : "";
+
+    // A cancelled order has no book being made, whatever its session still reads. The admin view
+    // keeps the pages.
+    if (snapshot.cancellation && !adminView) {
+      return (
+        <PreviewErrorState
+          title={ORDER_CANCELLED_TITLE}
+          message={orderCancelledMessage(snapshot.cancellation.refunded)}
+          note={`Write to ${SUPPORT_EMAIL}.`}
+          actionLabel="Start Again"
+          onAction={handleStartAgain}
+        />
+      );
+    }
     if (snapshot.paidAfterDeletion && (snapshot.photoDeleted || snapshot.filesDeleted)) {
       return (
         <PreviewErrorState

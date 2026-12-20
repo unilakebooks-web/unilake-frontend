@@ -89,6 +89,8 @@ export function useSessionPreview(sessionId: string | null) {
     // socket is down and there is still something left to stream.
     refetchInterval: (query) => {
       const polledStatus = query.state.data?.status;
+      // Nothing more is being made for a cancelled order, though its status may still read paid.
+      if (query.state.data?.cancellation) return false;
       
       // PAID is a brief hop before the webhook flips the session to
       // GENERATING_PAID - poll fast so the progress bar appears promptly.

@@ -107,6 +107,13 @@ export interface SessionSnapshot {
   pages: SessionPage[];
   /** The coupon applied to this session's unpaid order, if any. */
   coupon: AppliedCoupon | null;
+  /**
+   * Set when the order was cancelled; `refunded` is true once all of the money is on its way back.
+   * ⚠️ Both fields come from the backend's session.service.ts. Optional: an older backend sends neither.
+   */
+  cancellation?: { refunded: boolean } | null;
+  /** Payments made in a replaced payment window that are being sent back. */
+  refundedPaymentIds?: string[];
 }
 
 export interface CreateSessionResponse {

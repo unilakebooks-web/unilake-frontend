@@ -5,7 +5,7 @@ import type { AdminOrderDetail } from "@/app/types/order";
  * Shown when a payment arrived for an order that is still unpaid here, or when a paid order
  * received a second payment. Both can happen when the customer changed their coupon (a new
  * Razorpay order was made for the new amount) and paid on the earlier one as well. The
- * payment is real, so someone must follow it up.
+ * backend refunds the earlier payment by itself; someone should still see that it went through.
  */
 export function SupersededPaymentNotice({ order }: { order: AdminOrderDetail }) {
   const captured = order.webhookEvents.filter((event) => event.eventType === "payment.captured").length;
@@ -29,8 +29,8 @@ export function SupersededPaymentNotice({ order }: { order: AdminOrderDetail }) 
           {order.status === "CREATED"
             ? "The customer changed their coupon, so the order moved to a new payment of a different amount, and they paid on the earlier one. "
             : "This can happen when the customer changed their coupon and then paid on both the earlier and the new payment. "}
-          Check the payments in Razorpay, then refund the extra one or contact the customer. The
-          payment details are in the event log below.
+          The extra payment is refunded automatically. Check in Razorpay that the refund went
+          through before doing anything by hand. The payment details are in the event log below.
         </p>
       </div>
     </div>
