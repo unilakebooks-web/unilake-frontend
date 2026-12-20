@@ -509,6 +509,8 @@ export interface UserOrderDetail {
   pdfDownloadUrl: string | null;
   pdfDownloadExpiry: string | null;
   courierName: string | null;
+  /** `undefined` from an older backend. */
+  trackingUrl?: string | null;
   createdAt: string;
   updatedAt: string;
   /** Automatic data deletion; `undefined` (a backend that predates it) is read as false. */
