@@ -46,12 +46,15 @@ export function ShipmentSection({ order }: { order: AdminOrderDetail }) {
   // button whose preconditions don't hold would just produce a guaranteed 409, so
   // each action is gated on the same conditions the server checks.
   const phaseADone = !!shipment.shiprocketOrderId && !!shipment.shiprocketShipmentId;
-  const canGenerateAwb = status === "READY_TO_SHIP" && phaseADone && !shipment.awbNumber;
+  // While a cancellation is unfinished the server refuses every step that moves the order on.
+  const cancelPending = !!order.cancellation?.requestedAt && status !== "CANCELLED";
+  const canGenerateAwb =
+    status === "READY_TO_SHIP" && phaseADone && !shipment.awbNumber && !cancelPending;
   // An AWB or a courier outcome means the parcel got past booking: retrying would
   // mark it ready to ship again, so the server refuses.
   const courierEnded =
     status === "SHIPROCKET_FAILED" && (!!order.courierOutcome || !!shipment.awbNumber);
-  const canRetry = status === "SHIPROCKET_FAILED" && !courierEnded;
+  const canRetry = status === "SHIPROCKET_FAILED" && !courierEnded && !cancelPending;
   // A cancelled or lost parcel can still turn up: then staff must not be told to refund.
   const deliveredAfterAll = shipment.trackingStatus?.trim().toUpperCase() === "DELIVERED";
   const canGetLabel =
@@ -109,6 +112,9 @@ export function ShipmentSection({ order }: { order: AdminOrderDetail }) {
   // Shown when no action is available, so the page explains itself rather than
   // presenting a dead button.
   const idleExplanation = (() => {
+    if (cancelPending && !canGetLabel && !canRefreshTracking) {
+      return "A cancellation of this order has started. Shipment steps are on hold.";
+    }
     if (order.canRetryPdf || courierEnded || canGenerateAwb || canRetry || canGetLabel || canRefreshTracking) return null;
     switch (status) {
       case "CREATED":
@@ -218,7 +224,7 @@ export function ShipmentSection({ order }: { order: AdminOrderDetail }) {
           <p className="text-sm text-neutral-600">
             {deliveredAfterAll
               ? "It reported a problem earlier. Confirm with the customer or Shiprocket before any refund."
-              : "It was cancelled, returned or lost. See the tracking status above, then refund the customer by hand or contact Shiprocket."}{" "}
+              : "It was cancelled, returned or lost. See the tracking status above, then cancel or refund the order, or contact Shiprocket."}{" "}
             Retrying the Shiprocket registration is turned off.
           </p>
         </div>

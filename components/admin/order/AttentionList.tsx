@@ -6,7 +6,12 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useOrdersNeedingAttention, useRerunPaidSteps } from "@/hooks/useOrders";
-import type { AttentionKey, AttentionOrder } from "@/app/types/order";
+import type {
+  AttentionKey,
+  AttentionOrder,
+  RefundAttentionKey,
+  RefundAttentionOrder,
+} from "@/app/types/order";
 import { formatPrice, getErrorMessage } from "@/lib/utils";
 import { OrderStatusBadge } from "./OrderStatusBadge";
 import { RetryPdfButton } from "./RetryPdfButton";
@@ -39,6 +44,33 @@ const CATEGORIES: Record<AttentionKey, { title: string; help: string }> = {
   paidAfterDeletion: {
     title: "Paid after deletion",
     help: "Paid after the photo and pages were deleted, so no book can be made. Refund or ask for a new photo.",
+  },
+};
+
+const REFUND_CATEGORIES: Record<RefundAttentionKey, { title: string; help: string }> = {
+  cancelUnfinished: {
+    title: "Cancellation not finished",
+    help: "A cancellation started and did not finish. Open the order and cancel it again.",
+  },
+  courierBookingLive: {
+    title: "Courier booking still live",
+    help: "The order is cancelled but its courier booking could not be cancelled. Cancel it in the Shiprocket panel.",
+  },
+  refundMissing: {
+    title: "Refund missing",
+    help: "Cancelled and not paid back in full, or a refund failed. Open the order and refund it, or mark the failed refund as needing no further action.",
+  },
+  refundWaiting: {
+    title: "Refund waiting for Razorpay",
+    help: "Razorpay has not confirmed the request. It is sent again automatically; check it in Razorpay if it stays here.",
+  },
+  outsideRefund: {
+    title: "Refunded in Razorpay",
+    help: "Refunded outside this admin panel. Check that the order needs nothing more.",
+  },
+  disputeOpen: {
+    title: "Payment disputed",
+    help: "The customer's bank disputes the payment. Answer it in the Razorpay dashboard.",
   },
 };
 
@@ -89,6 +121,26 @@ function Row({ kind, order }: { kind: AttentionKey; order: AttentionOrder }) {
   );
 }
 
+function RefundRow({ order }: { order: RefundAttentionOrder }) {
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-3 p-4 bg-white/70 backdrop-blur-sm rounded-2xl border border-[#914A8C]/15">
+      <div className="min-w-0">
+        <Link
+          href={`/admin/orders/${order.id}`}
+          className="font-bold text-neutral-900 hover:text-[#914A8C] break-words"
+        >
+          {order.comicTitle}
+        </Link>
+        <p className="text-sm text-neutral-500">
+          {format(new Date(order.createdAt), "d MMM yyyy")} · {formatPrice(order.amount, order.currency)} · refunded{" "}
+          {formatPrice(order.refundedAmount, order.currency)} · {order.id.slice(0, 8)}
+        </p>
+      </div>
+      <OrderStatusBadge status={order.status} />
+    </li>
+  );
+}
+
 export function AttentionList() {
   const { data, isLoading, error, refetch } = useOrdersNeedingAttention();
 
@@ -105,13 +157,32 @@ export function AttentionList() {
     );
   }
 
-  const categories = (data ?? []).filter((category) => category.total > 0);
-  if (categories.length === 0) {
+  const categories = (data?.categories ?? []).filter((category) => category.total > 0);
+  const refundCategories = (data?.refundCategories ?? []).filter((category) => category.total > 0);
+  if (categories.length === 0 && refundCategories.length === 0) {
     return <p className="text-sm text-neutral-500">No orders are stuck.</p>;
   }
 
   return (
     <div className="space-y-6">
+      {refundCategories.map((category) => (
+        <section key={category.key} className="space-y-2">
+          <h2 className="font-bold text-neutral-900">
+            {REFUND_CATEGORIES[category.key].title} ({category.total})
+          </h2>
+          <p className="text-sm text-neutral-500">{REFUND_CATEGORIES[category.key].help}</p>
+          <ul className="space-y-2">
+            {category.orders.map((order) => (
+              <RefundRow key={order.id} order={order} />
+            ))}
+          </ul>
+          {category.total > category.orders.length && (
+            <p className="text-sm text-neutral-500">
+              Showing the newest {category.orders.length} of {category.total}.
+            </p>
+          )}
+        </section>
+      ))}
       {categories.map((category) => (
         <section key={category.key} className="space-y-2">
           <h2 className="font-bold text-neutral-900">

@@ -88,6 +88,18 @@ export function OrderListTable({ orders }: { orders: AdminOrderRow[] }) {
                 </td>
                 <td className="px-6 py-3">
                   <OrderStatusBadge status={order.status} courierOutcome={order.courierOutcome} courierDelivered={order.courierDelivered} />
+                  {order.cancelPending && (
+                    <span className="mt-1 block text-xs font-semibold text-red-700">
+                      Cancellation not finished
+                    </span>
+                  )}
+                  {order.refundState && order.refundState !== "NONE" && (
+                    <span className="mt-1 block text-xs font-semibold text-amber-800">
+                      {order.refundState === "FULL"
+                        ? "Refunded"
+                        : `Partly refunded (${order.currency} ${order.refundedAmount})`}
+                    </span>
+                  )}
                   {order.paidAfterDeletion && (
                     <span className="mt-1 block text-xs font-semibold text-red-700">
                       Paid after deletion
