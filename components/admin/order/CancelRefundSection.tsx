@@ -13,6 +13,7 @@ import { cn, getErrorMessage } from "@/lib/utils";
 import { CancelOrderDialog, tooSmallToRefund } from "./CancelOrderDialog";
 import { RefundOrderDialog } from "./RefundOrderDialog";
 import { CloseRefundDialog } from "./CloseRefundDialog";
+import { ManualRefundDialog } from "./ManualRefundDialog";
 
 const REFUND_STATUS: Record<RefundStatus, { label: string; className: string }> = {
   REQUESTED: { label: "Waiting for Razorpay", className: "bg-amber-100 text-amber-900 border-amber-300" },
@@ -25,6 +26,7 @@ const REFUND_SOURCE: Record<Refund["source"], string> = {
   ADMIN: "Admin panel",
   RAZORPAY: "Made in Razorpay",
   DISPUTE_LOST: "Lost dispute",
+  MANUAL: "Paid outside Razorpay",
 };
 
 // ⚠️ The open ones are those in which the backend (config/refunds.ts) refuses a refund.
@@ -103,6 +105,7 @@ export function CancelRefundSection({ order }: { order: AdminOrderDetail }) {
   const [cancelOpen, setCancelOpen] = useState(false);
   const [refundOpen, setRefundOpen] = useState(false);
   const [closing, setClosing] = useState<Refund | null>(null);
+  const [manualOpen, setManualOpen] = useState(false);
   // Sent only once, in the answer to the cancellation.
   const [couponNote, setCouponNote] = useState<string | null>(null);
 
@@ -118,6 +121,8 @@ export function CancelRefundSection({ order }: { order: AdminOrderDetail }) {
     cancellation.action === "refund" &&
     Number(refund.remaining) > 0 &&
     !tooSmallToRefund(refund.remaining, order.currency);
+  // No Razorpay minimum here, and an order not yet cancelled may have been paid back too.
+  const canRecord = isMaster && order.status !== "CREATED" && Number(refund.remaining) > 0;
   // One made at Razorpay does not block the rest.
   const refundInProgress = refund.history.some(
     (row) => (row.status === "REQUESTED" || row.status === "PENDING") && row.source !== "RAZORPAY"
@@ -127,12 +132,14 @@ export function CancelRefundSection({ order }: { order: AdminOrderDetail }) {
   if (
     !canCancel &&
     !canRefund &&
+    !canRecord &&
     !isCancelled &&
     !isPending &&
     !dispute &&
     refund.history.length === 0 &&
     !cancelOpen &&
-    !refundOpen
+    !refundOpen &&
+    !manualOpen
   ) {
     return null;
   }
@@ -264,7 +271,7 @@ export function CancelRefundSection({ order }: { order: AdminOrderDetail }) {
         <p className="text-sm text-neutral-500">{cancellation.blockedReason}</p>
       )}
 
-      {(canCancel || canRefund) && (
+      {(canCancel || canRefund || canRecord) && (
         <div className="flex flex-wrap items-center gap-3">
           {canCancel && (
             <Button
@@ -286,7 +293,18 @@ export function CancelRefundSection({ order }: { order: AdminOrderDetail }) {
               Refund
             </Button>
           )}
-          {canRefund && refundInProgress && (
+          {canRecord && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={refundInProgress || disputeOpen}
+              onClick={() => setManualOpen(true)}
+              className="rounded-xl border-neutral-300 font-semibold h-auto min-h-10 px-5 py-2 bg-white whitespace-normal"
+            >
+              Record refund paid elsewhere
+            </Button>
+          )}
+          {(canRefund || canRecord) && refundInProgress && (
             <p className="text-sm text-neutral-500">A refund is still in progress.</p>
           )}
         </div>
@@ -296,6 +314,7 @@ export function CancelRefundSection({ order }: { order: AdminOrderDetail }) {
         <CancelOrderDialog order={order} onClose={() => setCancelOpen(false)} onCouponNote={setCouponNote} />
       )}
       {refundOpen && <RefundOrderDialog order={order} onClose={() => setRefundOpen(false)} />}
+      {manualOpen && <ManualRefundDialog order={order} onClose={() => setManualOpen(false)} />}
       {closing && (
         <CloseRefundDialog orderId={order.id} refund={closing} onClose={() => setClosing(null)} />
       )}

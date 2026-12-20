@@ -42,7 +42,7 @@ export interface Refund {
   amount: string;
   currency: string;
   status: RefundStatus;
-  source: "ADMIN" | "RAZORPAY" | "DISPUTE_LOST";
+  source: "ADMIN" | "RAZORPAY" | "DISPUTE_LOST" | "MANUAL";
   reason: string | null;
   failureReason: string | null;
   razorpayRefundId: string | null;
@@ -100,6 +100,15 @@ export interface RefundOrderInput {
 export interface RefundOrderResponse {
   orderId: string;
   refund: Refund;
+}
+
+/** Money already paid back outside Razorpay. Same as manualRefundBodySchema in the backend. */
+export interface ManualRefundInput {
+  amount: string;
+  alreadyRefunded: string;
+  method: "BANK_TRANSFER" | "UPI" | "CASH";
+  reference?: string;
+  reason: string;
 }
 
 export type OrderSortBy = "createdAt" | "updatedAt";
