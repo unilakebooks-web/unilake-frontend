@@ -61,6 +61,8 @@ export interface OrderCancellation {
   needsCourierConfirmation: boolean;
   /** Held by a cancellation that can no longer happen. */
   holdToRemove: boolean;
+  /** Cancelled, but the courier booking may still be live. */
+  courierBookingLive: boolean;
   requestedAt: string | null;
   cancelledAt: string | null;
   reason: string | null;
