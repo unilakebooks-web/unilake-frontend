@@ -3,9 +3,9 @@
  * schema. CONTACT is deliberately not here - contact details are structured
  * fields on SiteSetting and live under admin Settings, not Pages.
  */
-export type SitePageSlug = "PRIVACY" | "TERMS" | "REFUND" | "ABOUT";
+export type SitePageSlug = "PRIVACY" | "TERMS" | "REFUND" | "ABOUT" | "SHIPPING";
 
-export const SITE_PAGE_SLUGS: SitePageSlug[] = ["PRIVACY", "TERMS", "REFUND", "ABOUT"];
+export const SITE_PAGE_SLUGS: SitePageSlug[] = ["PRIVACY", "TERMS", "REFUND", "ABOUT", "SHIPPING"];
 
 /** Human labels for the admin UI and public page headings. */
 export const SITE_PAGE_LABELS: Record<SitePageSlug, string> = {
@@ -13,6 +13,7 @@ export const SITE_PAGE_LABELS: Record<SitePageSlug, string> = {
   TERMS: "Terms and Conditions",
   REFUND: "Refund Policy",
   ABOUT: "About Us",
+  SHIPPING: "Shipping and Delivery",
 };
 
 /** The public route each slug is served at. */
@@ -21,6 +22,7 @@ export const SITE_PAGE_ROUTES: Record<SitePageSlug, string> = {
   TERMS: "/terms",
   REFUND: "/refund",
   ABOUT: "/about",
+  SHIPPING: "/shipping",
 };
 
 /**

@@ -16,7 +16,7 @@ const PRIVATE_PATHS = [
 // Pages that stay reachable for customers but are kept out of search results, so that the site's main
 // results show only the pages that sell and explain the product. Same header approach as above; links
 // on them may still be followed.
-const NOT_FOR_SEARCH_PATHS = ["/privacy", "/terms", "/refund", "/contact", "/team"];
+const NOT_FOR_SEARCH_PATHS = ["/privacy", "/terms", "/refund", "/shipping", "/contact", "/team"];
 
 // The only places the image optimiser loads pictures from: the storage bucket's public address (the host every
 // stored picture address carries) and the site's own image domain when NEXT_PUBLIC_IMAGES_URL names one. Anything

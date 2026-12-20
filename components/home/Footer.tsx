@@ -257,6 +257,11 @@ export default function Footer() {
                     </Link>
                   </li>
                   <li>
+                    <Link href="/shipping" className="hover:text-white transition-colors duration-200">
+                      SHIPPING AND DELIVERY
+                    </Link>
+                  </li>
+                  <li>
                     <Link href="/contact" className="hover:text-white transition-colors duration-200">
                       CONTACT US
                     </Link>
