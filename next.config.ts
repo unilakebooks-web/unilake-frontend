@@ -16,7 +16,7 @@ const PRIVATE_PATHS = [
 // Pages that stay reachable for customers but are kept out of search results, so that the site's main
 // results show only the pages that sell and explain the product. Same header approach as above; links
 // on them may still be followed.
-const NOT_FOR_SEARCH_PATHS = ["/privacy", "/terms", "/refund", "/contact", "/team"];
+const NOT_FOR_SEARCH_PATHS = ["/privacy", "/terms", "/refund", "/shipping", "/contact", "/team"];
 
 // The only places the image optimiser loads pictures from: the storage bucket's public address (the host every
 // stored picture address carries) and the site's own image domain when NEXT_PUBLIC_IMAGES_URL names one. Anything
@@ -90,9 +90,10 @@ const UPLOAD_HOSTS = ["https://*.r2.cloudflarestorage.com"];
 // and blocks nothing. Collect those lines on a test run (checkout, photo upload, admin, blog, contact) and add the
 // missing hosts before the header is switched to enforcing. Scripts and styles allow inline code because a
 // per-request nonce would make every page dynamic and undo the cached pages. `wasm-unsafe-eval` is for the
-// photo check (MediaPipe WebAssembly files served from /mediapipe). Vercel Speed Insights needs no entry: in
-// production its script is served from this site under /_vercel/ (vercel.com/docs/analytics/package, read
-// 2026-12-17); only the development build loads it from va.vercel-scripts.com, which is left out on purpose.
+// photo check (MediaPipe WebAssembly files served from /mediapipe). Vercel Speed Insights and Web Analytics need no
+// entry: in production their scripts and reports use this site's own address (under /_vercel/ or a path the build
+// picks, (vercel.com/docs/analytics/package, read
+// 2026-12-17); only the development build loads them from va.vercel-scripts.com, which is left out on purpose.
 const CSP_REPORT_ONLY = [
   "default-src 'self'",
   [

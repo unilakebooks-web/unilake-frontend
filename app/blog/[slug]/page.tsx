@@ -6,6 +6,7 @@ import { loadBlog } from "@/components/blog/loadBlog";
 import BlogAuthor, { resolveBlogAuthor } from "@/components/blog/BlogAuthor";
 import ExploreOurBooks from "@/components/blog/ExploreOurBooks";
 import JsonLd from "@/components/seo/JsonLd";
+import ParentReviews from "@/components/reviews/ParentReviews";
 import { chauPhilomeneOne, hankenGrotesk } from "@/app/fonts";
 import Link from "next/link";
 import Image from "next/image";
@@ -245,6 +246,8 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
 
         <ExploreOurBooks comics={blog.featuredComics} />
       </article>
+
+      <ParentReviews />
 
       <Footer />
     </main>

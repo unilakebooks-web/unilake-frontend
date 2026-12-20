@@ -50,11 +50,10 @@ export default async function NewPhotoRoute({
     redirect(`/personalize/${sessionId}/preview`);
   }
 
-  // PREVIEW_READY only. Before that there is nothing to be dissatisfied with
-  // yet, and from AWAITING_PAYMENT onward the customer has committed - letting
-  // a hand-typed URL start a fresh unpaid session from there would strand the
-  // order they already have.
-  if (snapshot.status !== "PREVIEW_READY") {
+  // A finished preview, paid for or not. Before that there is nothing to be
+  // dissatisfied with yet, and after payment the customer has committed. From
+  // AWAITING_PAYMENT the unpaid order stays in My Orders.
+  if (snapshot.status !== "PREVIEW_READY" && snapshot.status !== "AWAITING_PAYMENT") {
     redirect(`/personalize/${sessionId}/preview`);
   }
 

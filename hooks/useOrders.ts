@@ -24,6 +24,7 @@ import {
   fetchOrderTracking,
   cancelOrder,
   refundOrder,
+  recordManualRefund,
   closeFailedRefund,
 } from "@/app/actions/order";
 import type {
@@ -31,6 +32,7 @@ import type {
   AdminOrdersFilters,
   CancelOrderInput,
   RefundOrderInput,
+  ManualRefundInput,
   ConfirmDimensionsInput,
   EditOrderAddressInput,
   MarkAddressSyncedInput,
@@ -138,6 +140,15 @@ export function useRefundOrder(orderId: string) {
   const invalidate = useOrderActionInvalidation(orderId);
   return useMutation({
     mutationFn: (input: RefundOrderInput) => refundOrder(orderId, input),
+    onSuccess: invalidate,
+    onError: invalidate,
+  });
+}
+
+export function useRecordManualRefund(orderId: string) {
+  const invalidate = useOrderActionInvalidation(orderId);
+  return useMutation({
+    mutationFn: (input: ManualRefundInput) => recordManualRefund(orderId, input),
     onSuccess: invalidate,
     onError: invalidate,
   });

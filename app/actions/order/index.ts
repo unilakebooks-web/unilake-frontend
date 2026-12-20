@@ -4,6 +4,7 @@ import type {
   CancelOrderResponse,
   OrderAttention,
   RefundOrderInput,
+  ManualRefundInput,
   RefundOrderResponse,
   ChangeNotificationEmailInput,
   ChangeNotificationEmailResponse,
@@ -120,6 +121,17 @@ export async function refundOrder(
 ): Promise<RefundOrderResponse> {
   const { data } = await api.post<RefundOrderResponse>(
     `/api/admin/orders/${orderId}/refund`,
+    input
+  );
+  return data;
+}
+
+export async function recordManualRefund(
+  orderId: string,
+  input: ManualRefundInput
+): Promise<RefundOrderResponse> {
+  const { data } = await api.post<RefundOrderResponse>(
+    `/api/admin/orders/${orderId}/manual-refund`,
     input
   );
   return data;

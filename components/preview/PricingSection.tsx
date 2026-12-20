@@ -93,9 +93,8 @@ interface PricingSectionProps {
   isCheckoutDisabled: boolean;
   onCheckout: () => void;
   /**
-   * Resuming an unpaid checkout (session at AWAITING_PAYMENT). The cover was
-   * chosen and priced when checkout began and the backend has locked it, so the
-   * other option is disabled and the button resumes payment instead.
+   * Resuming an unpaid checkout (session at AWAITING_PAYMENT). The cover can
+   * still be changed, and the button resumes payment.
    */
   locked?: boolean;
 }
@@ -154,20 +153,19 @@ export default function PricingSection({
   const renderOption = (format: CoverFormat, rule: typeof softcoverRule) => {
     const option = COVER_OPTIONS[format];
     const isSelected = selectedFormat === format;
-    // Locked: the chosen cover stays shown as selected; the other is inert.
-    const isDisabled = !rule || (locked && !isSelected);
+    const isDisabled = !rule;
 
     return (
       <button
         type="button"
-        onClick={() => !isDisabled && !locked && onSelectFormat(format)}
+        onClick={() => !isDisabled && onSelectFormat(format)}
         disabled={isDisabled}
         aria-pressed={isSelected}
         className={`${s.card} relative grid grid-cols-[auto_1fr] items-center w-full text-black transition-all ${
           isDisabled
             ? "opacity-50 cursor-not-allowed border border-gray-200"
             : isSelected
-              ? `${s.cardSelected} border-[#914BBC] bg-[#914BBC]/10 scale-[1.02] ${locked ? "cursor-default" : "cursor-pointer"}`
+              ? `${s.cardSelected} border-[#914BBC] bg-[#914BBC]/10 scale-[1.02] cursor-pointer`
               : "border border-black bg-white hover:border-gray-500 cursor-pointer"
         }`}
       >
@@ -235,7 +233,7 @@ export default function PricingSection({
 
       {locked && (
         <p className={`${s.choose} mt-1 text-center text-gray-500`}>
-          Cover was chosen at checkout
+          You can still change the cover before paying
         </p>
       )}
 

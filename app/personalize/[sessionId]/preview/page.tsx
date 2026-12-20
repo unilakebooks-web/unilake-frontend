@@ -18,6 +18,7 @@ import { SUPPORT_EMAIL } from "@/lib/dataDeletion";
 import { ORDER_CANCELLED_TITLE, orderCancelledMessage } from "@/lib/orderCancelled";
 import { PrivacyPolicyLink } from "@/components/shared/PrivacyPolicyLink";
 import { comicHref } from "@/lib/comicUrl";
+import ParentReviews from "@/components/reviews/ParentReviews";
 
 function PreviewErrorState({
   title,
@@ -415,6 +416,11 @@ export default function PreviewPage({
     );
   };
 
+  // Reviews to read while the preview is being made. Not once it is ready, and not on an error screen.
+  const isWaiting =
+    showPreloader ||
+    (!adminViewRequested && !preloaderInterrupted && (status === "PHOTO_UPLOADED" || status === "GENERATING_PREVIEW"));
+
   return (
     // #F9E3C8, matching ComicPreloader. This wrapper was #F1E0CA while the
     // preloader inside it was #F9E3C8, which drew a visible seam across the
@@ -429,6 +435,7 @@ export default function PreviewPage({
       <main className={`grow flex flex-col items-center justify-center ${showPreloader ? "" : "pt-[86px]"}`}>
         {renderBody()}
       </main>
+      {isWaiting && <ParentReviews />}
       <Footer />
     </div>
   );

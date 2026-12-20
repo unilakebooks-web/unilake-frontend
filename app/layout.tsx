@@ -17,6 +17,7 @@ import {
 } from "@/app/fonts";
 import { cn } from "@/lib/utils";
 import { SpeedInsightsReporter } from "@/components/shared/SpeedInsightsReporter";
+import { PageViewReporter } from "@/components/shared/PageViewReporter";
 import {
   getSiteSetting,
   firstNonEmpty,
@@ -120,6 +121,7 @@ export default function RootLayout({
         <NavigationProgress />
         <Toaster richColors position="top-right" />
         <SpeedInsightsReporter />
+        <PageViewReporter />
       </body>
     </html>
   );
