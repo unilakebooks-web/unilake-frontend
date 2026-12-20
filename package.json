@@ -44,7 +44,6 @@
     "react-dropzone": "^19.1.1",
     "react-easy-crop": "^6.2.3",
     "react-hook-form": "^7.83.0",
-    "react-image-crop": "^11.1.2",
     "react-konva": "^19.2.5",
     "recharts": "^3.8.0",
     "sanitize-html": "^2.19.0",

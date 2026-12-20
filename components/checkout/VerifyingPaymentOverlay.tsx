@@ -62,7 +62,7 @@ export default function VerifyingPaymentOverlay({ sessionId, paymentId }: Verify
         // the customer waiting. A failure here only means "ask again next time".
         // Not awaited: a slow answer must not hold back the status checks (and so the time budget); the next
         // status check sees the order paid.
-        if (polls % CONFIRM_EVERY_POLLS === 0) {
+        if (!cancelled && polls % CONFIRM_EVERY_POLLS === 0) {
           void confirmPayment(sessionId).catch(() => undefined);
         }
 
@@ -83,7 +83,8 @@ export default function VerifyingPaymentOverlay({ sessionId, paymentId }: Verify
           return;
         }
         // This payment was made in a replaced window: it is going back, and the order is not paid by it.
-        if (paymentId && snapshot.refundedPaymentIds?.includes(paymentId)) {
+        // Only while the order is still unpaid: another payment may have paid it.
+        if (s === "AWAITING_PAYMENT" && paymentId && snapshot.refundedPaymentIds?.includes(paymentId)) {
           setStatus("sentBack");
           return;
         }

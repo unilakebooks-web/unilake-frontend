@@ -7,7 +7,7 @@ import { PublicComicListItem } from "@/app/types/comic";
 import { CoverType } from "@/app/types/comic";
 import { useCountryStore } from "@/stores/useCountryStore";
 import { hankenGrotesk, poppins, protestStrike } from "@/app/fonts";
-import { resolveMrp } from "@/lib/utils";
+import { EAGER_CARD_COUNT, resolveMrp } from "@/lib/utils";
 import { formatAgeRange } from "@/lib/comicTags";
 import ComicQuickViewModal from "@/components/home/ComicQuickViewModal";
 import { toImageUrl } from "@/lib/imageUrl";
@@ -39,7 +39,7 @@ interface StoryCardProps {
 
 export default function StoryCard({ comic, position }: StoryCardProps) {
   // The first row is on screen at once; the first card's pictures are the largest things there.
-  const loading = position !== undefined && position < 3 ? "eager" : "lazy";
+  const loading = position !== undefined && position < EAGER_CARD_COUNT ? "eager" : "lazy";
   const fetchPriority = position === 0 ? "high" : undefined;
   // A click anywhere on the card opens the quick-view popup, except Personalise,
   // which goes straight to /comic/[id]. "Read more" opens the popup too and is

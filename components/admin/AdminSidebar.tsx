@@ -144,10 +144,10 @@ export function AdminSidebar() {
                     </SidebarMenuButton>
                     {unreadCount > 0 && (
                       <SidebarMenuBadge
-                        aria-label={`${unreadCount} new`}
                         className="bg-[#FFD54A] font-bold !text-[#914A8C]"
                       >
                         {unreadCount > 99 ? "99+" : unreadCount}
+                        <span className="sr-only"> new</span>
                       </SidebarMenuBadge>
                     )}
                   </SidebarMenuItem>

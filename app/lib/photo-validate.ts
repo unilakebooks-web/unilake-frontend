@@ -197,6 +197,6 @@ export async function checkPhoto(blob: Blob): Promise<PhotoCheck> {
   if (Math.abs(centreX - 0.5) > 0.25 || Math.abs(centreY - 0.5) > 0.25) {
     warnings.push("Try centring your child's face in the photo.");
   }
-  
+
   return { passed: true, warnings };
 }

@@ -206,3 +206,6 @@ export function formatDisplayDate(value: string): string {
   const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value;
   return `${part("day")} ${part("month")} ${part("year")}`;
 }
+
+/** Cards that open a list are on screen at once, so this many of their pictures load without waiting. */
+export const EAGER_CARD_COUNT = 3;

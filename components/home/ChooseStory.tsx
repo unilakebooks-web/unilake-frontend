@@ -238,6 +238,7 @@ export default function ChooseStory({ howItWorks }: ChooseStoryProps) {
                     videoUrl={howItWorks.videoUrl}
                     posterUrl={howItWorks.posterUrl ?? undefined}
                     posterAlt={howItWorks.posterAlt}
+                    deferPoster
                   />
                 </div>
 

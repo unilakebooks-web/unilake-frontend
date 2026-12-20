@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { chauPhilomeneOne, hankenGrotesk } from "@/app/fonts";
 import { BlogListItem } from "@/app/types/blog";
+import { EAGER_CARD_COUNT } from "@/lib/utils";
 
 /**
  * One blog post card on the purple tab-shaped background. Shared by the
@@ -96,7 +97,7 @@ export default function BlogCard({
               src={blog.coverImageUrl}
               alt={blog.coverImageAlt || blog.title}
               fill
-              loading={position !== undefined && position < 3 ? "eager" : "lazy"}
+              loading={position !== undefined && position < EAGER_CARD_COUNT ? "eager" : "lazy"}
               fetchPriority={position === 0 ? "high" : undefined}
               className="object-contain transition-transform duration-500 group-hover:scale-105"
               sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
