@@ -3,8 +3,12 @@ import type {
   AudienceCounts,
   Broadcast,
   BroadcastDetail,
+  BroadcastDraftAudience,
   BroadcastPayload,
   BroadcastPreview,
+  BroadcastSegments,
+  BroadcastSender,
+  BroadcastStats,
   BroadcastTestResult,
   MarketingConsent,
   NewsletterConfirmInfo,
@@ -114,6 +118,69 @@ export async function startBroadcast(
 export async function cancelBroadcast(id: string): Promise<BroadcastDetail> {
   const { data } = await api.post<BroadcastDetail>(
     `/api/admin/broadcasts/${id}/cancel`,
+  );
+  return data;
+}
+
+export async function fetchBroadcastSegments(
+  comicId: string | null,
+): Promise<BroadcastSegments> {
+  const { data } = await api.get<BroadcastSegments>(
+    "/api/admin/broadcasts/segments",
+    { params: comicId ? { comicId } : undefined },
+  );
+  return data;
+}
+
+export async function fetchBroadcastDraftAudience(
+  id: string,
+): Promise<BroadcastDraftAudience> {
+  const { data } = await api.get<BroadcastDraftAudience>(
+    `/api/admin/broadcasts/${id}/audience`,
+  );
+  return data;
+}
+
+export async function fetchBroadcastStats(id: string): Promise<BroadcastStats> {
+  const { data } = await api.get<BroadcastStats>(
+    `/api/admin/broadcasts/${id}/stats`,
+  );
+  return data;
+}
+
+export async function duplicateBroadcast(id: string): Promise<Broadcast> {
+  const { data } = await api.post<Broadcast>(
+    `/api/admin/broadcasts/${id}/duplicate`,
+  );
+  return data;
+}
+
+export async function scheduleBroadcast(
+  id: string,
+  scheduledAt: string,
+  confirmRecipientCount: number,
+): Promise<Broadcast> {
+  const { data } = await api.post<Broadcast>(
+    `/api/admin/broadcasts/${id}/schedule`,
+    { scheduledAt, confirmRecipientCount },
+  );
+  return data;
+}
+
+export async function fetchBroadcastSender(): Promise<BroadcastSender> {
+  const { data } = await api.get<BroadcastSender>(
+    "/api/admin/broadcasts/sender",
+  );
+  return data;
+}
+
+export async function saveBroadcastSender(payload: {
+  fromAddress: string;
+  fromName: string;
+}): Promise<BroadcastSender> {
+  const { data } = await api.put<BroadcastSender>(
+    "/api/admin/broadcasts/sender",
+    payload,
   );
   return data;
 }

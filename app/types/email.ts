@@ -53,8 +53,27 @@ export interface ReminderStatus {
   };
 }
 
-export type BroadcastStatus = "DRAFT" | "SENDING" | "SENT" | "CANCELLED";
+export type BroadcastStatus =
+  | "DRAFT"
+  | "SCHEDULED"
+  | "SENDING"
+  | "SENT"
+  | "CANCELLED";
 export type BroadcastAudience = "OPTED_IN_ONLY" | "OPTED_IN_AND_CUSTOMERS";
+
+/** Audience filters computed from existing data; see the segments answer for the exact counts. */
+export type BroadcastSegment =
+  | "CONFIRMED_SUBSCRIBERS"
+  | "CUSTOMERS"
+  | "PREVIEW_NOT_PAID"
+  | "BOUGHT_COMIC"
+  | "BIRTH_MONTH";
+
+export type BroadcastBlock =
+  | { type: "heading"; text: string }
+  | { type: "paragraph"; text: string }
+  | { type: "button"; text: string; url: string }
+  | { type: "image"; url: string; alt: string; linkUrl?: string };
 
 export interface Broadcast {
   id: string;
@@ -69,6 +88,15 @@ export interface Broadcast {
   sentCount: number;
   failedCount: number;
   createdByEmail: string;
+  /** The campaign name used in link tags, set by the server. */
+  slug: string | null;
+  /** Null on an old style broadcast (heading, message, button). */
+  blocks: BroadcastBlock[] | null;
+  headerImageUrl: string | null;
+  preheader: string | null;
+  segment: BroadcastSegment | null;
+  segmentComicId: string | null;
+  scheduledAt: string | null;
   sendStartedAt: string | null;
   finishedAt: string | null;
   createdAt: string;
@@ -78,13 +106,69 @@ export interface BroadcastDetail extends Broadcast {
   progress: { pending: number; claimed: number; sent: number; failed: number };
 }
 
+/** Create sends what it has; an update may send any of these (null clears the nullable ones). */
 export interface BroadcastPayload {
   subject: string;
-  heading: string;
-  message: string;
-  buttonText: string | null;
-  buttonUrl: string | null;
-  audience: BroadcastAudience;
+  blocks: BroadcastBlock[];
+  headerImageUrl?: string | null;
+  preheader?: string | null;
+  segment?: BroadcastSegment | null;
+  segmentComicId?: string | null;
+  audience?: BroadcastAudience;
+}
+
+/** What a campaign may send in a day and the email plan's limits. */
+export interface BroadcastCapacity {
+  dailyBudget: number;
+  reminderReserve: number;
+  dailyCapacity: number;
+  planName: string;
+  planDailyLimit: number;
+  planMonthlyLimit: number;
+  keepDays: number;
+}
+
+export interface BroadcastSegments {
+  segments: Record<BroadcastSegment, number | null>;
+  optedInOnly: number;
+  optedInAndCustomers: number;
+  capacity: BroadcastCapacity;
+}
+
+export type CapacityWarning =
+  | "MORE_THAN_ONE_DAY"
+  | "OVER_KEEP_LIMIT"
+  | "OVER_PLAN_LIMIT"
+  | "NO_ROOM";
+
+/** The exact count for one saved draft, right now, with the capacity warning. */
+export interface BroadcastDraftAudience {
+  count: number;
+  capacity: BroadcastCapacity;
+  daysToFinish: number;
+  warning: CapacityWarning | null;
+}
+
+export interface BroadcastStats {
+  recipientCount: number;
+  queued: number;
+  sent: number;
+  delivered: number;
+  bounced: number;
+  complained: number;
+  failed: number;
+  unsubscribedAfter: number;
+  clicks: number;
+  uniqueClickers: number;
+  links: { url: string; clicks: number }[];
+  opensTracked: false;
+}
+
+export interface BroadcastSender {
+  fromAddress: string;
+  fromName: string;
+  verifiedDomains: string[];
+  isDefault: boolean;
 }
 
 export interface AudienceCounts {
@@ -102,7 +186,12 @@ export interface MarketingConsent {
 
 export interface BroadcastPreview {
   subject: string;
+  /** A full document: shown in a frame at 640 px (desktop) or 375 px (phone). */
   html: string;
+  /** The plain text part. */
+  text: string;
+  fromName: string;
+  fromAddress: string;
 }
 
 export type BroadcastTestResult =

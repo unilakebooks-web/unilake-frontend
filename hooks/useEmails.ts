@@ -3,15 +3,22 @@ import {
   cancelBroadcast,
   createBroadcast,
   deleteBroadcast,
+  duplicateBroadcast,
   fetchAudienceCounts,
   fetchBroadcast,
+  fetchBroadcastDraftAudience,
   fetchBroadcastPreview,
+  fetchBroadcastSegments,
+  fetchBroadcastSender,
   fetchBroadcasts,
+  fetchBroadcastStats,
   fetchMarketingConsent,
   fetchReminderSettings,
   fetchReminderStatus,
   saveMarketingConsent,
+  saveBroadcastSender,
   saveReminderSettings,
+  scheduleBroadcast,
   sendBroadcastTest,
   startBroadcast,
   subscribeNewsletter,
@@ -86,6 +93,54 @@ export function useBroadcastPreview(id: string | null, enabled: boolean) {
   });
 }
 
+/** Exact counts for every audience choice; the comic is only needed for "bought this book". */
+export function useBroadcastSegments(comicId: string | null) {
+  return useQuery({
+    queryKey: ["admin-broadcast-segments", comicId],
+    queryFn: () => fetchBroadcastSegments(comicId),
+    staleTime: 0,
+  });
+}
+
+/** The exact count for a saved draft and the capacity warning; asked again each time it is opened. */
+export function useBroadcastDraftAudience(id: string | null, enabled: boolean) {
+  return useQuery({
+    queryKey: ["admin-broadcast-draft-audience", id],
+    queryFn: () => fetchBroadcastDraftAudience(id as string),
+    enabled: id !== null && enabled,
+    staleTime: 0,
+  });
+}
+
+/** Refreshes while the campaign is going out, so the numbers move and provider events show up. */
+export function useBroadcastStats(id: string | null, live: boolean) {
+  return useQuery({
+    queryKey: ["admin-broadcast-stats", id],
+    queryFn: () => fetchBroadcastStats(id as string),
+    enabled: id !== null,
+    staleTime: 0,
+    refetchInterval: live ? BROADCAST_PROGRESS_REFRESH_MS : false,
+  });
+}
+
+export function useBroadcastSender() {
+  return useQuery({
+    queryKey: ["admin-broadcast-sender"],
+    queryFn: fetchBroadcastSender,
+  });
+}
+
+export function useSaveBroadcastSender() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: saveBroadcastSender,
+    onSuccess: (data) => {
+      queryClient.setQueryData(["admin-broadcast-sender"], data);
+      queryClient.invalidateQueries({ queryKey: ["admin-broadcast-preview"] });
+    },
+  });
+}
+
 function useInvalidateBroadcasts() {
   const queryClient = useQueryClient();
   return () => {
@@ -93,6 +148,11 @@ function useInvalidateBroadcasts() {
     queryClient.invalidateQueries({ queryKey: ["admin-broadcast"] });
     queryClient.invalidateQueries({ queryKey: ["admin-broadcast-preview"] });
     queryClient.invalidateQueries({ queryKey: ["admin-broadcast-audience"] });
+    queryClient.invalidateQueries({ queryKey: ["admin-broadcast-segments"] });
+    queryClient.invalidateQueries({
+      queryKey: ["admin-broadcast-draft-audience"],
+    });
+    queryClient.invalidateQueries({ queryKey: ["admin-broadcast-stats"] });
     queryClient.invalidateQueries({ queryKey: ["admin-reminder-status"] });
   };
 }
@@ -133,6 +193,27 @@ export function useStartBroadcast() {
   return useMutation({
     mutationFn: ({ id, count }: { id: string; count: number }) =>
       startBroadcast(id, count),
+    onSuccess: invalidate,
+  });
+}
+
+export function useDuplicateBroadcast() {
+  const invalidate = useInvalidateBroadcasts();
+  return useMutation({ mutationFn: duplicateBroadcast, onSuccess: invalidate });
+}
+
+export function useScheduleBroadcast() {
+  const invalidate = useInvalidateBroadcasts();
+  return useMutation({
+    mutationFn: ({
+      id,
+      scheduledAt,
+      count,
+    }: {
+      id: string;
+      scheduledAt: string;
+      count: number;
+    }) => scheduleBroadcast(id, scheduledAt, count),
     onSuccess: invalidate,
   });
 }
