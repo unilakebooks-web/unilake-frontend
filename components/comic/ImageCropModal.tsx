@@ -11,10 +11,17 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+/** What the customer was warned about and went ahead with, for the note that stays on the form. */
+export type PhotoWarning = "small" | "soft";
+export const PHOTO_WARNING_ADDED: Record<PhotoWarning, string> = {
+  small: "Photo added. The face is small, so it may look soft in the book; a closer photo will look better.",
+  soft: "Photo added. The face is a little soft, so it may look blurry in the book; a sharper photo will look better.",
+};
+
 interface ImageCropModalProps {
   open: boolean;
   imageSrc: string | null;
-  onConfirm: (blob: Blob) => void;
+  onConfirm: (blob: Blob, warning?: PhotoWarning) => void;
   onCancel: () => void;
 }
 
@@ -51,8 +58,12 @@ export default function ImageCropModal({
 const SMALLEST_CROP_PX = 200;
 /** With no face to go by, the customer is told below this that the picture may look soft. */
 const SHARP_CROP_PX = 400;
-/** Zooming in on a face stops when the frame is this many face widths, so head and hair stay in. */
-const TIGHTEST_FRAME_PER_FACE = 2.0;
+/** Head and hair reach this many face heights above the face box (a child's hair about 0.8), and this share of the face width to each side. */
+const HAIR_ROOM = 0.85;
+const HEAD_SIDE_ROOM = 0.15;
+/** A head and hair that is cut by the frame for more than this share of its height cannot be saved; less than that is warned. */
+const HEAD_CUT_REFUSED = 0.1;
+const HEAD_CUT_WARNED = 0.02;
 /**
  * How wide the face must be in the saved picture, in pixels: below the first it is refused, below the second
  * warned. Real photos with faces 104 to 126 px wide made good books, so the refusal stops just under them.
@@ -65,8 +76,8 @@ const ZOOM_STEP = 1.25;
 
 /** The face box reaches roughly from brows to chin, so the frame is this much wider to hold head and hair. */
 const FRAME_PER_FACE = 2.6;
-/** The frame is centred this share of the face height above the face, to make room for hair (a child's hair reaches about 0.8 face heights above the box). */
-const HAIR_LIFT = 0.25;
+/** The frame is centred this share of the face height above the face: on the middle of the head and hair, so zooming in keeps both. */
+const HAIR_LIFT = HAIR_ROOM / 2;
 
 type Photo = { width: number; height: number };
 
@@ -75,9 +86,9 @@ type Photo = { width: number; height: number };
  * middle when no face was found.
  */
 function startFrame(photo: Photo, face: FaceBox | undefined): Area {
-  const longSide = Math.max(photo.width, photo.height);
+  const shortSide = Math.min(photo.width, photo.height);
   const side = face
-    ? Math.min(Math.max(face.width, face.height) * FRAME_PER_FACE, longSide)
+    ? Math.min(Math.max(face.width, face.height) * FRAME_PER_FACE, shortSide)
     : Math.min(photo.width, photo.height);
   const centreX = face ? face.originX + face.width / 2 : photo.width / 2;
   const centreY = face ? face.originY + face.height * (0.5 - HAIR_LIFT) : photo.height / 2;
@@ -131,6 +142,37 @@ async function readPhoto(image: HTMLImageElement) {
 
 type Rect = { x: number; y: number; width: number; height: number };
 
+/** The head and hair, as the face box widened to the sides and raised for hair. */
+function headRegion(face: FaceBox): Rect {
+  return {
+    x: face.originX - face.width * HEAD_SIDE_ROOM,
+    y: face.originY - face.height * HAIR_ROOM,
+    width: face.width * (1 + 2 * HEAD_SIDE_ROOM),
+    height: face.height * (1 + HAIR_ROOM),
+  };
+}
+
+/**
+ * How much of the head and hair that is inside the photo is outside the frame: the share of its height, and
+ * which side. Zero when the frame is too small to hold it at all, as the customer can do nothing about that.
+ */
+function headCut(face: FaceBox, frame: Rect, photo: Photo) {
+  const head = headRegion(face);
+  const left = Math.max(head.x, 0);
+  const top = Math.max(head.y, 0);
+  const right = Math.min(head.x + head.width, photo.width);
+  const bottom = Math.min(head.y + head.height, photo.height);
+  if (right - left > frame.width || bottom - top > frame.height) return { share: 0, side: "top" };
+  const sides = [
+    { side: "top", out: frame.y - top },
+    { side: "bottom", out: bottom - (frame.y + frame.height) },
+    { side: "left", out: frame.x - left },
+    { side: "right", out: right - (frame.x + frame.width) },
+  ];
+  const worst = sides.reduce((a, b) => (b.out > a.out ? b : a));
+  return { share: Math.max(0, worst.out) / (bottom - top), side: worst.side };
+}
+
 /** Whether all of the face that is in the photo is inside the frame, give or take a tenth of its width. */
 function isWhollyFramed(face: FaceBox, frame: Rect, photo: Photo) {
   const slack = face.width * 0.1;
@@ -150,6 +192,33 @@ function isInFrame(face: FaceBox, frame: Rect) {
     face.originY < frame.y + frame.height &&
     face.originY + face.height > frame.y
   );
+}
+
+/**
+ * Moves the picture, where it is shown in a square of `side` screen pixels at this zoom, the least that is
+ * needed for the frame to hold all of the head and hair that is in the photo. Left as it is when the frame is
+ * too small to hold it.
+ */
+function cropKeepingHead(crop: Point, zoom: number, face: FaceBox, photo: Photo, side: number): Point {
+  const head = headRegion(face);
+  const left = Math.max(head.x, 0);
+  const top = Math.max(head.y, 0);
+  const right = Math.min(head.x + head.width, photo.width);
+  const bottom = Math.min(head.y + head.height, photo.height);
+  const scale = Math.max(side / photo.width, side / photo.height) * zoom;
+  const frame = side / scale;
+  // A pixel of give, as the largest zoom leaves the frame exactly as large as the head and hair.
+  if (right - left > frame + 1 || bottom - top > frame + 1) return crop;
+  // The frame's top left corner in photo pixels, from the position of the picture.
+  const place = (offset: number, length: number, from: number, to: number) => {
+    const start = length / 2 + (-side / 2 - offset) / scale;
+    const kept = Math.min(Math.max(Math.min(Math.max(start, to - frame), from), 0), length - frame);
+    return -side / 2 - (kept - length / 2) * scale;
+  };
+  return {
+    x: place(crop.x, photo.width, left, right),
+    y: place(crop.y, photo.height, top, bottom),
+  };
 }
 
 const LINK_BUTTON =
@@ -179,7 +248,7 @@ function CropEditor({
   onCancel,
 }: {
   imageSrc: string;
-  onConfirm: (blob: Blob) => void;
+  onConfirm: (blob: Blob, warning?: PhotoWarning) => void;
   onCancel: () => void;
 }) {
   const [photo, setPhoto] = useState<Photo | null>(null);
@@ -250,15 +319,20 @@ function CropEditor({
     else titleRef.current?.focus();
   }, [step]);
 
-  // Zoom 1 shows the whole photo: its longer side fills the square.
-  const longSide = photo ? Math.max(photo.width, photo.height) : 0;
-  const tightest = face ? face.width * TIGHTEST_FRAME_PER_FACE : SMALLEST_CROP_PX;
-  const maxZoom = Math.max(1, longSide / tightest);
+  // Zoom 1 shows the largest square of the photo, so the saved picture is always square.
+  const shortSide = photo ? Math.min(photo.width, photo.height) : 0;
+  const head = face && headRegion(face);
+  const tightest = head ? Math.max(head.width, head.height) : SMALLEST_CROP_PX;
+  const maxZoom = Math.max(1, shortSide / tightest);
   // The position is in screen pixels of the zoomed photo, so it grows with the zoom to keep the middle of
   // the frame where it is.
   const zoomTo = (value: number) => {
     const next = Math.min(maxZoom, Math.max(1, value));
-    setCrop((at) => ({ x: (at.x * next) / zoom, y: (at.y * next) / zoom }));
+    setCrop((at) => {
+      const moved = { x: (at.x * next) / zoom, y: (at.y * next) / zoom };
+      // Zooming in never leaves the head and hair behind.
+      return face && photo && side > 0 && next > zoom ? cropKeepingHead(moved, next, face, photo, side) : moved;
+    });
     setZoom(next);
   };
 
@@ -279,12 +353,17 @@ function CropEditor({
     face && pixels && !childOutside
       ? face.width * Math.min(1, MAX_SAVED_SIDE / Math.max(pixels.width, pixels.height))
       : null;
+  const cut = face && photo && pixels && !childOutside ? headCut(face, pixels, photo) : null;
+  const headCutOff = !!cut && cut.share > HEAD_CUT_REFUSED;
   const faceTooSmall = savedFaceWidth !== null && savedFaceWidth < SMALLEST_FACE_PX;
   // These two are about the photo itself, so they hold wherever the frame is.
   const quality = face ? judgeFace(face.score, face.sharpness) : "fine";
   const faceUnclear = quality === "unclear";
   const faceBlurry = quality === "blurry";
   const photoRefused = faceTooSmall || faceUnclear || faceBlurry;
+  // What the customer chose to go ahead with, which the form keeps showing.
+  const warning: PhotoWarning | undefined =
+    savedFaceWidth !== null && savedFaceWidth < GOOD_FACE_PX ? "small" : quality === "soft" ? "soft" : undefined;
   // After "not my child", a face we marked that is still in the frame gets blurred.
   const markedInFrame = chosen === -1 && !!pixels && !!faces?.some((f) => isInFrame(f, pixels));
 
@@ -304,13 +383,20 @@ function CropEditor({
     note =
       face.width >= SMALLEST_FACE_PX
         ? "The face is too small in this frame. Zoom in closer on the face."
-        : "This face is too small in the photo to make a good book. Please use a photo taken closer to your child.";
+        : faceBlurry
+          ? "This photo is too small or too low quality to make a good book. Please choose a larger, clearer photo of your child."
+          : "This face is too small in the photo to make a good book. Please use a photo taken closer to your child.";
   } else if (faceBlurry) {
     note = "The face in this photo is out of focus. Please choose a sharper photo of your child.";
+  } else if (cut && cut.share > HEAD_CUT_WARNED) {
+    note =
+      cut.side === "top"
+        ? "The top of the head is cut off. Move the photo down or zoom out."
+        : "Part of the head is cut off. Move the photo or zoom out.";
   } else if (quality === "soft") {
-    note = "The face is quite soft, so the book may look blurry. A sharper photo will look better.";
+    note = "The face is quite soft, so the book may look blurry. You can still use this photo, but a sharper one will look better.";
   } else if (savedFaceWidth !== null && savedFaceWidth < GOOD_FACE_PX) {
-    note = "The face is quite small, so it may look soft in the book. A closer photo will look better.";
+    note = "The face is quite small, so it may look soft in the book. You can still use this photo, but a closer one will look better.";
   } else if (!face && pixels && Math.max(pixels.width, pixels.height) < SHARP_CROP_PX) {
     note = "This is a very small part of the photo, so the face may look blurry in the book.";
   }
@@ -332,7 +418,7 @@ function CropEditor({
       // Only the child's face may stay readable: the book takes the largest face it can see.
       const others = faces?.filter((f) => f !== face) ?? [];
       const croppedBlob = await cropImage(originalRef.current, pixels, others, face);
-      onConfirm(croppedBlob);
+      onConfirm(croppedBlob, warning);
     } catch (e) {
       console.error("Failed to crop image:", e);
       setCropFailed(true);
@@ -436,8 +522,8 @@ function CropEditor({
             maxZoom={maxZoom}
             aspect={1}
             cropSize={{ width: side, height: side }}
-            // The longer side fills the square, also for a photo smaller than the square.
-            objectFit={photo.width >= photo.height ? "horizontal-cover" : "vertical-cover"}
+            // The photo covers the square, so the frame is always a square inside the photo.
+            objectFit="cover"
             initialCroppedAreaPercentages={startFrame(photo, face)}
             // A pinch zooms about the middle of the frame, like the slider; moving is left to one finger.
             onTouchRequest={(e) => {
@@ -530,7 +616,7 @@ function CropEditor({
             <p
               role="status"
               className={`text-sm empty:hidden ${
-                photoRefused || childOutside || cropFailed ? "text-red-600" : "text-amber-800"
+                photoRefused || headCutOff || childOutside || cropFailed ? "text-red-600" : "text-amber-800"
               }`}
             >
               {note}
@@ -556,7 +642,7 @@ function CropEditor({
             <button
               type="button"
               onClick={handleConfirm}
-              disabled={isCropping || !pixels || childOutside || photoRefused}
+              disabled={isCropping || !pixels || childOutside || headCutOff || photoRefused}
               className={PRIMARY_BUTTON}
             >
               {isCropping ? "Cropping..." : "Use photo"}

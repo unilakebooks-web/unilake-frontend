@@ -43,7 +43,7 @@ import { normalizePhoto, PHOTO_FILE_TYPES, rejectedPhotoMessage } from "@/app/li
 import { warmUpFaceDetector } from "@/app/lib/photo-validate";
 import { getErrorCode } from "@/lib/utils";
 import { NO_CONNECTION_MESSAGE, uploadToR2 } from "@/app/lib/r2-upload";
-import ImageCropModal from "@/components/comic/ImageCropModal";
+import ImageCropModal, { PHOTO_WARNING_ADDED, PhotoWarning } from "@/components/comic/ImageCropModal";
 import { MAX_NAME_LENGTH } from "@/lib/dialogueTokens";
 
 const MONTHS = [
@@ -104,6 +104,8 @@ export default function NewPhotoForm({ previousSession }: NewPhotoFormProps) {
     "idle" | "checking" | "ready" | "rejected"
   >("idle");
   const [photoError, setPhotoError] = useState<string | null>(null);
+  // What the customer was warned about in the crop window and went ahead with.
+  const [photoWarning, setPhotoWarning] = useState<PhotoWarning | null>(null);
 
   const [cropModalOpen, setCropModalOpen] = useState(false);
   const [rawImageUrl, setRawImageUrl] = useState<string | null>(null);
@@ -152,13 +154,14 @@ export default function NewPhotoForm({ previousSession }: NewPhotoFormProps) {
   );
 
   // The crop window has already found and checked the face, so its picture is used as it is.
-  const handleCropConfirm = (croppedBlob: Blob) => {
+  const handleCropConfirm = (croppedBlob: Blob, warning?: PhotoWarning) => {
     setCropModalOpen(false);
     if (rawImageUrl) URL.revokeObjectURL(rawImageUrl);
     setRawImageUrl(null);
     setPhotoError(null);
     setPhotoPreview(URL.createObjectURL(croppedBlob));
     setNormalizedPhoto(croppedBlob);
+    setPhotoWarning(warning ?? null);
     setPhotoState("ready");
   };
 
@@ -184,6 +187,7 @@ export default function NewPhotoForm({ previousSession }: NewPhotoFormProps) {
     setPhotoPreview(null);
     setRawImageUrl(null);
     setNormalizedPhoto(null);
+    setPhotoWarning(null);
     setPhotoError(null);
     setPhotoState("idle");
   };
@@ -378,10 +382,16 @@ export default function NewPhotoForm({ previousSession }: NewPhotoFormProps) {
             </p>
           )}
 
-          {photoState === "ready" && (
+          {photoState === "ready" && !photoWarning && (
             <p className="mt-2 flex items-center gap-2 text-xs text-emerald-700 font-semibold">
               <Check size={14} />
               Looks good
+            </p>
+          )}
+
+          {photoState === "ready" && photoWarning && (
+            <p role="status" className="mt-2 text-xs text-amber-800 font-semibold">
+              {PHOTO_WARNING_ADDED[photoWarning]}
             </p>
           )}
 
