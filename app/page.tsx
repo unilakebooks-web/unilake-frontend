@@ -140,7 +140,7 @@ export default async function Home() {
       <LiveHomeFaq faqs={homeFaqs} />
       <FeedbackForm />
       <LiveLatestBlogs blogs={blogs} />
-      <NewsletterSection />
+      <NewsletterSection source="home" />
       <Footer />
 
     </main>

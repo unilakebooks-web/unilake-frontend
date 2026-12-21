@@ -248,7 +248,7 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
         <ExploreOurBooks comics={blog.featuredComics} />
       </article>
 
-      <NewsletterSection />
+      <NewsletterSection source="blog" />
 
       <ParentReviews />
 

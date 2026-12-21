@@ -12,6 +12,7 @@ const GENERIC_ERROR = "Something went wrong. Please try again.";
 type View =
   | { step: "loading" }
   | { step: "ask" }
+  | { step: "already" }
   | { step: "done" }
   | { step: "expired" }
   | { step: "error"; message: string };
@@ -31,7 +32,14 @@ export default function NewsletterConfirmView({ token }: { token: string }) {
     let cancelled = false;
     fetchNewsletterConfirmInfo(token)
       .then((info) => {
-        if (!cancelled) setView(info.found ? { step: "ask" } : { step: "expired" });
+        if (!cancelled)
+          setView(
+            info.state === "READY"
+              ? { step: "ask" }
+              : info.state === "ALREADY_CONFIRMED"
+                ? { step: "already" }
+                : { step: "expired" },
+          );
       })
       .catch((err) => {
         if (!cancelled)
@@ -88,6 +96,16 @@ export default function NewsletterConfirmView({ token }: { token: string }) {
             >
               Yes, subscribe me
             </Button>
+          </>
+        ) : view.step === "already" ? (
+          <>
+            <h1 className="text-xl font-bold text-neutral-900">
+              You are already signed up
+            </h1>
+            <p className="text-sm text-neutral-600 mt-3">
+              This address is already on our list. There is nothing more to
+              do.
+            </p>
           </>
         ) : view.step === "done" ? (
           <>

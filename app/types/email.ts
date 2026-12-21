@@ -118,19 +118,21 @@ export interface UnsubscribeInfo {
 }
 
 /** The child's age range a subscriber may share, so offers can fit. Optional. */
-export type NewsletterAgeBand = "0-2" | "3-5" | "6-8" | "9-12";
+export type NewsletterAgeBand = "0-2" | "3-5" | "6-8" | "9-12" | "13+";
 
 export interface SubscribeNewsletterPayload {
   email: string;
   firstName?: string;
   ageBand?: NewsletterAgeBand;
-  /** The page the form was on, e.g. "/blog/my-post"; stored with the consent. */
+  /** Where the form sits ("footer", "home" or "blog"); stored with the consent. */
   sourcePage: string;
+  /** The hidden spam-trap field, always sent empty (a bot that fills it gets a normal answer and nothing is saved). */
+  confirm_ref: "";
   /** Milliseconds the form had been open; the server drops posts sent faster than a person can type. */
-  formAgeMs?: number;
+  formAgeMs: number;
 }
 
 /** What the public confirmation page learns about a link. The address is never included. */
 export interface NewsletterConfirmInfo {
-  found: boolean;
+  state: "READY" | "ALREADY_CONFIRMED" | "EXPIRED" | "NOT_FOUND";
 }

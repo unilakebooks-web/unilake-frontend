@@ -8,7 +8,7 @@ const PRIVATE_PATHS = [
   "/personalize/:path*",
   "/share/:path*",
   "/unsubscribe",
-  "/newsletter/confirm/:path*",
+  "/newsletter/confirm",
   "/login",
   "/dashboard/:path*",
   "/admin/:path*",

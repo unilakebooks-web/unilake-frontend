@@ -2,7 +2,6 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { hankenGrotesk } from "@/app/fonts";
 import type { NewsletterAgeBand } from "@/app/types/email";
@@ -14,26 +13,30 @@ const AGE_BANDS: { value: NewsletterAgeBand; label: string }[] = [
   { value: "3-5", label: "3 to 5 years" },
   { value: "6-8", label: "6 to 8 years" },
   { value: "9-12", label: "9 to 12 years" },
+  { value: "13+", label: "13 or older" },
 ];
 
 type Variant = "footer" | "section";
+/** Where the form sits; stored with the consent. */
+type Source = "footer" | "home" | "blog";
 
 /**
  * The newsletter signup. "footer" is the compact form on the purple footer (email first, the two optional
  * fields behind a link); "section" is the fuller block for the home page and the end of a blog post.
  *
  * The sentence next to the button is the consent the subscriber gives, stored on the server with a wording
- * version: ⚠️ if the text changes, change the newsletter wording version in the backend (config/reminders.ts).
+ * version (newsletter-v1): ⚠️ if the text changes, change the newsletter wording version in the backend (config/newsletter.ts).
  * Nothing is subscribed by this form alone: the server emails a link and the person is only subscribed
  * after opening it, so the copy says so. Spam protections are the contact form's: a hidden field a person
  * never sees and the time the form had been open.
  */
 export default function NewsletterSignup({
   variant = "section",
+  source = "footer",
 }: {
   variant?: Variant;
+  source?: Source;
 }) {
-  const pathname = usePathname();
   const uid = useId();
   const subscribe = useSubscribeNewsletter();
   const [done, setDone] = useState(false);
@@ -69,7 +72,8 @@ export default function NewsletterSignup({
         email: String(formData.get("email") ?? "").trim(),
         ...(firstName && { firstName }),
         ...(ageBand && { ageBand: ageBand as NewsletterAgeBand }),
-        sourcePage: pathname || "/",
+        sourcePage: source,
+        confirm_ref: "",
         formAgeMs: Math.round(performance.now() - openedAt.current),
       },
       {
@@ -292,7 +296,7 @@ function SubmitButton({
 }
 
 /** The full block for a page: the same form on a card, spaced to sit between page sections. */
-export function NewsletterSection() {
+export function NewsletterSection({ source }: { source: Source }) {
   return (
     <section
       id="newsletter"
@@ -300,7 +304,7 @@ export function NewsletterSection() {
       className="max-w-3xl mx-auto scroll-mt-24 px-4 sm:px-6 my-12 lg:my-16"
     >
       <div className="bg-[#F9E7D3] rounded-3xl p-6 sm:p-10 border border-[#914B8C]/15 shadow-[0_4px_25px_rgba(0,0,0,0.03)]">
-        <NewsletterSignup variant="section" />
+        <NewsletterSignup variant="section" source={source} />
       </div>
     </section>
   );
