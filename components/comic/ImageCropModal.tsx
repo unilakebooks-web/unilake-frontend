@@ -269,6 +269,9 @@ function CropEditor({
   const titleRef = useRef<HTMLHeadingElement>(null);
   const originalRef = useRef<HTMLImageElement | null>(null);
   const pinchingRef = useRef(false);
+  // The wheel reports a new position and then the new zoom, so the position waits for the zoom to be known.
+  const wheelingRef = useRef(false);
+  const wheelCropRef = useRef<Point | null>(null);
 
   useEffect(() => {
     let stale = false;
@@ -471,7 +474,7 @@ function CropEditor({
       {/* A square that takes the dialog's width, made smaller on a short screen so the buttons stay visible. */}
       <div
         ref={measure}
-        className="relative shrink-0 self-center aspect-square w-full max-w-[max(12rem,calc(100dvh-19rem))] overflow-hidden rounded-xl bg-[#F3F4F6] [@media(orientation:landscape)_and_(max-height:540px)]:col-start-1 [@media(orientation:landscape)_and_(max-height:540px)]:row-start-1 [@media(orientation:landscape)_and_(max-height:540px)]:row-span-2 [@media(orientation:landscape)_and_(max-height:540px)]:w-[calc(100dvh-3.5rem)] [@media(orientation:landscape)_and_(max-height:540px)]:max-w-[50vw]"
+        className="relative shrink-0 self-center aspect-square w-full max-w-[max(12rem,calc(100dvh-22rem))] overflow-hidden rounded-xl bg-[#F3F4F6] [@media(orientation:landscape)_and_(max-height:540px)]:col-start-1 [@media(orientation:landscape)_and_(max-height:540px)]:row-start-1 [@media(orientation:landscape)_and_(max-height:540px)]:row-span-2 [@media(orientation:landscape)_and_(max-height:540px)]:w-[calc(100dvh-3.5rem)] [@media(orientation:landscape)_and_(max-height:540px)]:max-w-[50vw]"
       >
         {photo && step !== "crop" && (
           // Shaped like the photo, so that the boxes can be placed on it in percentages.
@@ -532,15 +535,30 @@ function CropEditor({
             }}
             onWheelRequest={() => {
               pinchingRef.current = false;
+              wheelingRef.current = true;
               return true;
             }}
             onInteractionStart={({ source }) => {
               if (source !== "touch") pinchingRef.current = false;
+              if (source !== "wheel") wheelingRef.current = false;
             }}
             onCropChange={(next) => {
-              if (!pinchingRef.current) setCrop(next);
+              if (wheelingRef.current) wheelCropRef.current = next;
+              else if (!pinchingRef.current) setCrop(next);
             }}
-            onZoomChange={(next) => (pinchingRef.current ? zoomTo(next) : setZoom(next))}
+            onZoomChange={(next) => {
+              if (pinchingRef.current) return zoomTo(next);
+              if (wheelingRef.current) {
+                // Zooming in with the wheel keeps the head and hair too.
+                const at = wheelCropRef.current;
+                wheelingRef.current = false;
+                wheelCropRef.current = null;
+                if (at) {
+                  setCrop(face && photo && next > zoom ? cropKeepingHead(at, next, face, photo, side) : at);
+                }
+              }
+              setZoom(next);
+            }}
             onCropComplete={setArea}
             mediaProps={{ alt: "Your photo" }}
             cropperProps={{ role: "group", "aria-label": "Photo frame. Use the arrow keys to move the photo." }}
@@ -615,7 +633,7 @@ function CropEditor({
             {/* Always present, so a screen reader hears a note when it appears. */}
             <p
               role="status"
-              className={`text-sm empty:hidden ${
+              className={`min-h-10 text-sm ${
                 photoRefused || headCutOff || childOutside || cropFailed ? "text-red-600" : "text-amber-800"
               }`}
             >
