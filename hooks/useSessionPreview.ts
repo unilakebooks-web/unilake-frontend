@@ -4,6 +4,7 @@ import { cancellationRecheckMs } from "@/lib/orderCancelled";
 import { getSession, triggerGeneration, regeneratePage } from "@/app/actions/session";
 import { SessionSnapshot, SessionStatus, Variant, WSEvent } from "@/app/types/session";
 import { SessionWebSocket } from "@/app/lib/websocket";
+import { TROUBLE_AFTER_FAILURES, failuresSinceSuccess, nextPollDelay } from "@/app/lib/pollBackoff";
 
 /**
  * The customer has sent the book to print - selections are committed and the
@@ -73,11 +74,19 @@ export function useSessionPreview(sessionId: string | null) {
   // tick both get through.
   const generationRequestedRef = useRef<string | null>(null);
 
+  // Error count at the last good refresh: failed refreshes in a row are the ones counted after it. The ref
+  // gives the poll interval below the same value.
+  const [errorBaseline, setErrorBaseline] = useState(0);
+  const errorBaselineRef = useRef(0);
+
   // 1. Fetch Session Snapshot (The truth)
   const {
     data: snapshot,
     isLoading,
     error,
+    errorUpdatedAt,
+    dataUpdatedAt,
+    errorUpdateCount,
     refetch
   } = useQuery({
     queryKey: ["session", sessionId],
@@ -88,7 +97,9 @@ export function useSessionPreview(sessionId: string | null) {
     // browser API cannot tell us *why* a handshake failed, so rather than guessing we
     // just poll the GET - which always works and contains everything - whenever the
     // socket is down and there is still something left to stream.
-    refetchInterval: (query) => {
+    //
+    // While refreshes fail the wait grows (see nextPollDelay), so a busy server is not hit in step by everyone.
+    refetchInterval: (query) => nextPollDelay((() => {
       const polledStatus = query.state.data?.status;
       // Nothing more is being made for a cancelled order, though its status may still read paid:
       // only an unsettled refund is still watched.
@@ -124,8 +135,16 @@ export function useSessionPreview(sessionId: string | null) {
       return polledStatus === "PHOTO_UPLOADED" || polledStatus === "GENERATING_PREVIEW" || polledStatus === "GENERATING_PAID"
         ? 10_000
         : false;
-    },
+    })(), failuresSinceSuccess(query.state, errorBaselineRef.current), (query.state.error as { retryAfterMs?: number } | null)?.retryAfterMs),
   });
+
+  // The notice about a poor connection waits for a second failed refresh in a row.
+  const failedRefreshes = failuresSinceSuccess({ dataUpdatedAt, errorUpdatedAt, errorUpdateCount }, errorBaseline);
+  if (failedRefreshes === 0 && errorBaseline !== errorUpdateCount) setErrorBaseline(errorUpdateCount);
+  useEffect(() => {
+    errorBaselineRef.current = errorBaseline;
+  }, [errorBaseline]);
+  const connectionTrouble = failedRefreshes >= TROUBLE_AFTER_FAILURES;
 
   // 2. WebSocket setup
   //
@@ -382,6 +401,7 @@ export function useSessionPreview(sessionId: string | null) {
     snapshot,
     isLoading,
     error,
+    connectionTrouble,
     status,
     jobsEnqueued,
     pagesReady,

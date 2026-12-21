@@ -92,7 +92,7 @@ export default function PreviewPage({
   const {
     snapshot,
     isLoading,
-    error,
+    connectionTrouble,
     status,
     pagesReady,
     totalPreviewPages,
@@ -388,8 +388,9 @@ export default function PreviewPage({
         )}
 
         {/* Data is still good - we just couldn't reach the server on the last
-            refresh. Say so quietly rather than replacing the whole preview. */}
-        {error && (
+            refresh. Say so quietly rather than replacing the whole preview. Only after two
+            failed refreshes in a row: one failed poll is not worth a notice. */}
+        {connectionTrouble && (
           <div className="w-full max-w-2xl mx-auto mt-4 px-4">
             <div className="flex items-center justify-center gap-2 rounded-full bg-amber-50 border border-amber-200 px-4 py-2 text-sm text-amber-800">
               <Loader2 size={14} className="animate-spin" />

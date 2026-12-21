@@ -1,5 +1,7 @@
 import axios, { AxiosError } from "axios";
 import type { ApiResponse } from "@/app/types/api";
+import { parseRetryAfterMs } from "@/app/lib/pollBackoff";
+import { retryDelayMs, shouldRetryGet } from "@/app/lib/retryGet";
 
 const baseURL = process.env.NEXT_PUBLIC_AUTH_URL || "http://localhost:8080";
 
@@ -24,6 +26,16 @@ export const api = axios.create({
   timeout: SERVER_REQUEST_TIMEOUT,
 });
 
+// Server side only: when a read fails because the API was briefly out of capacity or not reachable, it is repeated
+// once after a short random wait, instead of leaving a public page without its content. Never for a write.
+type RetryMark = { retryStartedAt?: number; retried?: boolean };
+if (isServerRequestWithLimit) {
+  api.interceptors.request.use((config) => {
+    (config as RetryMark).retryStartedAt = Date.now();
+    return config;
+  });
+}
+
 api.interceptors.response.use(
   (response) => {
     if (response.status === 204 || !response.data) {
@@ -42,17 +54,39 @@ api.interceptors.response.use(
     }
     return response;
   },
-  (error: AxiosError) => {
+  async (error: AxiosError) => {
+    const mark = (error.config ?? {}) as RetryMark;
+    if (
+      isServerRequestWithLimit &&
+      error.config &&
+      shouldRetryGet({
+        method: error.config.method,
+        status: error.response?.status,
+        code: error.code,
+        elapsedMs: Date.now() - (mark.retryStartedAt ?? Date.now()),
+        alreadyRetried: !!mark.retried,
+      })
+    ) {
+      await new Promise((resolve) => setTimeout(resolve, retryDelayMs()));
+      return api.request({ ...error.config, retried: true } as typeof error.config);
+    }
+    // The status and the server's Retry-After let the session poll slow down; everything else reads code and message.
+    const extra = {
+      status: error.response?.status,
+      retryAfterMs: parseRetryAfterMs(error.response?.headers?.["retry-after"]),
+    };
     if (error.response?.data && typeof error.response.data === "object" && "success" in error.response.data) {
       const errRes = error.response.data as ApiResponse<unknown>;
       if (!errRes.success && errRes.error) {
         return Promise.reject({
+          ...extra,
           code: errRes.error.code || "HTTP_ERROR",
           message: errRes.error.message || error.message || "Request failed",
         });
       }
     }
     return Promise.reject({
+      ...extra,
       code: error.code || "NETWORK_ERROR",
       // A request that ran into its time limit (only the server-side client has one) has this code, and its own text
       // ("timeout of 20000ms exceeded") reaches customers. A request the browser aborted has it too, but no limit.
