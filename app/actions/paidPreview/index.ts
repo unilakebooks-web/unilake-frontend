@@ -85,3 +85,20 @@ export async function fetchPaidPreviews(page: number): Promise<AdminPaidPreviewL
 export async function refundPaidPreview(paidPreviewId: string): Promise<void> {
   await api.post(`/api/admin/paid-preview/${paidPreviewId}/refund`);
 }
+
+/** The tax report of lapsed fee invoices issued from `from` to `to` (YYYY-MM-DD), saved as a file. */
+export async function downloadPreviewTaxReport(from: string, to: string): Promise<void> {
+  const { data } = await api.get<Blob>("/api/admin/paid-preview/tax-report", {
+    params: { from, to },
+    responseType: "blob",
+  });
+
+  const url = URL.createObjectURL(data);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `unilake-preview-tax-report-${from}-to-${to}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}

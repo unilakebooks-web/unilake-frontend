@@ -8,15 +8,26 @@ import { OrderPagination } from "@/components/admin/order/OrderPagination";
 import { RefundPreviewDialog } from "@/components/admin/order/RefundPreviewFeeButton";
 import { usePaidPreviews } from "@/hooks/usePaidPreview";
 import { PAID_PREVIEW_CURRENCY } from "@/lib/paidPreview";
-import { formatAdminDateTime, formatPrice, getErrorMessage } from "@/lib/utils";
+import { formatAdminDate, formatAdminDateTime, formatPrice, getErrorMessage } from "@/lib/utils";
+import { PaidPreviewMoney } from "./PaidPreviewMoney";
+import { TaxReportDownload } from "./TaxReportDownload";
 import type { AdminPaidPreview } from "@/app/types/paidPreview";
 
-const STATUS: Record<AdminPaidPreview["status"], string> = {
-  PAID: "Unused",
-  APPLIED: "Used on a book",
-  LAPSED: "Lapsed",
-  REFUNDED: "Refunded",
-};
+/** The status in plain words, with the date or invoice that explains it. */
+function statusText(row: AdminPaidPreview): string {
+  switch (row.status) {
+    case "PAID":
+      return row.expiresAt ? `Held until ${formatAdminDate(row.expiresAt)}` : "Held";
+    case "APPLIED":
+      return "Used on a book";
+    case "LAPSED":
+      return row.invoiceNumber
+        ? `Taxable: invoice ${row.invoiceNumber}${row.invoiceGst ? ` (GST ${formatPrice(row.invoiceGst, PAID_PREVIEW_CURRENCY)})` : ""}`
+        : "Taxable: receipt, no GST";
+    default:
+      return row.refundedAt ? `Refunded on ${formatAdminDate(row.refundedAt)}` : "Refunded";
+  }
+}
 
 /** Every paid preview, newest first, with the refund of an unused one. */
 export function PaidPreviewList() {
@@ -26,6 +37,12 @@ export function PaidPreviewList() {
   return (
     <section className="bg-white/70 backdrop-blur-sm rounded-3xl border border-[#914A8C]/15 shadow-sm p-6 sm:p-8">
       <h2 className="text-lg font-bold text-neutral-900 mb-4">Paid previews</h2>
+      {data?.summary && (
+        <div className="mb-5 space-y-3">
+          <PaidPreviewMoney main={data.summary} nextHeldUntil={data.summary.nextHeldUntil} />
+          <TaxReportDownload />
+        </div>
+      )}
       {isLoading ? (
         <Skeleton className="h-24 w-full rounded-2xl bg-[#F8E7D2]/80" />
       ) : !data ? (
@@ -70,7 +87,7 @@ export function PaidPreviewList() {
                     <td className="px-2 py-3 whitespace-nowrap">
                       {formatPrice(row.fee, PAID_PREVIEW_CURRENCY)}
                     </td>
-                    <td className="px-2 py-3 whitespace-nowrap">{STATUS[row.status]}</td>
+                    <td className="px-2 py-3">{statusText(row)}</td>
                     <td className="px-2 py-3 text-neutral-700">{formatAdminDateTime(row.paidAt)}</td>
                     <td className="px-2 py-3 text-neutral-700">
                       {formatAdminDateTime(row.expiresAt)}

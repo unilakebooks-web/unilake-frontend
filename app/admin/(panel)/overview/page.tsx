@@ -6,6 +6,7 @@ import {
   BarChart3,
   BookOpen,
   Clock,
+  Eye,
   ShieldCheck,
   TriangleAlert,
 } from "lucide-react";
@@ -19,6 +20,7 @@ import { OverviewPageHeader } from "@/components/admin/overview/OverviewPageHead
 import { RangeSelector } from "@/components/admin/overview/RangeSelector";
 import { OverviewPanel } from "@/components/admin/overview/OverviewPanel";
 import { KpiRow } from "@/components/admin/overview/KpiRow";
+import { PaidPreviewMoneyPanel } from "@/components/admin/paidPreview/PaidPreviewMoneyPanel";
 import { NeedsAttentionPanel } from "@/components/admin/overview/NeedsAttentionPanel";
 import { OrdersTrendChart } from "@/components/admin/overview/OrdersTrendChart";
 import { StatusBreakdown } from "@/components/admin/overview/StatusBreakdown";
@@ -61,6 +63,13 @@ export default function OverviewPage() {
       {/* Band 1 - KPIs. Handles its own loading inside each tile so the row
           keeps its shape rather than collapsing to a spinner. */}
       <KpiRow summary={summaryQuery.data} isLoading={summaryQuery.isLoading} />
+
+      {/* Paid preview money, by what it is for tax. Only once the backend sends it. */}
+      {summaryQuery.data?.paidPreviews?.money && (
+        <OverviewPanel title="Paid preview money" icon={Eye}>
+          <PaidPreviewMoneyPanel money={summaryQuery.data.paidPreviews.money} />
+        </OverviewPanel>
+      )}
 
       {/* Band 2 - triage. First thing below the fold-line for a reason. */}
       <OverviewPanel

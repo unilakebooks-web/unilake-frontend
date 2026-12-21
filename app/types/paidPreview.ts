@@ -1,5 +1,7 @@
 // Paid preview types. Money values are decimal STRINGS, exactly as the API sends them.
 
+import type { PreviewMoneyBuckets } from "./stats";
+
 export type PaidPreviewStatus = "PENDING" | "PAID" | "APPLIED" | "LAPSED" | "REFUNDED";
 
 /** The preview credit a buyer can use on a book. */
@@ -105,9 +107,16 @@ export interface AdminPaidPreview {
   expiresAt: string | null;
   orderId: string | null;
   refundable: boolean;
+  /** The fields below are missing from older backends. */
+  refundedAt?: string | null;
+  invoiceNumber?: string | null;
+  /** The GST inside a lapsed fee, in rupees. */
+  invoiceGst?: string | null;
 }
 
 export interface AdminPaidPreviewList {
+  /** All time. Older backends omit it. */
+  summary?: PreviewMoneyBuckets & { nextHeldUntil: string | null };
   entries: AdminPaidPreview[];
   pagination: { page: number; pageSize: number; total: number; totalPages: number };
 }
