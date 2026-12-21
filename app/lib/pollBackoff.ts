@@ -51,3 +51,52 @@ export function parseRetryAfterMs(value: unknown, now: number = Date.now()): num
   const at = Date.parse(value);
   return Number.isNaN(at) ? undefined : Math.max(0, at - now);
 }
+
+/**
+ * True when the server said it is busy for a moment (queue unavailable, 503 or 429) rather than refusing the
+ * request. The error is the plain object the API client rejects with.
+ */
+export function isBusyError(error: unknown): boolean {
+  const { code, status } = (error ?? {}) as { code?: unknown; status?: unknown };
+  return code === "QUEUE_UNAVAILABLE" || status === 503 || status === 429;
+}
+
+/** The longest a call that must go through (a paid order's check, starting a preview) is retried while the server is busy. */
+const BUSY_RETRY_LIMIT_MS = 5 * 60_000;
+
+/**
+ * Runs `run`, and while the server answers "busy" runs it again after the wait of nextPollDelay. Any other
+ * failure, a cancel or running out of time rejects with the last error, so the caller shows it as it did before.
+ */
+export async function retryWhileBusy<T>(
+  run: () => Promise<T>,
+  options: {
+    isCancelled?: () => boolean;
+    /** Called with each busy answer, e.g. to tell the customer. */
+    onBusy?: (error: unknown) => void;
+    sleep?: (ms: number) => Promise<void>;
+    random?: () => number;
+  } = {}
+): Promise<T> {
+  const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  let failures = 0;
+  let waited = 0;
+  for (;;) {
+    try {
+      return await run();
+    } catch (error) {
+      if (!isBusyError(error) || options.isCancelled?.() || waited >= BUSY_RETRY_LIMIT_MS) throw error;
+      failures += 1;
+      options.onBusy?.(error);
+      const delay = nextPollDelay(
+        BACKOFF_STEP_MS,
+        failures,
+        (error as { retryAfterMs?: number }).retryAfterMs,
+        options.random
+      ) as number;
+      await sleep(delay);
+      waited += delay;
+      if (options.isCancelled?.()) throw error;
+    }
+  }
+}

@@ -19,6 +19,8 @@ import { ORDER_CANCELLED_TITLE, orderCancelledMessage } from "@/lib/orderCancell
 import { PrivacyPolicyLink } from "@/components/shared/PrivacyPolicyLink";
 import { comicHref } from "@/lib/comicUrl";
 import ParentReviews from "@/components/reviews/ParentReviews";
+import { retryWhileBusy } from "@/app/lib/pollBackoff";
+import { getErrorMessage } from "@/lib/utils";
 
 function PreviewErrorState({
   title,
@@ -170,7 +172,14 @@ export default function PreviewPage({
     // requested view, not `adminView`, so a slow auth load can't let it through.
     if (adminViewRequested) return;
 
-    triggerGeneration().catch((err) => {
+    // A busy server is told to the customer in its own words and asked again, slower each time, instead of
+    // leaving them to refresh.
+    retryWhileBusy(() => triggerGeneration(), {
+      onBusy: (err) =>
+        toast.error(getErrorMessage(err, "We are busy right now. Please try again in a minute."), {
+          id: "start-generation-busy",
+        }),
+    }).catch((err) => {
       console.error("Failed to auto-trigger generation:", err);
       toast.error(
         "We couldn't start creating your preview. Please refresh the page to try again."

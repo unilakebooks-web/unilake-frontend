@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { chauPhilomeneOne } from "@/app/fonts";
 import { ORDER_CANCELLED_TITLE, orderCancelledMessage, cancellationRecheckMs } from "@/lib/orderCancelled";
 import { Button } from "@/components/ui/button";
+import { isBusyError, nextPollDelay } from "@/app/lib/pollBackoff";
 
 interface VerifyingPaymentOverlayProps {
   sessionId: string;
@@ -26,6 +27,8 @@ const MAX_POLLS = 45;
 const CONFIRM_EVERY_POLLS = 3;
 /** The help address our emails give (SUPPORT_EMAIL in the backend's notification.service.ts): keep the two in step. */
 const SUPPORT_EMAIL = "support@unilakekids.com";
+/** While the server answers "busy" the retry budget is not spent, but the wait still ends after this long (about 10 min). */
+const BUSY_GIVE_UP_MS = 10 * 60_000;
 
 export default function VerifyingPaymentOverlay({ sessionId, paymentId }: VerifyingPaymentOverlayProps) {
   const router = useRouter();
@@ -52,6 +55,22 @@ export default function VerifyingPaymentOverlay({ sessionId, paymentId }: Verify
     // Once the order is known to be cancelled, only the refund's state is still watched: the
     // "slow" and "timeout" screens must never replace the cancellation.
     let cancelled = false;
+    // Busy answers in a row, and when the first of them came. A busy server says nothing about the payment.
+    let busyFailures = 0;
+    let busySince = 0;
+    // Whether our server's own check of the payment was last answered "busy".
+    let confirmBusy = false;
+
+    // Slows the next check down and keeps the screen as it is, without using up the budget. False once the
+    // server has been busy for BUSY_GIVE_UP_MS, when the normal budget applies again.
+    const waitWhileBusy = (retryAfterMs?: number) => {
+      if (!busyFailures) busySince = Date.now();
+      if (Date.now() - busySince >= BUSY_GIVE_UP_MS) return false;
+      busyFailures += 1;
+      if (busyFailures >= 2 && !cancelled) setStatus("slow");
+      timerId = setTimeout(poll, nextPollDelay(POLL_INTERVAL_MS, busyFailures, retryAfterMs) as number);
+      return true;
+    };
 
     const poll = async () => {
       if (!isActive) return;
@@ -63,13 +82,21 @@ export default function VerifyingPaymentOverlay({ sessionId, paymentId }: Verify
         // Not awaited: a slow answer must not hold back the status checks (and so the time budget); the next
         // status check sees the order paid.
         if (!cancelled && polls % CONFIRM_EVERY_POLLS === 0) {
-          void confirmPayment(sessionId).catch(() => undefined);
+          void confirmPayment(sessionId).then(
+            () => {
+              confirmBusy = false;
+            },
+            (error) => {
+              confirmBusy = isBusyError(error);
+            }
+          );
         }
 
         const { data: snapshot } = await api.get<SessionSnapshot>(
           `/api/public/sessions/${sessionId}`
         );
         if (!isActive) return;
+        if (!confirmBusy) busyFailures = 0;
 
         const s = snapshot.status;
 
@@ -103,9 +130,15 @@ export default function VerifyingPaymentOverlay({ sessionId, paymentId }: Verify
           return;
         }
 
-        // Still pending - fall through to the retry budget below.
-      } catch {
+        // Still pending. If our server could not check the payment because it is busy, that is no reason to
+        // use up the budget: look again later.
+        if (confirmBusy && waitWhileBusy()) return;
+        // Otherwise fall through to the retry budget below.
+      } catch (error) {
         if (!isActive) return;
+        // The server is busy for a moment: wait longer each time and keep the same waiting screen, without using
+        // up the budget (the next check also asks the server to confirm the payment again).
+        if (isBusyError(error) && waitWhileBusy((error as { retryAfterMs?: number }).retryAfterMs)) return;
         // A network blip spends a poll and keeps trying. Only the server moves this
         // session (the webhook, or its own check with the payment provider), so
         // there is nothing else to do here.

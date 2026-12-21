@@ -93,7 +93,10 @@ api.interceptors.response.use(
       message:
         error.code === "ECONNABORTED" && error.config?.timeout
           ? "The server took too long to answer."
-          : error.message || "Network request failed",
+          : // The hosting platform's own busy answer carries no message of ours, only the client library's text.
+            extra.status && [429, 502, 503, 504].includes(extra.status)
+            ? "We are busy right now. Please try again in a minute."
+            : error.message || "Network request failed",
     });
   }
 );

@@ -1,6 +1,6 @@
 // Run: npx tsx app/lib/pollBackoff.check.mts (exits non-zero on failure). The frontend has no test runner.
 import assert from "node:assert/strict";
-import { TROUBLE_AFTER_FAILURES, failuresSinceSuccess, nextPollDelay, parseRetryAfterMs } from "./pollBackoff";
+import { TROUBLE_AFTER_FAILURES, failuresSinceSuccess, isBusyError, nextPollDelay, parseRetryAfterMs, retryWhileBusy } from "./pollBackoff";
 
 // The notice waits for two failed refreshes in a row
 assert.equal(TROUBLE_AFTER_FAILURES, 2);
@@ -54,5 +54,51 @@ assert.equal(parseRetryAfterMs("soon"), undefined);
 assert.equal(parseRetryAfterMs("-5"), undefined);
 assert.equal(parseRetryAfterMs(""), undefined);
 assert.equal(parseRetryAfterMs(undefined), undefined);
+
+// Busy answers
+assert.equal(isBusyError({ code: "QUEUE_UNAVAILABLE", status: 503 }), true);
+assert.equal(isBusyError({ code: "QUEUE_UNAVAILABLE" }), true);
+assert.equal(isBusyError({ code: "ERR_BAD_RESPONSE", status: 503 }), true);
+assert.equal(isBusyError({ code: "ERR_BAD_REQUEST", status: 429 }), true);
+assert.equal(isBusyError({ code: "CONFLICT", status: 409 }), false);
+assert.equal(isBusyError({ code: "NOT_FOUND", status: 404 }), false);
+assert.equal(isBusyError({ code: "NETWORK_ERROR" }), false);
+assert.equal(isBusyError(null), false);
+assert.equal(isBusyError("x"), false);
+
+// retryWhileBusy: waits 10 s, 20 s, 30 s, then succeeds; never sleeps for real here
+{
+  const busy = { code: "QUEUE_UNAVAILABLE", status: 503, message: "We are busy right now. Please try again in a minute." };
+  const waits: number[] = [];
+  const told: unknown[] = [];
+  let calls = 0;
+  const result = await retryWhileBusy(
+    async () => {
+      calls++;
+      if (calls <= 3) throw busy;
+      return "ok";
+    },
+    { sleep: async (ms) => void waits.push(ms), random: () => 0.5, onBusy: (e) => void told.push(e) }
+  );
+  assert.equal(result, "ok");
+  assert.deepEqual(waits, [10_000, 20_000, 30_000]);
+  assert.equal(told.length, 3);
+  // a refusal that is not busy is thrown at once, without waiting
+  const refusal = { code: "CONFLICT", status: 409 };
+  waits.length = 0;
+  await assert.rejects(retryWhileBusy(async () => { throw refusal; }, { sleep: async (ms) => void waits.push(ms) }), (e) => e === refusal);
+  assert.equal(waits.length, 0);
+  // cancelled: stops after the busy answer
+  await assert.rejects(retryWhileBusy(async () => { throw busy; }, { isCancelled: () => true, sleep: async () => undefined }), (e) => e === busy);
+  // Retry-After longer than the backoff is followed
+  waits.length = 0;
+  calls = 0;
+  await retryWhileBusy(async () => { if (calls++ === 0) throw { ...busy, retryAfterMs: 45_000 }; }, { sleep: async (ms) => void waits.push(ms), random: () => 0.5 });
+  assert.deepEqual(waits, [45_000]);
+  // gives up in the end, with the last error
+  waits.length = 0;
+  await assert.rejects(retryWhileBusy(async () => { throw busy; }, { sleep: async (ms) => void waits.push(ms), random: () => 0.5 }), (e) => e === busy);
+  assert.ok(waits.reduce((a, b) => a + b, 0) >= 5 * 60_000 && waits.length < 20);
+}
 
 console.log("pollBackoff checks passed");
