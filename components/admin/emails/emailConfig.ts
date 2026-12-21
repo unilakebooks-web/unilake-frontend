@@ -16,6 +16,12 @@ export const BROADCAST_SUBJECT_MAX = 150;
 export const BROADCAST_HEADING_MAX = 120;
 export const BROADCAST_MESSAGE_MAX = 5000;
 export const BROADCAST_BUTTON_TEXT_MAX = 40;
+export const BROADCAST_PREHEADER_MAX = 110;
+export const BROADCAST_PARAGRAPH_MAX = 3000;
+export const BROADCAST_ALT_MAX = 150;
+export const BROADCAST_MAX_BLOCKS = 30;
+export const BROADCAST_TOTAL_TEXT_MAX = 12000;
+export const SENDER_NAME_MAX = 60;
 
 interface ReminderKindInfo {
   kind: ReminderKind;

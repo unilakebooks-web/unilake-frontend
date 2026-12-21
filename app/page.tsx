@@ -7,6 +7,7 @@ import GoogleReviews from "@/components/home/GoogleReviews";
 import { LiveHappyCustomers, LiveHomeFaq, LiveLatestBlogs, LiveOurTeam } from "@/components/home/LiveSections";
 import FeedbackForm from "@/components/home/FaqFeedback";
 import Footer from "@/components/home/Footer";
+import { NewsletterSection } from "@/components/newsletter/NewsletterSignup";
 import JsonLd from "@/components/seo/JsonLd";
 
 import {
@@ -139,6 +140,7 @@ export default async function Home() {
       <LiveHomeFaq faqs={homeFaqs} />
       <FeedbackForm />
       <LiveLatestBlogs blogs={blogs} />
+      <NewsletterSection source="home" />
       <Footer />
 
     </main>

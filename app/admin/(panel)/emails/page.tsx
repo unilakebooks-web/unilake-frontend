@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { RemindersPanel } from "@/components/admin/emails/RemindersPanel";
 import { BroadcastPanel } from "@/components/admin/emails/BroadcastPanel";
+import { SenderPanel } from "@/components/admin/emails/SenderPanel";
 
 const TABS = [
   { key: "reminders", label: "Reminders" },
-  { key: "broadcast", label: "Broadcast" },
+  { key: "broadcast", label: "Campaigns" },
+  { key: "sender", label: "Sender" },
 ] as const;
 
 export default function EmailsAdminPage() {
@@ -17,7 +19,7 @@ export default function EmailsAdminPage() {
       <div>
         <h1 className="text-2xl font-bold text-neutral-900">Emails</h1>
         <p className="text-sm text-neutral-500 mt-1">
-          Reminders to customers, and one-off broadcasts to people who chose to
+          Reminders to customers, and campaigns to people who chose to
           hear from you.
         </p>
       </div>
@@ -46,6 +48,9 @@ export default function EmailsAdminPage() {
       </div>
       <div hidden={tab !== "broadcast"}>
         <BroadcastPanel />
+      </div>
+      <div hidden={tab !== "sender"}>
+        <SenderPanel />
       </div>
     </div>
   );
