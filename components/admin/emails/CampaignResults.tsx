@@ -3,7 +3,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { useBroadcastStats } from "@/hooks/useEmails";
 
-import { emailErrorMessage } from "./campaignModel";
+import { emailErrorMessage, plainSentence } from "./campaignModel";
 import { card } from "./EmailField";
 
 /** Results of a campaign that has started: what happened to each email, and what people did after. */
@@ -56,9 +56,9 @@ export function CampaignResults({
   return (
     <section className={card} aria-label="Results">
       <h3 className="font-bold text-neutral-900">Results</h3>
-      {sending && showWaiting && s.waitingReason ? (
+      {sending && showWaiting && plainSentence(s.waitingReason) ? (
         <p role="status" className="text-sm rounded-2xl border border-amber-200 bg-amber-50 text-amber-900 p-3 mt-3">
-          <strong>Waiting:</strong> {s.waitingReason}
+          <strong>Waiting:</strong> {plainSentence(s.waitingReason)}
         </p>
       ) : null}
       <dl className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mt-3">

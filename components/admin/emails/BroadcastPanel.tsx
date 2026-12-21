@@ -16,7 +16,8 @@ import {
 import { formatAdminDate, formatAdminDateTime } from "@/lib/utils";
 import { card } from "./EmailField";
 import { CampaignEditor } from "./CampaignEditor";
-import { STATUS_STYLE, STATUS_TEXT, emailErrorMessage } from "./campaignModel";
+import { EmailErrorBoundary } from "./EmailErrorBoundary";
+import { STATUS_STYLE, STATUS_TEXT, emailErrorMessage, plainSentence } from "./campaignModel";
 import {
   useBroadcasts,
   useDeleteBroadcast,
@@ -63,12 +64,13 @@ export function BroadcastPanel() {
 
   if (open !== null) {
     return (
-      <CampaignEditor
-        key={open}
-        id={open === "new" ? null : open}
-        onClose={() => setOpen(null)}
-        onOpen={setOpen}
-      />
+      <EmailErrorBoundary key={open} onBack={() => setOpen(null)}>
+        <CampaignEditor
+          id={open === "new" ? null : open}
+          onClose={() => setOpen(null)}
+          onOpen={setOpen}
+        />
+      </EmailErrorBoundary>
     );
   }
 
@@ -148,9 +150,9 @@ export function BroadcastPanel() {
                         }`}{" "}
                   · {b.createdByEmail} · {formatAdminDate(b.createdAt)}
                 </p>
-                {b.status === "CANCELLED" && b.cancelReason ? (
+                {b.status === "CANCELLED" && plainSentence(b.cancelReason) ? (
                   <p className="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-2.5 py-1.5 mt-2">
-                    Cancelled automatically: {b.cancelReason}
+                    Cancelled automatically: {plainSentence(b.cancelReason)}
                   </p>
                 ) : null}
               </button>

@@ -31,6 +31,7 @@ import { BlockEditor, Thumb } from "./BlockEditor";
 import { AudiencePicker, CapacityNotice } from "./AudiencePicker";
 import { CampaignPreview } from "./CampaignPreview";
 import { CampaignResults } from "./CampaignResults";
+import { EmailErrorBoundary } from "./EmailErrorBoundary";
 import {
   EMPTY_FORM,
   STATUS_STYLE,
@@ -40,6 +41,7 @@ import {
   toPayload,
   type CampaignForm,
   emailErrorMessage,
+  plainSentence,
 } from "./campaignModel";
 import {
   useBroadcast,
@@ -157,7 +159,8 @@ export function CampaignEditor({
     );
   }
 
-  const waitingReason = saved?.progress?.waitingReason ?? saved?.waitingReason ?? null;
+  const waitingReason =
+    plainSentence(saved?.progress?.waitingReason) ?? plainSentence(saved?.waitingReason);
   const count = draftAudience.data?.count;
   const warning = draftAudience.data?.warning ?? null;
   const blocked = warning === "NO_ROOM" || warning === "OVER_KEEP_LIMIT";
@@ -193,7 +196,7 @@ export function CampaignEditor({
       setTestNote(
         result.sent
           ? { ok: true, text: "Test sent to your own login email. It can take a minute to arrive; the subject starts with [Test]." }
-          : { ok: false, text: `The test was not sent: ${result.reason}` },
+          : { ok: false, text: `The test was not sent: ${plainSentence(result.reason) ?? "the server gave no reason."}` },
       );
     } catch (err: unknown) {
       setTestNote({ ok: false, text: emailErrorMessage(err, "Could not send the test.") });
@@ -301,7 +304,7 @@ export function CampaignEditor({
         </div>
       </div>
 
-      {status === "CANCELLED" ? <CancelReason reason={saved?.cancelReason ?? null} /> : null}
+      {status === "CANCELLED" ? <CancelReason reason={plainSentence(saved?.cancelReason)} /> : null}
 
       {status === "SCHEDULED" && saved?.scheduledAt ? (
         <section className={`${card} border-blue-200`}>
@@ -438,7 +441,9 @@ export function CampaignEditor({
               </Button>
             ) : null}
           </section>
-          <CampaignResults id={saved.id} sending={status === "SENDING"} showWaiting={!waitingReason} />
+          <EmailErrorBoundary>
+            <CampaignResults id={saved.id} sending={status === "SENDING"} showWaiting={!waitingReason} />
+          </EmailErrorBoundary>
         </>
       ) : null}
 

@@ -53,6 +53,15 @@ export interface ReminderStatus {
   };
 }
 
+/** Why a sending campaign is waiting: a code, a plain sentence to show, and the numbers behind it. */
+export interface WaitingReason {
+  code: "OUTSIDE_WINDOW" | "RECENT_PROMOTION" | "DAILY_ALLOWANCE";
+  message: string;
+  pending: number;
+  heldRecently: number;
+  waitingForAllowance: number;
+}
+
 export type BroadcastStatus =
   | "DRAFT"
   | "SCHEDULED"
@@ -110,11 +119,11 @@ export interface BroadcastDetail extends Broadcast {
     claimed: number;
     sent: number;
     failed: number;
-    /** A plain sentence on why a sending campaign is waiting; absent when it is not. */
-    waitingReason?: string | null;
+    /** Why a sending campaign is waiting; absent when it is not. */
+    waitingReason?: WaitingReason | string | null;
   };
-  /** The same sentence may also come on the broadcast itself. */
-  waitingReason?: string | null;
+  /** The same may also come on the broadcast itself. */
+  waitingReason?: WaitingReason | string | null;
 }
 
 /** Create sends what it has; an update may send any of these (null clears the nullable ones). */
@@ -173,7 +182,7 @@ export interface BroadcastStats {
   uniqueClickers: number;
   links: { url: string; clicks: number }[];
   opensTracked: false;
-  waitingReason?: string | null;
+  waitingReason?: WaitingReason | string | null;
 }
 
 export interface BroadcastSender {

@@ -255,3 +255,16 @@ export function emailErrorMessage(error: unknown, fallback: string): string {
   const cleaned = message.replace(/^\s*Validation failed\s*[-:\u2013\u2014]?\s*/i, "").trim();
   return cleaned === "" ? fallback : cleaned;
 }
+
+/**
+ * A sentence from a field that should be text. Takes a string, or an object that carries a `message`, and
+ * answers null for anything else, so an unexpected shape can never be handed to the page as an object.
+ */
+export function plainSentence(value: unknown): string | null {
+  if (typeof value === "string") return value.trim() === "" ? null : value;
+  if (value && typeof value === "object" && "message" in value) {
+    const message = (value as { message?: unknown }).message;
+    if (typeof message === "string" && message.trim() !== "") return message;
+  }
+  return null;
+}
