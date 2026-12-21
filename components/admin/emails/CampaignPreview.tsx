@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useBroadcastPreview } from "@/hooks/useEmails";
-import { getErrorMessage } from "@/lib/utils";
+
+import { emailErrorMessage } from "./campaignModel";
 import { card } from "./EmailField";
 
 const VIEWS = [
@@ -63,7 +64,7 @@ export function CampaignPreview({ id }: { id: string }) {
                 title={`Email preview, ${current.label.toLowerCase()} width`}
                 sandbox=""
                 srcDoc={preview.data.html}
-                style={{ width: current.width }}
+                style={{ width: view === "phone" ? `min(${current.width}px, 100%)` : current.width }}
                 className="mx-auto block max-w-none h-[560px] rounded-lg border border-neutral-200 bg-white"
               />
             </div>
@@ -74,7 +75,7 @@ export function CampaignPreview({ id }: { id: string }) {
         </>
       ) : (
         <p className="text-sm text-red-600">
-          {getErrorMessage(preview.error, "Could not load the preview.")}
+          {emailErrorMessage(preview.error, "Could not load the preview.")}
         </p>
       )}
     </section>

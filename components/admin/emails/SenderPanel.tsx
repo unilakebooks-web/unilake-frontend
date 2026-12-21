@@ -7,8 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useBroadcastSender, useSaveBroadcastSender } from "@/hooks/useEmails";
-import { getErrorMessage } from "@/lib/utils";
+
 import { Field, card, inputClass } from "./EmailField";
+import { emailErrorMessage } from "./campaignModel";
 import { SENDER_NAME_MAX } from "./emailConfig";
 import type { BroadcastSender } from "@/app/types/email";
 
@@ -30,7 +31,7 @@ function SenderForm({ sender }: { sender: BroadcastSender }) {
       toast.success("Sender saved");
     } catch (err: unknown) {
       // A refused address names the allowed domains, so the message is shown as it comes.
-      setError(getErrorMessage(err, "Could not save the sender."));
+      setError(emailErrorMessage(err, "Could not save the sender."));
     }
   };
 
@@ -94,7 +95,7 @@ export function SenderPanel() {
       ) : sender.data ? (
         <SenderForm sender={sender.data} />
       ) : (
-        <p className="text-sm text-red-600">{getErrorMessage(sender.error, "Failed to load the sender")}</p>
+        <p className="text-sm text-red-600">{emailErrorMessage(sender.error, "Failed to load the sender")}</p>
       )}
     </div>
   );

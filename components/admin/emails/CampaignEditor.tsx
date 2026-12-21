@@ -24,7 +24,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { formatAdminDateTime, getErrorMessage } from "@/lib/utils";
+import { formatAdminDateTime } from "@/lib/utils";
 import { Field, card, inputClass } from "./EmailField";
 import { BROADCAST_PREHEADER_MAX, BROADCAST_SUBJECT_MAX } from "./emailConfig";
 import { BlockEditor, Thumb } from "./BlockEditor";
@@ -39,6 +39,7 @@ import {
   problemsOf,
   toPayload,
   type CampaignForm,
+  emailErrorMessage,
 } from "./campaignModel";
 import {
   useBroadcast,
@@ -142,7 +143,7 @@ export function CampaignEditor({
     return (
       <div className="space-y-3">
         <p className="text-sm text-red-600">
-          {getErrorMessage(detail.error, "Failed to load this broadcast")}
+          {emailErrorMessage(detail.error, "Failed to load this broadcast")}
         </p>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => detail.refetch()} className="rounded-xl">
@@ -156,6 +157,7 @@ export function CampaignEditor({
     );
   }
 
+  const waitingReason = saved?.progress?.waitingReason ?? saved?.waitingReason ?? null;
   const count = draftAudience.data?.count;
   const warning = draftAudience.data?.warning ?? null;
   const blocked = warning === "NO_ROOM" || warning === "OVER_KEEP_LIMIT";
@@ -179,7 +181,7 @@ export function CampaignEditor({
         toast.success("Draft saved");
       }
     } catch (err: unknown) {
-      setServerError(getErrorMessage(err, "Could not save the draft."));
+      setServerError(emailErrorMessage(err, "Could not save the draft."));
     }
   };
 
@@ -194,7 +196,7 @@ export function CampaignEditor({
           : { ok: false, text: `The test was not sent: ${result.reason}` },
       );
     } catch (err: unknown) {
-      setTestNote({ ok: false, text: getErrorMessage(err, "Could not send the test.") });
+      setTestNote({ ok: false, text: emailErrorMessage(err, "Could not send the test.") });
     }
   };
 
@@ -206,7 +208,7 @@ export function CampaignEditor({
       toast.success("Sending started. It goes out in small batches during sending hours.");
     } catch (err: unknown) {
       setConfirmOpen(false);
-      toast.error(getErrorMessage(err, "Could not start sending."));
+      toast.error(emailErrorMessage(err, "Could not start sending."));
     }
   };
 
@@ -224,7 +226,7 @@ export function CampaignEditor({
       setScheduleOpen(false);
       toast.success("Scheduled. Nothing goes out before that time.");
     } catch (err: unknown) {
-      setScheduleError(getErrorMessage(err, "Could not schedule."));
+      setScheduleError(emailErrorMessage(err, "Could not schedule."));
     }
   };
 
@@ -238,7 +240,7 @@ export function CampaignEditor({
           : "Broadcast cancelled. Nothing more will be sent.",
       );
     } catch (err: unknown) {
-      toast.error(getErrorMessage(err, "Could not cancel."));
+      toast.error(emailErrorMessage(err, "Could not cancel."));
     }
   };
 
@@ -249,7 +251,7 @@ export function CampaignEditor({
       toast.success("Copied to a new draft");
       onOpen(copy.id);
     } catch (err: unknown) {
-      toast.error(getErrorMessage(err, "Could not copy."));
+      toast.error(emailErrorMessage(err, "Could not copy."));
     }
   };
 
@@ -262,7 +264,7 @@ export function CampaignEditor({
       onClose();
     } catch (err: unknown) {
       setDeleteOpen(false);
-      toast.error(getErrorMessage(err, "Could not delete."));
+      toast.error(emailErrorMessage(err, "Could not delete."));
     }
   };
 
@@ -378,6 +380,7 @@ export function CampaignEditor({
             onChange={(audience, comicId) => setForm((f) => ({ ...f, audience, comicId }))}
             savedId={id}
             saveNeeded={dirty}
+            wentTo={editable || status === "SCHEDULED" ? null : (saved?.recipientCount ?? 0)}
           />
         </fieldset>
       </section>
@@ -414,6 +417,11 @@ export function CampaignEditor({
               {saved.sendStartedAt ? `, started ${formatAdminDateTime(saved.sendStartedAt)}` : ""}
               {saved.finishedAt ? `, finished ${formatAdminDateTime(saved.finishedAt)}` : ""}.
             </p>
+            {status === "SENDING" && waitingReason ? (
+              <p role="status" className="text-sm rounded-2xl border border-amber-200 bg-amber-50 text-amber-900 p-3 mt-3">
+                <strong>Waiting:</strong> {waitingReason}
+              </p>
+            ) : null}
             {status === "SENDING" ? (
               <Button
                 onClick={onCancel}
@@ -430,7 +438,7 @@ export function CampaignEditor({
               </Button>
             ) : null}
           </section>
-          <CampaignResults id={saved.id} sending={status === "SENDING"} />
+          <CampaignResults id={saved.id} sending={status === "SENDING"} showWaiting={!waitingReason} />
         </>
       ) : null}
 

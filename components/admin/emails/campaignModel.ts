@@ -6,6 +6,7 @@ import type {
   BroadcastSegment,
   BroadcastStatus,
 } from "@/app/types/email";
+import { getErrorMessage } from "@/lib/utils";
 import {
   BROADCAST_ALT_MAX,
   BROADCAST_BUTTON_TEXT_MAX,
@@ -246,4 +247,11 @@ export function problemsOf(f: CampaignForm): string[] {
   if (f.audience === "BOUGHT_COMIC" && f.comicId === "")
     p.push("Choose the book for “bought this book”.");
   return p;
+}
+
+/** The server's message as it is, without a leading "Validation failed" (and the dash or colon after it). */
+export function emailErrorMessage(error: unknown, fallback: string): string {
+  const message = getErrorMessage(error, fallback);
+  const cleaned = message.replace(/^\s*Validation failed\s*[-:\u2013\u2014]?\s*/i, "").trim();
+  return cleaned === "" ? fallback : cleaned;
 }

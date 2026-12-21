@@ -2,11 +2,21 @@
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { useBroadcastStats } from "@/hooks/useEmails";
-import { getErrorMessage } from "@/lib/utils";
+
+import { emailErrorMessage } from "./campaignModel";
 import { card } from "./EmailField";
 
 /** Results of a campaign that has started: what happened to each email, and what people did after. */
-export function CampaignResults({ id, sending }: { id: string; sending: boolean }) {
+export function CampaignResults({
+  id,
+  sending,
+  showWaiting = true,
+}: {
+  id: string;
+  sending: boolean;
+  /** False when the screen already shows the waiting sentence from the broadcast itself. */
+  showWaiting?: boolean;
+}) {
   const stats = useBroadcastStats(id, sending);
 
   if (stats.isLoading) return <Skeleton className="h-40 w-full rounded-3xl bg-[#F8E7D2]/60" />;
@@ -15,7 +25,7 @@ export function CampaignResults({ id, sending }: { id: string; sending: boolean 
       <section className={card}>
         <h3 className="font-bold text-neutral-900">Results</h3>
         <p className="text-sm text-red-600 mt-1">
-          {getErrorMessage(stats.error, "Could not load the results.")}
+          {emailErrorMessage(stats.error, "Could not load the results.")}
         </p>
       </section>
     );
@@ -46,6 +56,11 @@ export function CampaignResults({ id, sending }: { id: string; sending: boolean 
   return (
     <section className={card} aria-label="Results">
       <h3 className="font-bold text-neutral-900">Results</h3>
+      {sending && showWaiting && s.waitingReason ? (
+        <p role="status" className="text-sm rounded-2xl border border-amber-200 bg-amber-50 text-amber-900 p-3 mt-3">
+          <strong>Waiting:</strong> {s.waitingReason}
+        </p>
+      ) : null}
       <dl className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mt-3">
         {tiles.map(([label, value, hint]) => (
           <div key={label} className="rounded-2xl bg-white border border-[#914A8C]/10 p-3">

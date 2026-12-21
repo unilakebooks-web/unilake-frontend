@@ -94,10 +94,11 @@ export function useBroadcastPreview(id: string | null, enabled: boolean) {
 }
 
 /** Exact counts for every audience choice; the comic is only needed for "bought this book". */
-export function useBroadcastSegments(comicId: string | null) {
+export function useBroadcastSegments(comicId: string | null, enabled = true) {
   return useQuery({
     queryKey: ["admin-broadcast-segments", comicId],
     queryFn: () => fetchBroadcastSegments(comicId),
+    enabled,
     staleTime: 0,
   });
 }

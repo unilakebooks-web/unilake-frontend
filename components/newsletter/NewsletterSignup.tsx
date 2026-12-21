@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { hankenGrotesk } from "@/app/fonts";
 import type { NewsletterAgeBand } from "@/app/types/email";
@@ -37,6 +38,7 @@ export default function NewsletterSignup({
   variant?: Variant;
   source?: Source;
 }) {
+  const pathname = usePathname();
   const uid = useId();
   const subscribe = useSubscribeNewsletter();
   const [done, setDone] = useState(false);
@@ -72,7 +74,11 @@ export default function NewsletterSignup({
         email: String(formData.get("email") ?? "").trim(),
         ...(firstName && { firstName }),
         ...(ageBand && { ageBand: ageBand as NewsletterAgeBand }),
-        sourcePage: source,
+        // The footer is on every page: on a blog post it says so, so a signup there counts for the post.
+        sourcePage:
+          source === "footer" && pathname.startsWith("/blog/")
+            ? "blog"
+            : source,
         confirm_ref: "",
         formAgeMs: Math.round(performance.now() - openedAt.current),
       },

@@ -13,10 +13,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { formatAdminDate, formatAdminDateTime, getErrorMessage } from "@/lib/utils";
+import { formatAdminDate, formatAdminDateTime } from "@/lib/utils";
 import { card } from "./EmailField";
 import { CampaignEditor } from "./CampaignEditor";
-import { STATUS_STYLE, STATUS_TEXT } from "./campaignModel";
+import { STATUS_STYLE, STATUS_TEXT, emailErrorMessage } from "./campaignModel";
 import {
   useBroadcasts,
   useDeleteBroadcast,
@@ -79,7 +79,7 @@ export function BroadcastPanel() {
       toast.success("Copied to a new draft");
       setOpen(copy.id);
     } catch (err: unknown) {
-      toast.error(getErrorMessage(err, "Could not copy."));
+      toast.error(emailErrorMessage(err, "Could not copy."));
     } finally {
       setBusyId(null);
     }
@@ -91,7 +91,7 @@ export function BroadcastPanel() {
       await remove.mutateAsync(id);
       toast.success("Draft deleted");
     } catch (err: unknown) {
-      toast.error(getErrorMessage(err, "Could not delete."));
+      toast.error(emailErrorMessage(err, "Could not delete."));
     } finally {
       setDeleteId(null);
       setBusyId(null);
@@ -119,7 +119,7 @@ export function BroadcastPanel() {
         <Skeleton className="h-32 w-full rounded-3xl bg-[#F8E7D2]/60" />
       ) : list.isError ? (
         <p className="text-sm text-red-600">
-          {getErrorMessage(list.error, "Failed to load broadcasts")}
+          {emailErrorMessage(list.error, "Failed to load broadcasts")}
         </p>
       ) : list.data && list.data.length > 0 ? (
         <ul className="space-y-2">

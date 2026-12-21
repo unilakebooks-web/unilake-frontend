@@ -98,6 +98,7 @@ export function AudiencePicker({
   onChange,
   savedId,
   saveNeeded,
+  wentTo,
 }: {
   value: AudienceKey;
   comicId: string;
@@ -106,8 +107,13 @@ export function AudiencePicker({
   savedId: string | null;
   /** The chosen audience differs from what is saved, so the saved count would be for the old choice. */
   saveNeeded: boolean;
+  /** For a campaign that has started or is cancelled: how many it went to. The live counts no longer apply. */
+  wentTo: number | null;
 }) {
-  const segments = useBroadcastSegments(value === "BOUGHT_COMIC" && comicId ? comicId : null);
+  const segments = useBroadcastSegments(
+    value === "BOUGHT_COMIC" && comicId ? comicId : null,
+    wentTo === null,
+  );
   const comics = useComics();
   const draft = useBroadcastDraftAudience(savedId, !saveNeeded);
 
@@ -122,8 +128,13 @@ export function AudiencePicker({
   return (
     <fieldset className="space-y-2">
       <legend className="text-sm font-semibold text-neutral-900">Who gets it</legend>
-      {segments.isError ? (
-        <p className="text-sm text-red-600">Could not load the counts. Reload the page to try again.</p>
+      {wentTo === null && segments.isError ? (
+        <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-2xl p-3">
+          Could not load the audience counts, so the numbers below are missing.{" "}
+          <button type="button" onClick={() => segments.refetch()} className="underline font-semibold">
+            Try again
+          </button>
+        </p>
       ) : null}
       {CHOICES.map(({ key, label, hint }) => {
         const count = countOf(key);
@@ -139,13 +150,20 @@ export function AudiencePicker({
               />
               <span>
                 {label}{" "}
-                <strong>
-                  (
-                  {key === "BOUGHT_COMIC" && count === null
-                    ? "choose a book"
-                    : (count ?? "…")}
-                  )
-                </strong>
+                {wentTo !== null ? (
+                  value === key ? (
+                    <strong>
+                      (went to {wentTo} {wentTo === 1 ? "person" : "people"})
+                    </strong>
+                  ) : null
+                ) : count === undefined && !segments.isError ? (
+                  <span
+                    aria-label="Loading count"
+                    className="inline-block align-middle h-4 w-10 rounded bg-[#F8E7D2] animate-pulse"
+                  />
+                ) : count === undefined ? null : (
+                  <strong>({count === null ? "choose a book" : count})</strong>
+                )}
                 <span className="block text-xs text-neutral-500">{hint}</span>
               </span>
             </label>
@@ -182,7 +200,7 @@ export function AudiencePicker({
         People who unsubscribed, whose address bounced or who reported a mail as spam, and staff
         accounts are always left out. Everyone gets an unsubscribe link.
       </p>
-      {savedId !== null && !saveNeeded && draft.data ? (
+      {wentTo === null && savedId !== null && !saveNeeded && draft.data ? (
         <div className="space-y-2 pt-1">
           <p className="text-sm text-neutral-800">
             Right now this campaign would go to <strong>{draft.data.count}</strong>{" "}

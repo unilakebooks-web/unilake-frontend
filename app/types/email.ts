@@ -105,7 +105,16 @@ export interface Broadcast {
 }
 
 export interface BroadcastDetail extends Broadcast {
-  progress: { pending: number; claimed: number; sent: number; failed: number };
+  progress: {
+    pending: number;
+    claimed: number;
+    sent: number;
+    failed: number;
+    /** A plain sentence on why a sending campaign is waiting; absent when it is not. */
+    waitingReason?: string | null;
+  };
+  /** The same sentence may also come on the broadcast itself. */
+  waitingReason?: string | null;
 }
 
 /** Create sends what it has; an update may send any of these (null clears the nullable ones). */
@@ -164,6 +173,7 @@ export interface BroadcastStats {
   uniqueClickers: number;
   links: { url: string; clicks: number }[];
   opensTracked: false;
+  waitingReason?: string | null;
 }
 
 export interface BroadcastSender {
