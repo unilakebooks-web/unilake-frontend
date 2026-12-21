@@ -14,6 +14,7 @@ import { getErrorMessage } from "@/lib/utils";
 import type { PaidPreviewSettings } from "@/app/types/paidPreview";
 import {
   paidPreviewFormSchema,
+  UNUSUAL_GST_RATE,
   toFormValues,
   toPayload,
   type PaidPreviewFormValues,
@@ -83,6 +84,7 @@ export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSet
     reset,
     setValue,
     control,
+    trigger,
     formState: { errors, isDirty },
   } = useForm<PaidPreviewFormValues>({
     resolver: zodResolver(paidPreviewFormSchema),
@@ -95,6 +97,12 @@ export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSet
   }, [settings, reset]);
 
   const enabled = useWatch({ control, name: "enabled" });
+  const gstRate = useWatch({ control, name: "gstRatePercent" });
+
+  // Saved values that no longer pass the checks show their message at once, so they can be fixed.
+  useEffect(() => {
+    void trigger();
+  }, [settings, trigger]);
 
   const onSubmit = async (values: PaidPreviewFormValues) => {
     try {
@@ -201,7 +209,11 @@ export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSet
           <Field label="SAC code" error={errors.sacCode?.message}>
             <Input {...register("sacCode")} inputMode="numeric" className={inputClass} />
           </Field>
-          <Field label="GST rate (percent)" error={errors.gstRatePercent?.message}>
+          <Field
+            label="GST rate (percent)"
+            error={errors.gstRatePercent?.message}
+            hint={Number(gstRate) > UNUSUAL_GST_RATE ? "This rate is unusually high. Check it with your accountant." : undefined}
+          >
             <Input {...register("gstRatePercent")} inputMode="decimal" className={inputClass} />
           </Field>
         </div>
