@@ -76,6 +76,7 @@ export function OrdersTrendChart({ data }: { data: StatsTimeseries }) {
           date: point.date,
           orders: point.orders,
           revenue: parseFloat(point.revenue),
+          previewFees: point.previewFees ?? "0",
         })),
     [data.points, currency]
   );
@@ -179,11 +180,22 @@ export function OrdersTrendChart({ data }: { data: StatsTimeseries }) {
                     data.granularity === "month" ? "MMMM yyyy" : "EEE, MMM d"
                   )
                 }
-                formatter={(value) =>
-                  measure === "revenue" && currency
-                    ? formatMoney(String(value), currency)
-                    : `${value} ${Number(value) === 1 ? "order" : "orders"}`
-                }
+                formatter={(value, _name, item) => {
+                  if (measure !== "revenue" || !currency) {
+                    return `${value} ${Number(value) === 1 ? "order" : "orders"}`;
+                  }
+                  const fees = String(item.payload?.previewFees ?? "0");
+                  return (
+                    <div className="flex flex-col gap-0.5">
+                      <span>{formatMoney(String(value), currency)}</span>
+                      {parseFloat(fees) > 0 && (
+                        <span className="text-muted-foreground">
+                          Paid preview fees {formatMoney(fees, currency)}
+                        </span>
+                      )}
+                    </div>
+                  );
+                }}
               />
             }
           />

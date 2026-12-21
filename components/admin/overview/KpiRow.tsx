@@ -51,6 +51,13 @@ export function KpiRow({
     revenue?.currency
   );
 
+  // Fee money inside the revenue figure; orders and the average count orders only.
+  const feeRevenue = parseFloat(summary?.paidPreviews?.revenue ?? "0");
+  const feeNote =
+    feeRevenue > 0
+      ? `includes ${formatMoneyCompact(summary!.paidPreviews!.revenue, "INR")} from paid preview fees`
+      : undefined;
+
   const attention = summary?.needsAttention;
 
   // Stuck orders, each once and none of the two counts below (older backends
@@ -101,12 +108,15 @@ export function KpiRow({
               ? `${formatMoneyCompact(lifetime.total, lifetime.currency)} all time`
               : undefined
         }
+        note={feeNote}
+        help="Orders plus paid preview fees, less refunds."
       />
 
       <StatTile
         isLoading={isLoading}
         icon={ShoppingBag}
         label="Paid orders"
+        help="Orders only; paid preview fees are not orders."
         value={revenue ? String(revenue.orderCount) : "0"}
         sub={
           lifetime ? `${lifetime.orderCount} all time` : `in the ${rangeLabel}`
@@ -117,6 +127,7 @@ export function KpiRow({
         isLoading={isLoading}
         icon={Receipt}
         label="Avg order value"
+        help="Orders only; paid preview fees are left out."
         value={
           revenue && revenue.orderCount > 0
             ? formatMoney(revenue.averageOrderValue, revenue.currency)

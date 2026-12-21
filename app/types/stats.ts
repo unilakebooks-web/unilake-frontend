@@ -114,6 +114,8 @@ export interface StatsSummary {
     lapsed: number;
     refunded: number;
     revenue: string;
+    /** The same, all time. Older backends omit it. */
+    lifetimeRevenue?: string;
   };
   /** Live snapshot. Every OrderStatus key is present, zeros included. */
   ordersByStatus: Record<OrderStatus, number>;
@@ -136,7 +138,10 @@ export interface TimeseriesPoint {
   date: string;
   currency: string;
   orders: number;
+  /** Includes `previewFees`. */
   revenue: string;
+  /** The part of `revenue` that is paid preview fees, in rupees. Older backends omit it. */
+  previewFees?: string;
 }
 
 export interface StatsTimeseries {
