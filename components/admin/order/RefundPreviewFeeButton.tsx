@@ -88,15 +88,22 @@ export function RefundPreviewDialog({
               , who then gets no discount on the book for it. This cannot be undone.
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter className="gap-2 pt-3">
-            <Button type="button" variant="outline" disabled={isPending} onClick={() => setOpen(false)} className="rounded-xl">
+          {/* The safe choice comes first and stands out, on a phone as on a desktop. */}
+          <DialogFooter className="flex-col gap-2 pt-3 sm:flex-row">
+            <Button
+              type="button"
+              disabled={isPending}
+              onClick={() => setOpen(false)}
+              className="w-full rounded-xl bg-[#914A8C] hover:bg-[#7a3e75] text-white font-semibold sm:w-auto"
+            >
               Keep it
             </Button>
             <Button
               type="button"
+              variant="outline"
               disabled={isPending}
               onClick={confirm}
-              className="rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold"
+              className="w-full rounded-xl border-red-300 text-red-700 hover:bg-red-50 font-semibold sm:w-auto"
             >
               {isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
               Refund fee

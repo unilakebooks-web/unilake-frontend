@@ -5,6 +5,7 @@ import {
   fetchPublicPaidPreviewSettings,
   fetchUserPaidPreviews,
   refundPaidPreview,
+  retryPaidPreviewRefund,
   savePaidPreviewSettings,
 } from "@/app/actions/paidPreview";
 import { PAID_PREVIEW_COUNTRY } from "@/lib/paidPreview";
@@ -41,7 +42,10 @@ export function usePaidPreviewOffer(snapshot: SessionSnapshot) {
     !!settings?.enabled &&
     inIndia &&
     (snapshot.status === "PREVIEW_READY" || snapshot.status === "AWAITING_PAYMENT") &&
-    (!purchase || purchase.status === "PENDING") &&
+    (!purchase ||
+      purchase.status === "PENDING" ||
+      // Refunded and paid out: the server says it can be bought again.
+      (purchase.status === "REFUNDED" && purchase.canBuyAgain === true)) &&
     !snapshot.previewCredit &&
     snapshot.pages.some((page) => !page.isPreviewPage && !page.isPaidPreview);
 
@@ -80,6 +84,14 @@ export function usePaidPreviews(page: number, filters: { status?: string; search
     queryKey: ["admin-paid-previews", page, filters.status ?? "", filters.search ?? ""],
     queryFn: () => fetchPaidPreviews(page, filters),
     placeholderData: keepPreviousData,
+  });
+}
+
+export function useRetryPaidPreviewRefund() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: retryPaidPreviewRefund,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["admin-paid-previews"] }),
   });
 }
 

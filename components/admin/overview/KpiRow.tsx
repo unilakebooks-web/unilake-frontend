@@ -164,7 +164,7 @@ export function KpiRow({
           href="/admin/paid-preview"
           value={String(summary.paidPreviews.sold)}
           sub={`${summary.paidPreviews.usedOnBooks} used · ${summary.paidPreviews.lapsed} lapsed · ${summary.paidPreviews.refunded} refunded`}
-          help="Previews bought in the period and the status they have now. The money is under Paid preview money."
+          help="Previews paid for in the period, counted by the day the fee was paid, each with the status it has now. The Taxable fees figure in Paid preview money counts by the day the fee lapsed, so the two do not have to match."
         />
       )}
 
@@ -184,7 +184,7 @@ export function KpiRow({
               ? `Paid preview fees refunded: ${formatMoneyCompact(previewRefunded.amount, "INR")} (${previewRefunded.count})`
               : undefined
           }
-          help="Money given back on book orders of the period. Refunded paid preview fees are on the second line, dated by the day of the refund."
+          help="Money given back on book orders created in the period, cancelled orders included. Paid preview fees refunded in the period are on the second line. The less refunds figure in the reconciliation under Paid preview money is all time and covers a different set."
         />
       )}
 

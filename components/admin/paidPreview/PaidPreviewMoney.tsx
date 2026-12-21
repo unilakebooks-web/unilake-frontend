@@ -86,17 +86,17 @@ export function PaidPreviewMoney({
     ...EXTRA_CARDS.filter((card) => card.count(main) > 0 || (lifetime && card.count(lifetime) > 0)),
   ];
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+    <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
       {cards.map((card) => (
         <div
           key={card.key}
           title={card.help}
-          className="rounded-2xl border border-[#914A8C]/15 bg-white/70 p-4"
+          className="rounded-2xl border border-[#914A8C]/15 bg-white/70 p-3 sm:p-4 min-w-0 [&:last-child:nth-child(odd)]:col-span-2 xl:[&:last-child:nth-child(odd)]:col-span-1"
         >
           <div className="text-[11px] font-bold uppercase tracking-wider text-[#914A8C]">
             {card.label}
           </div>
-          <div className="text-2xl font-black tabular-nums text-neutral-900 mt-1">
+          <div className="text-xl sm:text-2xl font-black tabular-nums text-neutral-900 mt-1 break-words">
             {formatMoney(card.amount(main), INR)}
           </div>
           <div className="text-xs font-medium text-neutral-500 mt-1">

@@ -12,6 +12,7 @@ import { PAID_PREVIEW_CURRENCY } from "@/lib/paidPreview";
 import { formatAdminDate, formatAdminDateTime, formatPrice, getErrorMessage } from "@/lib/utils";
 import { PaidPreviewMoney } from "./PaidPreviewMoney";
 import { TaxReportDownload } from "./TaxReportDownload";
+import { RetryRefundButton } from "./RetryRefundButton";
 import type { AdminPaidPreview } from "@/app/types/paidPreview";
 
 /** The status in plain words, with the date or invoice that explains it. */
@@ -22,15 +23,46 @@ function statusText(row: AdminPaidPreview): string {
     case "APPLIED":
       return "Used on a book";
     case "LAPSED":
-      return row.invoiceNumber
-        ? `Taxable: invoice ${row.invoiceNumber}${row.invoiceGst ? ` (GST ${formatPrice(row.invoiceGst, PAID_PREVIEW_CURRENCY)})` : ""}`
-        : "Taxable: receipt, no GST";
-    default:
+      // A receipt has no tax, so it never says "Taxable".
+      return Number(row.invoiceGst) > 0
+        ? `Taxable: invoice ${row.invoiceNumber} (GST ${formatPrice(row.invoiceGst!, PAID_PREVIEW_CURRENCY)})`
+        : row.invoiceNumber
+          ? `Receipt ${row.invoiceNumber} (no GST)`
+          : "Receipt (no GST)";
+    default: {
+      const asked = row.feeRefundAt ?? row.refundedAt;
+      const on = asked ? ` on ${formatAdminDate(asked)}` : "";
       if (row.feeRefund === "LOST_DISPUTE") return "Lost dispute";
-      if (row.feeRefund === "FAILED") return "Refund failed, retry";
-      if (row.feeRefund === "WAITING") return "Refund asked for, not sent yet";
+      if (row.feeRefund === "FAILED") return `Refund failed${on}, retry it`;
+      if (row.feeRefund === "WAITING") return `Refund asked for${on}, not sent yet`;
+      if (row.feeRefund === "PENDING") {
+        return asked ? `Refund pending since ${formatAdminDate(asked)}` : "Refund pending";
+      }
       return row.refundedAt ? `Refunded on ${formatAdminDate(row.refundedAt)}` : "Refunded";
+    }
   }
+}
+
+/** What staff can do with a row. */
+function RowActions({ row }: { row: AdminPaidPreview }) {
+  return (
+    <>
+      {row.orderId && (
+        <Link href={`/admin/orders/${row.orderId}`} className="block font-semibold text-[#914A8C] underline">
+          View order
+        </Link>
+      )}
+      {row.refundable && (
+        <RefundPreviewDialog
+          previewId={row.id}
+          amount={formatPrice(row.fee, PAID_PREVIEW_CURRENCY)}
+          customer={row.customerName || row.customerEmail || undefined}
+          book={row.childName ? `${row.comicTitle} (for ${row.childName})` : row.comicTitle}
+        />
+      )}
+      {row.feeRefund === "FAILED" && <RetryRefundButton previewId={row.id} />}
+    </>
+  );
 }
 
 /** Every paid preview, newest first, with the refund of an unused one. */
@@ -98,8 +130,40 @@ export function PaidPreviewList() {
         </p>
       ) : (
         <>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-sm">
+          {/* Narrow screens: one card per purchase, with its buttons in reach. */}
+          <ul className="space-y-3 xl:hidden">
+            {data.entries.map((row) => (
+              <li key={row.id} className="rounded-2xl border border-neutral-200 bg-white p-4 text-sm space-y-2">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-neutral-900 break-words">
+                      {row.customerName || "Removed account"}
+                    </div>
+                    {row.customerEmail && (
+                      <div className="text-xs text-neutral-500 [overflow-wrap:anywhere]">{row.customerEmail}</div>
+                    )}
+                  </div>
+                  <div className="shrink-0 font-semibold text-neutral-900">
+                    {formatPrice(row.fee, PAID_PREVIEW_CURRENCY)}
+                  </div>
+                </div>
+                <div className="text-neutral-700">
+                  {row.comicTitle}
+                  {row.childName && <span className="text-neutral-500"> for {row.childName}</span>}
+                </div>
+                <div className="font-medium text-neutral-900">{statusText(row)}</div>
+                <div className="text-xs text-neutral-500">
+                  Paid {formatAdminDateTime(row.paidAt)}
+                  {row.expiresAt && <> · valid until {formatAdminDateTime(row.expiresAt)}</>}
+                </div>
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <RowActions row={row} />
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden xl:block">
+            <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-xs uppercase tracking-wider text-[#914A8C] border-b border-[#914A8C]/15">
                   {["Customer", "Book", "Fee", "Status", "Paid (IST)", "Valid until", ""].map((h) => (
@@ -137,22 +201,7 @@ export function PaidPreviewList() {
                       {formatAdminDateTime(row.expiresAt)}
                     </td>
                     <td className="px-2 py-3 space-y-2 text-right whitespace-nowrap">
-                      {row.orderId && (
-                        <Link
-                          href={`/admin/orders/${row.orderId}`}
-                          className="block font-semibold text-[#914A8C] underline"
-                        >
-                          View order
-                        </Link>
-                      )}
-                      {row.refundable && (
-                        <RefundPreviewDialog
-                          previewId={row.id}
-                          amount={formatPrice(row.fee, PAID_PREVIEW_CURRENCY)}
-                          customer={row.customerName || row.customerEmail || undefined}
-                          book={row.childName ? `${row.comicTitle} (for ${row.childName})` : row.comicTitle}
-                        />
-                      )}
+                      <RowActions row={row} />
                     </td>
                   </tr>
                 ))}

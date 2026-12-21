@@ -17,7 +17,7 @@ export function PaidPreviewMoneyPanel({ money }: { money: Money }) {
       />
       <p
         className="text-xs text-neutral-500"
-        title="All time, for books that are paid and still stand. Cancelled books and books refunded in full are left out on both sides, so a refund of a cancelled order that is not yet paid out is not in this line. Fees used on books are inside Book sales. Fee refunds that failed are counted as still kept."
+        title="All time, for books that are paid and still stand. Cancelled books and books refunded in full are left out on both sides, so a refund of a cancelled order that is not yet paid out is not in this line. Fees used on books are inside Book sales. Fee refunds that failed are counted as still kept. It is not the Refunded tile above, which covers only refunds on orders of the chosen period."
       >
         All time: book sales {formatMoney(rec.bookSales, "INR")} + fees kept{" "}
         {formatMoney(rec.feesKept, "INR")} = money received {formatMoney(rec.received, "INR")} less

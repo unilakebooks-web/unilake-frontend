@@ -73,6 +73,31 @@ function Field({
   );
 }
 
+const FIELD_WORDS: Record<string, string> = {
+  heading: "Heading",
+  description: "Description",
+  buttonLabel: "Button label",
+  termsText: "Terms",
+  gstin: "GSTIN",
+  sacCode: "SAC code",
+  gstRatePercent: "GST rate",
+  fee: "Fee",
+  softcoverAdjustment: "Softcover adjustment",
+  hardcoverAdjustment: "Hardcover adjustment",
+  previewPercent: "Preview percent",
+};
+
+/** "Validation failed - description: ..." as a sentence a person can read. */
+function readableSaveError(message: string): string {
+  const text = message.replace(/^Validation failed\s*-\s*/i, "");
+  return text.replace(/(^|, )([A-Za-z]+): /g, (match, lead: string, key: string, offset: number) => {
+    const word = FIELD_WORDS[key];
+    if (!word) return match;
+    // The sentence already names the field ("The heading is required"): no prefix.
+    return /^(The |A |GST )/.test(text.slice(offset + match.length)) ? lead : `${lead}${word}: `;
+  });
+}
+
 const inputClass = "h-11 rounded-xl bg-white";
 
 export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSettings }) {
@@ -110,7 +135,7 @@ export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSet
       reset(values);
       toast.success("Paid preview settings saved");
     } catch (err) {
-      toast.error("Failed to save: " + getErrorMessage(err, "Server error"));
+      toast.error("Failed to save: " + readableSaveError(getErrorMessage(err, "Server error")));
     }
   };
 

@@ -93,6 +93,11 @@ export async function refundPaidPreview(paidPreviewId: string): Promise<void> {
   await api.post(`/api/admin/paid-preview/${paidPreviewId}/refund`);
 }
 
+/** Sends the refund of a fee again after the payment provider gave up on it. */
+export async function retryPaidPreviewRefund(paidPreviewId: string): Promise<void> {
+  await api.post(`/api/admin/paid-preview/${paidPreviewId}/retry-refund`);
+}
+
 /** The tax report of lapsed fee invoices issued from `from` to `to` (YYYY-MM-DD), saved as a file. */
 export async function downloadPreviewTaxReport(from: string, to: string): Promise<void> {
   const { data, status } = await api.get<Blob>("/api/admin/paid-preview/tax-report", {

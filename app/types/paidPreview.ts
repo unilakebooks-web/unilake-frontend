@@ -24,6 +24,10 @@ export interface PaidPreviewSource {
 export interface SessionPaidPreview extends PreviewCredit {
   status: PaidPreviewStatus;
   canRetry: boolean;
+  /** On a refunded fee: whether the preview can be bought again, decided by the server. Older backends omit it. */
+  canBuyAgain?: boolean;
+  /** On a refunded fee: PAID_OUT, ON_ITS_WAY (asked for, not paid out yet) or LOST (taken back by the bank). */
+  refund?: { state: "PAID_OUT" | "ON_ITS_WAY" | "LOST"; startedAt: string | null };
 }
 
 /** The offer as customers see it. The four texts arrive with their placeholders filled. */
@@ -110,7 +114,9 @@ export interface AdminPaidPreview {
   /** The fields below are missing from older backends. */
   refundedAt?: string | null;
   /** For a refunded fee: accepted by the payment provider, taken by the bank, failed, or not sent yet. */
-  feeRefund?: "DONE" | "LOST_DISPUTE" | "FAILED" | "WAITING" | null;
+  feeRefund?: "DONE" | "PENDING" | "LOST_DISPUTE" | "FAILED" | "WAITING" | null;
+  /** When the refund of the fee was asked for. */
+  feeRefundAt?: string | null;
   invoiceNumber?: string | null;
   /** The GST inside a lapsed fee, in rupees. */
   invoiceGst?: string | null;

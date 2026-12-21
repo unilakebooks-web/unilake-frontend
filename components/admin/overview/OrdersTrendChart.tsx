@@ -190,7 +190,7 @@ export function OrdersTrendChart({ data }: { data: StatsTimeseries }) {
                       <span>{formatMoney(String(value), currency)}</span>
                       {parseFloat(fees) > 0 && (
                         <span className="text-muted-foreground">
-                          Paid preview fees paid that day: {formatMoney(fees, currency)} (not in the bar)
+                          Paid preview fees paid that day: {formatMoney(fees, currency)} (not included in Book sales)
                         </span>
                       )}
                     </div>

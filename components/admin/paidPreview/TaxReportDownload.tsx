@@ -57,9 +57,10 @@ export function TaxReportDownload() {
         </Button>
       </div>
       <p className="text-xs text-neutral-500">
-        Up to 400 days at a time, by invoice date. Receipts without a GSTIN have
-        no invoice, so they are not in the file; their fees are in the taxable
-        figure above with zero GST.
+        Up to 400 days at a time, by issue date, in invoice number order, with a totals row. Receipts
+        (no GSTIN) are rows of type Receipt with no tax, so the numbers match the taxable figure
+        above. Where the buyer&apos;s state is not given, the file says it is treated as Uttar
+        Pradesh.
       </p>
     </div>
   );
