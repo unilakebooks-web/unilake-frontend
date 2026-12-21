@@ -2,6 +2,7 @@
 
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PaidPreviewList } from "@/components/admin/paidPreview/PaidPreviewList";
 import { PaidPreviewSettingsForm } from "@/components/admin/paidPreview/PaidPreviewSettingsForm";
 import { usePaidPreviewSettings } from "@/hooks/usePaidPreview";
 import { getErrorMessage } from "@/lib/utils";
@@ -14,9 +15,12 @@ export default function PaidPreviewAdminPage() {
       <div>
         <h1 className="text-2xl font-bold text-neutral-900">Paid preview</h1>
         <p className="text-sm text-neutral-500 mt-1">
-          The fee, what it takes off the book, and the wording customers see.
+          Who bought a preview, then the fee, what it takes off the book, and the wording customers
+          see.
         </p>
       </div>
+
+      <PaidPreviewList />
 
       {isLoading ? (
         <div className="space-y-6">

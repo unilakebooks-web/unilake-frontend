@@ -27,9 +27,16 @@ interface BuyButtonProps extends PricingSectionProps {
    * windows are never stacked, and comes back if the customer closes the login.
    */
   loginOpen?: boolean;
+  /** The paid preview, when there is one to mention in the cover window. */
+  offer?: { label: string; onSelect: () => void } | null;
 }
 
-export default function BuyButton({ compact = false, loginOpen = false, ...pricingProps }: BuyButtonProps) {
+export default function BuyButton({
+  compact = false,
+  loginOpen = false,
+  offer,
+  ...pricingProps
+}: BuyButtonProps) {
   const [open, setOpen] = useState(false);
   const { isLoaded, softcoverRule, hardcoverRule, currencyCode } = useCoverPricing(pricingProps.comicId);
 
@@ -77,6 +84,19 @@ export default function BuyButton({ compact = false, loginOpen = false, ...prici
         <DialogContent className="max-h-[90vh] max-w-[calc(100%-1rem)] overflow-y-auto bg-transparent p-2 shadow-none ring-0 sm:max-w-[656px] [&_h2]:px-6 [&>div]:mb-0! [&>div]:mt-0! [&>div]:shadow-none! [&>[data-slot=dialog-close]]:top-5 [&>[data-slot=dialog-close]]:right-5">
           <DialogTitle className="sr-only">Choose your cover</DialogTitle>
           <PricingSection {...pricingProps} />
+          {offer && (
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                // After the window has closed and given the page its scroll back.
+                setTimeout(offer.onSelect, 300);
+              }}
+              className={`${poppins.className} mx-auto mt-2 block rounded-full border-2 border-[#914BBC] bg-white px-5 py-2 text-sm font-bold text-[#3F3C95] underline underline-offset-2`}
+            >
+              {offer.label}
+            </button>
+          )}
         </DialogContent>
       </Dialog>
     </div>

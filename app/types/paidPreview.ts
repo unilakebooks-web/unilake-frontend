@@ -8,6 +8,14 @@ export interface PreviewCredit {
   softcoverAdjustment: string;
   hardcoverAdjustment: string;
   expiresAt: string;
+  /** Set when the fee was paid for another book than the one being looked at. */
+  paidFor?: (PaidPreviewSource & { movedAway: boolean }) | null;
+}
+
+/** The book a preview fee was paid for. */
+export interface PaidPreviewSource {
+  childName: string | null;
+  paidAt: string | null;
 }
 
 /** The paid preview bought on a session, with the values promised at purchase. */
@@ -74,10 +82,32 @@ export interface PaidPreviewSettingsInput {
 export interface UserPaidPreview {
   id: string;
   orderSessionId: string;
+  /** Optional: an older backend does not send it. */
+  comicId?: string;
   comicTitle: string;
   status: Exclude<PaidPreviewStatus, "PENDING">;
   fee: string;
   paidAt: string | null;
   expiresAt: string | null;
   invoiceNumber: string | null;
+}
+
+/** One purchase in the admin's list. */
+export interface AdminPaidPreview {
+  id: string;
+  customerName: string | null;
+  customerEmail: string | null;
+  childName: string | null;
+  comicTitle: string;
+  fee: string;
+  status: Exclude<PaidPreviewStatus, "PENDING">;
+  paidAt: string | null;
+  expiresAt: string | null;
+  orderId: string | null;
+  refundable: boolean;
+}
+
+export interface AdminPaidPreviewList {
+  entries: AdminPaidPreview[];
+  pagination: { page: number; pageSize: number; total: number; totalPages: number };
 }

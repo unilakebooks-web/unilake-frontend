@@ -13,6 +13,14 @@ import PreviewProgress from "./PreviewProgress";
 import PreviewPageCard from "./PreviewPageCard";
 import BuyButton from "./BuyButton";
 import PaidPreviewPanel from "./PaidPreviewPanel";
+import PaidPreviewStrip from "./PaidPreviewStrip";
+import { usePaidPreviewOffer } from "@/hooks/usePaidPreview";
+import {
+  EXTRA_PAGES_ID,
+  MOVE_PREVIEW_LINK,
+  PAID_PREVIEW_CARD_ID,
+  scrollToId,
+} from "@/lib/paidPreview";
 import CheckoutBar from "./CheckoutBar";
 import SendToPrintSection from "./SendToPrintSection";
 import SendToPrintBar from "./SendToPrintBar";
@@ -105,6 +113,15 @@ export default function PreviewViewer({
   );
   // The paid preview panel sits just before the first page that is not free.
   const paidPreviewIndex = isPaid || adminView ? -1 : snapshot.pages.findIndex((p) => !p.isPreviewPage);
+  const firstExtraPageId = extraPages[0]?.pageId;
+
+  // The paid preview as the bottom bar and the cover window mention it.
+  const { settings: previewSettings, offered, move } = usePaidPreviewOffer(snapshot);
+  const previewLabel = offered ? previewSettings?.buttonLabel : move ? MOVE_PREVIEW_LINK : null;
+  const previewOffer =
+    previewLabel && !isPaid && !adminView
+      ? { label: previewLabel, onSelect: () => scrollToId(PAID_PREVIEW_CARD_ID) }
+      : null;
 
   // Only the pages the user has deliberately navigated. Everything else falls
   // back to the newest finished variant, so variants arriving over the socket
@@ -320,6 +337,8 @@ export default function PreviewViewer({
                 : `Preview for ${snapshot.childName || "Your Child"}`}
           </h2>
 
+          {!isPaid && !adminView && <PaidPreviewStrip snapshot={snapshot} />}
+
           {/* Description only exists on the public comic detail, so unlike the
               title it cannot render until that query resolves, and it is null
               for comics where no admin wrote one.
@@ -439,7 +458,12 @@ export default function PreviewViewer({
               ref={index === 0 ? firstPageRef : undefined}
               className="w-full flex flex-col items-center"
             >
-              {index === paidPreviewIndex && <PaidPreviewPanel snapshot={snapshot} />}
+              {page.pageId === firstExtraPageId && <div id={EXTRA_PAGES_ID} />}
+              {index === paidPreviewIndex && (
+                <div id={PAID_PREVIEW_CARD_ID} className="w-full scroll-mt-4">
+                  <PaidPreviewPanel snapshot={snapshot} />
+                </div>
+              )}
               <PreviewPageCard
                 page={page}
                 comicPageMetadata={comicPageMetadata}
@@ -468,7 +492,7 @@ export default function PreviewViewer({
           bar slides away and this takes its place. */}
       {bottomSection === "checkout" ? (
         <div ref={bottomSectionRef} className="w-full">
-          <BuyButton {...pricingProps} loginOpen={checkout.showLoginModal} />
+          <BuyButton {...pricingProps} offer={previewOffer} loginOpen={checkout.showLoginModal} />
         </div>
       ) : bottomSection === "print" ? (
         <div ref={bottomSectionRef} className="w-full">
@@ -482,7 +506,12 @@ export default function PreviewViewer({
 
       {/* Float over the pages until the full section above scrolls into view. */}
       {bottomSection === "checkout" && (
-        <CheckoutBar {...pricingProps} loginOpen={checkout.showLoginModal} visible={showCheckoutBar} />
+        <CheckoutBar
+          {...pricingProps}
+          offer={previewOffer}
+          loginOpen={checkout.showLoginModal}
+          visible={showCheckoutBar}
+        />
       )}
       {bottomSection === "print" && (
         <SendToPrintBar

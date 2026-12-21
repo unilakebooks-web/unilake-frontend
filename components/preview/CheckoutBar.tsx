@@ -36,6 +36,8 @@ interface CheckoutBarProps {
   previewCredit?: PreviewCredit | null;
   /** The login window is open - see BuyButton. */
   loginOpen?: boolean;
+  /** The paid preview, when there is one: a second line under the button. */
+  offer?: React.ComponentProps<typeof BuyButton>["offer"];
 }
 
 export default function CheckoutBar({ visible, ...pricingProps }: CheckoutBarProps) {
@@ -80,6 +82,15 @@ export default function CheckoutBar({ visible, ...pricingProps }: CheckoutBarPro
           <X size={14} />
         </button>
         <BuyButton {...pricingProps} compact />
+        {pricingProps.offer && (
+          <button
+            type="button"
+            onClick={pricingProps.offer.onSelect}
+            className="mx-auto mt-2 block rounded-full border border-[#914BBC] bg-white px-4 py-1 text-xs font-bold text-[#3F3C95] underline underline-offset-2 shadow-sm"
+          >
+            {pricingProps.offer.label}
+          </button>
+        )}
       </div>
     </div>
   );

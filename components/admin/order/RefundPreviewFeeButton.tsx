@@ -23,20 +23,27 @@ import type { AdminOrderDetail } from "@/app/types/order";
  * that turns out to be used.
  */
 export function RefundPreviewFeeButton({ order }: { order: AdminOrderDetail }) {
-  const { user } = useAuth();
-  const [open, setOpen] = useState(false);
-  const { mutateAsync, isPending } = useRefundPaidPreview(order.id);
   const preview = order.paidPreview;
 
   const unused =
     preview &&
     !preview.refunded &&
     (Number(preview.advance) === 0 || order.status === "CREATED" || order.status === "CANCELLED");
-  if (!unused || user?.role !== UserRole.ADMIN) return null;
+  if (!unused) return null;
+  return <RefundPreviewDialog previewId={preview.id} amount={`${order.currency} ${preview.fee}`} />;
+}
+
+/** The button and its confirmation, also used by the list of purchases. */
+export function RefundPreviewDialog({ previewId, amount }: { previewId: string; amount: string }) {
+  const { user } = useAuth();
+  const [open, setOpen] = useState(false);
+  const { mutateAsync, isPending } = useRefundPaidPreview();
+
+  if (user?.role !== UserRole.ADMIN) return null;
 
   const confirm = async () => {
     try {
-      await mutateAsync(preview.id);
+      await mutateAsync(previewId);
       toast.success("The preview fee is being refunded.");
     } catch (err) {
       toast.error(getErrorMessage(err, "Failed to refund the preview fee"));
@@ -54,7 +61,7 @@ export function RefundPreviewFeeButton({ order }: { order: AdminOrderDetail }) {
           <DialogHeader className="space-y-2">
             <DialogTitle className="text-xl font-bold text-neutral-900">Refund the preview fee?</DialogTitle>
             <DialogDescription className="text-sm text-neutral-600">
-              {order.currency} {preview.fee} goes back to the customer, who then gets no discount on the
+              {amount} goes back to the customer, who then gets no discount on the
               book for it. This cannot be undone.
             </DialogDescription>
           </DialogHeader>

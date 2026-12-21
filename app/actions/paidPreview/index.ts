@@ -1,5 +1,6 @@
 import api from "@/app/lib/axios";
 import type {
+  AdminPaidPreviewList,
   PaidPreviewCheckoutResponse,
   PaidPreviewSettings,
   PaidPreviewSettingsInput,
@@ -26,6 +27,11 @@ export async function confirmPaidPreview(sessionId: string): Promise<{ status: P
     `/api/public/sessions/${sessionId}/paid-preview/confirm`
   );
   return data;
+}
+
+// Shows the extra pages of a preview bought for another photo on this book. No payment.
+export async function movePaidPreview(sessionId: string): Promise<void> {
+  await api.post(`/api/public/sessions/${sessionId}/paid-preview/move`);
 }
 
 // ----- Customer (My Orders) -----
@@ -65,6 +71,13 @@ export async function savePaidPreviewSettings(
   payload: PaidPreviewSettingsInput
 ): Promise<PaidPreviewSettings> {
   const { data } = await api.put<PaidPreviewSettings>("/api/admin/paid-preview/settings", payload);
+  return data;
+}
+
+export async function fetchPaidPreviews(page: number): Promise<AdminPaidPreviewList> {
+  const { data } = await api.get<AdminPaidPreviewList>("/api/admin/paid-preview", {
+    params: { page },
+  });
   return data;
 }
 
