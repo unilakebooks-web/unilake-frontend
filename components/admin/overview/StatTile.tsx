@@ -20,6 +20,8 @@ export function StatTile({
   label,
   value,
   sub,
+  note,
+  help,
   tone = "default",
   href,
   isLoading = false,
@@ -28,6 +30,10 @@ export function StatTile({
   label: string;
   value: string;
   sub?: string;
+  /** A second small line under `sub`. */
+  note?: string;
+  /** Shown on hover. */
+  help?: string;
   tone?: "default" | "alert";
   href?: string;
   isLoading?: boolean;
@@ -36,6 +42,7 @@ export function StatTile({
 
   const body = (
     <div
+      title={help}
       className={cn(
         "h-full rounded-3xl border shadow-sm backdrop-blur-sm p-5 transition-colors",
         isAlert
@@ -88,6 +95,7 @@ export function StatTile({
               {sub}
             </div>
           )}
+          {note && <div className="text-xs font-medium mt-0.5 text-neutral-500">{note}</div>}
         </>
       )}
     </div>

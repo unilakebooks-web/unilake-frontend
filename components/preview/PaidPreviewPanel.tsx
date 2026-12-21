@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { CheckCircle2, Loader2 } from "lucide-react";
-import { attachUser } from "@/app/actions/session";
+import { attachUser, getSession } from "@/app/actions/session";
 import {
   checkoutPaidPreview,
   confirmPaidPreview,
@@ -19,6 +19,7 @@ import { usePaidPreviewOffer } from "@/hooks/usePaidPreview";
 import { useOrdersPaused } from "@/hooks/useSiteSettings";
 import { ORDERS_PAUSED_MESSAGE } from "@/lib/storeStatus";
 import { PAID_PREVIEW_CURRENCY } from "@/lib/paidPreview";
+import { waitForPreviewPayment } from "@/lib/waitForPreviewPayment";
 import { formatPrice, getErrorCode, getErrorMessage } from "@/lib/utils";
 import LoginModal from "../checkout/LoginModal";
 import type { PreviewCredit } from "@/app/types/paidPreview";
@@ -27,9 +28,6 @@ import type { SessionSnapshot } from "@/app/types/session";
 /** Marks the return from sign-in, so the payment window opens without a second press. */
 const BUY_PARAM = "buy";
 const BUY_VALUE = "preview";
-
-/** Delays of the follow-up checks while a payment is not yet confirmed. */
-const RECHECK_DELAYS_MS = [6_000, 18_000, 45_000, 90_000];
 
 function CreditNote({
   credit,
@@ -68,6 +66,8 @@ export default function PaidPreviewPanel({ snapshot }: { snapshot: SessionSnapsh
 
   const [isStarting, setIsStarting] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
+  const [gaveUp, setGaveUp] = useState(false);
+  const verifyingRef = useRef(false);
   const [showLogin, setShowLogin] = useState(false);
   const [notCompleted, setNotCompleted] = useState(false);
   const [isMoving, setIsMoving] = useState(false);
@@ -102,16 +102,41 @@ export default function PaidPreviewPanel({ snapshot }: { snapshot: SessionSnapsh
     if (keepUntil) keepSessionUntil(snapshot.comicId, sessionId, keepUntil);
   }, [keepUntil, snapshot.comicId, sessionId]);
 
-  // A payment can finish after the window was closed or while this page was not open.
+  // A payment can finish after the window was closed or while this page was not open. Our server's
+  // confirmation can be refused for a moment (a busy server answers "try again"), so it is asked again
+  // quickly, and the session is read alongside it: the payment provider tells our server directly, so
+  // the purchase may already be recorded when no confirmation has got through.
   const pending = purchase?.status === "PENDING";
+  const waiting = isVerifying || pending;
   useEffect(() => {
-    if (!isVerifying && !pending) return;
-    if (!isAuthenticated) return;
-    const timers = [0, ...RECHECK_DELAYS_MS].map((delay) =>
-      setTimeout(() => void checkPayment(), delay)
-    );
-    return () => timers.forEach(clearTimeout);
-  }, [isVerifying, pending, isAuthenticated, checkPayment]);
+    verifyingRef.current = isVerifying;
+  }, [isVerifying]);
+  useEffect(() => {
+    if (!waiting || !isAuthenticated) return;
+    let cancelled = false;
+    void waitForPreviewPayment({
+      isCancelled: () => cancelled,
+      checks: [
+        () => confirmPaidPreview(sessionId).then(({ status }) => status !== "PENDING"),
+        () =>
+          getSession(sessionId).then(
+            (current) => !!current.paidPreview && current.paidPreview.status !== "PENDING"
+          ),
+      ],
+    }).then(async (paid) => {
+      if (cancelled) return;
+      if (paid) {
+        await refresh();
+        setNotCompleted(false);
+      } else if (verifyingRef.current) {
+        setGaveUp(true);
+      }
+      setIsVerifying(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [waiting, isAuthenticated, sessionId, refresh]);
 
   const startPayment = async () => {
     if (isStarting || authLoading || !settings) return;
@@ -144,6 +169,7 @@ export default function PaidPreviewPanel({ snapshot }: { snapshot: SessionSnapsh
         theme: { color: "#3F3C95" },
         handler: () => {
           setIsStarting(false);
+          setGaveUp(false);
           setIsVerifying(true);
         },
         modal: {
@@ -239,7 +265,7 @@ export default function PaidPreviewPanel({ snapshot }: { snapshot: SessionSnapsh
       </p>
     );
   }
-  if (!offered && !isVerifying) return null;
+  if (!offered && !isVerifying && !gaveUp) return null;
 
   return (
     <div
@@ -249,8 +275,25 @@ export default function PaidPreviewPanel({ snapshot }: { snapshot: SessionSnapsh
         <div role="status" className="flex flex-col items-center gap-3 py-4">
           <Loader2 className="animate-spin text-[#3F3C95]" size={32} />
           <p className="text-sm font-medium text-gray-700">
-            Checking your payment. Your extra pages will start as soon as it is confirmed.
+            Payment received, unlocking your pages.
           </p>
+          <p className="text-xs text-gray-500">
+            This takes a few seconds. Please keep this page open.
+          </p>
+        </div>
+      ) : gaveUp ? (
+        <div role="status" className="flex flex-col items-center gap-3 py-4">
+          <p className="text-sm font-medium text-gray-700">
+            Your payment was received. Your extra pages will appear shortly. Nothing needs to be
+            paid again.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className={`${poppins.className} rounded-full border-2 border-[#1e1c4a] bg-[#FFD54A] px-5 py-2.5 text-sm font-extrabold text-[#3F3C95] hover:brightness-105`}
+          >
+            Refresh this page
+          </button>
         </div>
       ) : (
         settings && (
