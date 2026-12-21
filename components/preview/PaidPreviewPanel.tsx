@@ -271,7 +271,9 @@ export default function PaidPreviewPanel({ snapshot }: { snapshot: SessionSnapsh
           ? `Your refund of ${fee} is on its way.${
               started ? ` It was started on ${started}.` : ""
             } If you do not see it in 5 to 7 working days, please write to support.`
-          : `Your preview fee of ${fee} has been refunded.`}
+          : purchase.refund?.state === "LOOKING_INTO"
+            ? `We are looking into your refund of ${fee}. Please write to support and we will sort it out.`
+            : `Your preview fee of ${fee} has been refunded.`}
       </p>
     );
   }
