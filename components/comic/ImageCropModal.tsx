@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Cropper, { Area, Point } from "react-easy-crop";
 import { Loader2, ZoomIn, ZoomOut } from "lucide-react";
 import { cropImage, MAX_SAVED_SIDE } from "@/app/lib/crop-image";
-import { FaceBox, findFaces } from "@/app/lib/photo-validate";
+import { FaceBox, FoundFace, findFaces } from "@/app/lib/photo-validate";
+import { judgeFace } from "@/app/lib/photo-quality";
 import {
   Dialog,
   DialogContent,
@@ -51,18 +52,21 @@ const SMALLEST_CROP_PX = 200;
 /** With no face to go by, the customer is told below this that the picture may look soft. */
 const SHARP_CROP_PX = 400;
 /** Zooming in on a face stops when the frame is this many face widths, so head and hair stay in. */
-const TIGHTEST_FRAME_PER_FACE = 1.5;
-/** How wide the face must be in the saved picture, in pixels: below the first it is refused, below the second warned. */
-const SMALLEST_FACE_PX = 130;
-const GOOD_FACE_PX = 200;
+const TIGHTEST_FRAME_PER_FACE = 2.0;
+/**
+ * How wide the face must be in the saved picture, in pixels: below the first it is refused, below the second
+ * warned. Real photos with faces 104 to 126 px wide made good books, so the refusal stops just under them.
+ */
+const SMALLEST_FACE_PX = 100;
+const GOOD_FACE_PX = 160;
 /** A larger photo is searched and shown as a copy of this size; the picture saved is still cut from the original. */
 const WORKING_SIDE = 2560;
 const ZOOM_STEP = 1.25;
 
 /** The face box reaches roughly from brows to chin, so the frame is this much wider to hold head and hair. */
-const FRAME_PER_FACE = 2.2;
-/** The frame is centred this share of the face height above the face, to make room for hair. */
-const HAIR_LIFT = 0.1;
+const FRAME_PER_FACE = 2.6;
+/** The frame is centred this share of the face height above the face, to make room for hair (a child's hair reaches about 0.8 face heights above the box). */
+const HAIR_LIFT = 0.25;
 
 type Photo = { width: number; height: number };
 
@@ -112,6 +116,7 @@ async function readPhoto(image: HTMLImageElement) {
   const faces = await findFaces(copy).then(
     (found) =>
       found.map((face) => ({
+        ...face,
         originX: face.originX * toOriginal,
         originY: face.originY * toOriginal,
         width: face.width * toOriginal,
@@ -180,7 +185,7 @@ function CropEditor({
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [unreadable, setUnreadable] = useState(false);
   // undefined while the photo is being checked, null when the check could not run.
-  const [faces, setFaces] = useState<FaceBox[] | null | undefined>(undefined);
+  const [faces, setFaces] = useState<FoundFace[] | null | undefined>(undefined);
   // The child's face: its place in the list, -1 for "none of these", null before the customer has said.
   const [chosen, setChosen] = useState<number | null>(null);
   const [shownUrl, setShownUrl] = useState(imageSrc);
@@ -275,6 +280,11 @@ function CropEditor({
       ? face.width * Math.min(1, MAX_SAVED_SIDE / Math.max(pixels.width, pixels.height))
       : null;
   const faceTooSmall = savedFaceWidth !== null && savedFaceWidth < SMALLEST_FACE_PX;
+  // These two are about the photo itself, so they hold wherever the frame is.
+  const quality = face ? judgeFace(face.score, face.sharpness) : "fine";
+  const faceUnclear = quality === "unclear";
+  const faceBlurry = quality === "blurry";
+  const photoRefused = faceTooSmall || faceUnclear || faceBlurry;
   // After "not my child", a face we marked that is still in the frame gets blurred.
   const markedInFrame = chosen === -1 && !!pixels && !!faces?.some((f) => isInFrame(f, pixels));
 
@@ -288,11 +298,17 @@ function CropEditor({
   } else if (markedInFrame) {
     note =
       "A face we marked is in the frame, so it will be blurred in the saved picture. If that is your child, go back and pick it.";
+  } else if (faceUnclear) {
+    note = "We could not clearly see a face in this photo. Please choose a clearer photo of your child, taken in good light and facing the camera.";
   } else if (face && faceTooSmall) {
     note =
       face.width >= SMALLEST_FACE_PX
         ? "The face is too small in this frame. Zoom in closer on the face."
         : "This face is too small in the photo to make a good book. Please use a photo taken closer to your child.";
+  } else if (faceBlurry) {
+    note = "The face in this photo is out of focus. Please choose a sharper photo of your child.";
+  } else if (quality === "soft") {
+    note = "The face is quite soft, so the book may look blurry. A sharper photo will look better.";
   } else if (savedFaceWidth !== null && savedFaceWidth < GOOD_FACE_PX) {
     note = "The face is quite small, so it may look soft in the book. A closer photo will look better.";
   } else if (!face && pixels && Math.max(pixels.width, pixels.height) < SHARP_CROP_PX) {
@@ -514,7 +530,7 @@ function CropEditor({
             <p
               role="status"
               className={`text-sm empty:hidden ${
-                faceTooSmall || childOutside || cropFailed ? "text-red-600" : "text-amber-800"
+                photoRefused || childOutside || cropFailed ? "text-red-600" : "text-amber-800"
               }`}
             >
               {note}
@@ -534,13 +550,13 @@ function CropEditor({
         )}
         <div className="flex gap-3">
           <button type="button" onClick={onCancel} disabled={isCropping} className={SECONDARY_BUTTON}>
-            {unreadable || faceTooSmall ? "Change photo" : "Cancel"}
+            {unreadable || photoRefused ? "Change photo" : "Cancel"}
           </button>
           {step === "crop" && (
             <button
               type="button"
               onClick={handleConfirm}
-              disabled={isCropping || !pixels || childOutside || faceTooSmall}
+              disabled={isCropping || !pixels || childOutside || photoRefused}
               className={PRIMARY_BUTTON}
             >
               {isCropping ? "Cropping..." : "Use photo"}
