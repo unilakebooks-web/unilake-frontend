@@ -163,7 +163,8 @@ export function KpiRow({
           label="Paid previews sold"
           href="/admin/paid-preview"
           value={String(summary.paidPreviews.sold)}
-          sub={`${formatMoneyCompact(summary.paidPreviews.revenue, "INR")} · ${summary.paidPreviews.usedOnBooks} used · ${summary.paidPreviews.lapsed} lapsed · ${summary.paidPreviews.refunded} refunded`}
+          sub={`${summary.paidPreviews.usedOnBooks} used · ${summary.paidPreviews.lapsed} lapsed · ${summary.paidPreviews.refunded} refunded`}
+          help="Previews bought in the period and the status they have now. The money is under Paid preview money."
         />
       )}
 

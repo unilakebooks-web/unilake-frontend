@@ -26,34 +26,41 @@ export function TaxReportDownload() {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Input
-        type="date"
-        value={from}
-        max={to || undefined}
-        onChange={(e) => setFrom(e.target.value)}
-        aria-label="Invoices issued from"
-        className="h-10 w-auto rounded-xl bg-white border-neutral-200"
-      />
-      <span className="text-sm text-neutral-500">to</span>
-      <Input
-        type="date"
-        value={to}
-        min={from || undefined}
-        onChange={(e) => setTo(e.target.value)}
-        aria-label="Invoices issued to"
-        className="h-10 w-auto rounded-xl bg-white border-neutral-200"
-      />
-      <Button
-        type="button"
-        variant="outline"
-        disabled={!from || !to || busy}
-        onClick={download}
-        title="The tax invoices of fees not used in time, issued in these dates: invoice number, date, buyer state, taxable value, CGST, SGST, IGST and total."
-      >
-        <Download className="w-4 h-4 mr-2" />
-        {busy ? "Preparing..." : "Download tax report"}
-      </Button>
+    <div className="space-y-1">
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          type="date"
+          value={from}
+          max={to || undefined}
+          onChange={(e) => setFrom(e.target.value)}
+          aria-label="Invoices issued from"
+          className="h-10 w-auto rounded-xl bg-white border-neutral-200"
+        />
+        <span className="text-sm text-neutral-500">to</span>
+        <Input
+          type="date"
+          value={to}
+          min={from || undefined}
+          onChange={(e) => setTo(e.target.value)}
+          aria-label="Invoices issued to"
+          className="h-10 w-auto rounded-xl bg-white border-neutral-200"
+        />
+        <Button
+          type="button"
+          variant="outline"
+          disabled={!from || !to || busy}
+          onClick={download}
+          title="The tax invoices of fees not used in time, issued in these dates: invoice number, date, buyer state, taxable value, CGST, SGST, IGST and total."
+        >
+          <Download className="w-4 h-4 mr-2" />
+          {busy ? "Preparing..." : "Download tax report"}
+        </Button>
+      </div>
+      <p className="text-xs text-neutral-500">
+        Up to 400 days at a time, by invoice date. Receipts without a GSTIN have
+        no invoice, so they are not in the file; their fees are in the taxable
+        figure above with zero GST.
+      </p>
     </div>
   );
 }

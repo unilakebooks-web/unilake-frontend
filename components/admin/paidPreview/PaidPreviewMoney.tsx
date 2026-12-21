@@ -18,14 +18,14 @@ const CARDS: Card[] = [
   {
     key: "held",
     label: "Advance held",
-    help: "Fees paid and not yet used, still inside their 30 days. Not income yet and the tax status is not decided. Dated by the day the fee was paid.",
+    help: "Fees paid and not yet used, not income yet, tax status not decided. Also includes fees past their 30 days that the daily check has not invoiced yet, fees under dispute, and fees used on a book that was then refunded in full. Dated by the day the fee was paid.",
     amount: (b) => b.held.amount,
     count: (b) => b.held.count,
   },
   {
     key: "used",
     label: "Used on books",
-    help: "Fees used on a paid book. Already inside Book sales, shown for information only, not extra money. Dated by the day the fee was paid.",
+    help: "Fees used on a paid book that stands in Book sales. Already inside Book sales, shown for information only, not extra money. Dated by the day the fee was paid.",
     amount: (b) => b.used.amount,
     count: (b) => b.used.count,
     note: () => "already in Book sales, not extra",
@@ -44,9 +44,27 @@ const CARDS: Card[] = [
   {
     key: "refunded",
     label: "Refunded fees",
-    help: "Fees given back to the customer. Dated by the day of the refund. A refunded fee is in no other figure.",
+    help: "Fees given back to the customer, accepted by the payment provider. Dated by the day the refund was made. A refunded fee is in no other figure.",
     amount: (b) => b.refunded.amount,
     count: (b) => b.refunded.count,
+  },
+];
+
+// Shown only when there is something in them.
+const EXTRA_CARDS: Card[] = [
+  {
+    key: "refundPending",
+    label: "Fee refunds not completed",
+    help: "Refunds of a paid preview fee that were asked for but failed or were not sent yet. The money is still with us. Dated by the day the refund was asked for. Check Needs attention.",
+    amount: (b) => b.refundPending?.amount ?? "0.00",
+    count: (b) => b.refundPending?.count ?? 0,
+  },
+  {
+    key: "lostDispute",
+    label: "Fees lost in a dispute",
+    help: "Fees the customer's bank took back after a lost dispute. Not refunded by us. Dated by the day it was marked.",
+    amount: (b) => b.lostDispute?.amount ?? "0.00",
+    count: (b) => b.lostDispute?.count ?? 0,
   },
 ];
 
@@ -63,9 +81,13 @@ export function PaidPreviewMoney({
   lifetime?: PreviewMoneyBuckets;
   nextHeldUntil?: string | null;
 }) {
+  const cards = [
+    ...CARDS,
+    ...EXTRA_CARDS.filter((card) => card.count(main) > 0 || (lifetime && card.count(lifetime) > 0)),
+  ];
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-      {CARDS.map((card) => (
+      {cards.map((card) => (
         <div
           key={card.key}
           title={card.help}

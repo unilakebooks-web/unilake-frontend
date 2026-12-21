@@ -25,6 +25,9 @@ function statusText(row: AdminPaidPreview): string {
         ? `Taxable: invoice ${row.invoiceNumber}${row.invoiceGst ? ` (GST ${formatPrice(row.invoiceGst, PAID_PREVIEW_CURRENCY)})` : ""}`
         : "Taxable: receipt, no GST";
     default:
+      if (row.feeRefund === "LOST_DISPUTE") return "Lost dispute";
+      if (row.feeRefund === "FAILED") return "Refund failed, retry";
+      if (row.feeRefund === "WAITING") return "Refund asked for, not sent yet";
       return row.refundedAt ? `Refunded on ${formatAdminDate(row.refundedAt)}` : "Refunded";
   }
 }

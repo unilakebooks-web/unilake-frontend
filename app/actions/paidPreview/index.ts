@@ -88,10 +88,21 @@ export async function refundPaidPreview(paidPreviewId: string): Promise<void> {
 
 /** The tax report of lapsed fee invoices issued from `from` to `to` (YYYY-MM-DD), saved as a file. */
 export async function downloadPreviewTaxReport(from: string, to: string): Promise<void> {
-  const { data } = await api.get<Blob>("/api/admin/paid-preview/tax-report", {
+  const { data, status } = await api.get<Blob>("/api/admin/paid-preview/tax-report", {
     params: { from, to },
     responseType: "blob",
+    // A refusal arrives as a Blob too; its text is read below so the message reaches the screen.
+    validateStatus: () => true,
   });
+  if (status >= 400) {
+    let message = "Could not download the report";
+    try {
+      message = JSON.parse(await data.text())?.error?.message ?? message;
+    } catch {
+      // Not JSON: keep the general text.
+    }
+    throw { code: "HTTP_ERROR", message };
+  }
 
   const url = URL.createObjectURL(data);
   const link = document.createElement("a");

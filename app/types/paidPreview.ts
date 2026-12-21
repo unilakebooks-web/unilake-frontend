@@ -109,6 +109,8 @@ export interface AdminPaidPreview {
   refundable: boolean;
   /** The fields below are missing from older backends. */
   refundedAt?: string | null;
+  /** For a refunded fee: accepted by the payment provider, taken by the bank, failed, or not sent yet. */
+  feeRefund?: "DONE" | "LOST_DISPUTE" | "FAILED" | "WAITING" | null;
   invoiceNumber?: string | null;
   /** The GST inside a lapsed fee, in rupees. */
   invoiceGst?: string | null;

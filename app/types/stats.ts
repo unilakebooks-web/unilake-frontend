@@ -104,14 +104,18 @@ export interface PreviewMoneyPart {
 
 /** One purchase is in one bucket only: the one of its status now. */
 export interface PreviewMoneyBuckets {
-  /** Paid, unused, inside its days. Dated by the day paid. */
+  /** Paid and unused, inside its days. Also fees past their days the daily check has not invoiced yet, fees under dispute, and fees used on a book that was then refunded in full. Dated by the day paid. */
   held: PreviewMoneyPart;
-  /** Used on a paid book (already inside the book sales). Dated by the day paid. */
+  /** Used on a paid book that stands in the book sales (already inside them). Dated by the day paid. */
   used: PreviewMoneyPart;
   /** Not used in time, invoiced with GST. Dated by the day it lapsed. */
   taxable: PreviewMoneyPart & { taxableValue?: string; gst?: string };
-  /** Refunded. Dated by the day of the refund. */
+  /** Given back to the customer: the refund was accepted by the payment provider. Dated by the day of the refund. */
   refunded: PreviewMoneyPart;
+  /** A refund asked for that failed or was not sent yet; the money is still with us. Older backends omit it. */
+  refundPending?: PreviewMoneyPart;
+  /** Taken back by the bank after a lost dispute, not given back by us. Older backends omit it. */
+  lostDispute?: PreviewMoneyPart;
 }
 
 export interface PaidPreviewMoney {
@@ -140,15 +144,12 @@ export interface StatsSummary {
   refunded?: { currency: string; total: string; orderCount: number }[];
   /** Refunds asked for and not yet paid out, not ranged. */
   refundsNotCompleted?: { currency: string; total: string; count: number }[];
-  /** Paid previews of the range. `revenue` (fees kept, in rupees) is NOT part of the book sales above. */
+  /** Paid previews bought in the range, counted by the status they have now. Fee money is in `money`, not in the book sales above. */
   paidPreviews?: {
     sold: number;
     usedOnBooks: number;
     lapsed: number;
     refunded: number;
-    revenue: string;
-    /** The same, all time. Older backends omit it. */
-    lifetimeRevenue?: string;
     /** The money by tax nature. Older backends omit it. */
     money?: PaidPreviewMoney;
   };
