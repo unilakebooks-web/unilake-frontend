@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   fetchPaidPreviews,
   fetchPaidPreviewSettings,
@@ -75,10 +75,11 @@ export function useSavePaidPreviewSettings() {
   });
 }
 
-export function usePaidPreviews(page: number) {
+export function usePaidPreviews(page: number, filters: { status?: string; search?: string } = {}) {
   return useQuery({
-    queryKey: ["admin-paid-previews", page],
-    queryFn: () => fetchPaidPreviews(page),
+    queryKey: ["admin-paid-previews", page, filters.status ?? "", filters.search ?? ""],
+    queryFn: () => fetchPaidPreviews(page, filters),
+    placeholderData: keepPreviousData,
   });
 }
 

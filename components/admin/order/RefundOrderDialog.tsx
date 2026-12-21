@@ -17,7 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useRefundOrder } from "@/hooks/useOrders";
 import type { AdminOrderDetail } from "@/app/types/order";
-import { getErrorMessage } from "@/lib/utils";
+import { getErrorMessage, twoDecimals } from "@/lib/utils";
 
 // ⚠️ Same rules as refundOrderBodySchema in the backend validators/order.schema.ts.
 const MIN_REASON = 3;
@@ -84,7 +84,7 @@ export function RefundOrderDialog({
         <div className="space-y-2 text-sm text-neutral-900">
           <label className="flex items-center gap-2">
             <input type="radio" checked={!partial} disabled={isPending} onChange={() => setPartial(false)} />
-            Everything left: {order.currency} {seen.remaining}
+            Everything left: {order.currency} {twoDecimals(seen.remaining)}
           </label>
           <label className="flex items-center gap-2">
             <input type="radio" checked={partial} disabled={isPending} onChange={() => setPartial(true)} />
@@ -93,7 +93,7 @@ export function RefundOrderDialog({
           {partial && (
             <div className="space-y-1.5">
               <Label htmlFor="refund-amount" className="text-xs font-semibold text-neutral-700">
-                Amount in {order.currency}, at most {seen.remaining}
+                Amount in {order.currency}, at most {twoDecimals(seen.remaining)}
               </Label>
               <Input
                 id="refund-amount"
@@ -105,7 +105,7 @@ export function RefundOrderDialog({
                 className="h-10 rounded-xl bg-white"
               />
               {amount && !amountValid && (
-                <p className="text-xs text-red-700">Enter an amount such as 499 or 499.50, up to {seen.remaining}.</p>
+                <p className="text-xs text-red-700">Enter an amount such as 499 or 499.50, up to {twoDecimals(seen.remaining)}.</p>
               )}
             </div>
           )}

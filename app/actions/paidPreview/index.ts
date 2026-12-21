@@ -74,9 +74,16 @@ export async function savePaidPreviewSettings(
   return data;
 }
 
-export async function fetchPaidPreviews(page: number): Promise<AdminPaidPreviewList> {
+export async function fetchPaidPreviews(
+  page: number,
+  filters: { status?: string; search?: string } = {}
+): Promise<AdminPaidPreviewList> {
   const { data } = await api.get<AdminPaidPreviewList>("/api/admin/paid-preview", {
-    params: { page },
+    params: {
+      page,
+      ...(filters.status && { status: filters.status }),
+      ...(filters.search && { search: filters.search }),
+    },
   });
   return data;
 }

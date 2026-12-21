@@ -6,6 +6,7 @@ import { format } from "date-fns";
 import { PackageSearch } from "lucide-react";
 import type { OverviewOrderRow } from "@/app/types/stats";
 import { OrderStatusBadge } from "@/components/admin/order/OrderStatusBadge";
+import { twoDecimals } from "@/lib/utils";
 
 /**
  * The last handful of orders, newest first.
@@ -53,7 +54,7 @@ export function RecentOrders({ orders }: { orders: OverviewOrderRow[] }) {
 
           <div className="flex items-center gap-3 shrink-0">
             <span className="text-sm font-semibold text-neutral-900 tabular-nums whitespace-nowrap hidden sm:inline">
-              {order.currency} {order.amount}
+              {order.currency} {twoDecimals(order.amount)}
             </span>
             <OrderStatusBadge status={order.status} />
           </div>

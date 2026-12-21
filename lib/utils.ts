@@ -69,6 +69,13 @@ function currencyDecimals(currency: string): number {
  * An unrecognised currency code falls back to "CODE 1,234.00" instead of
  * throwing, so a newly enabled country can never break the dashboard.
  */
+/** An amount from the API with two decimals, "749.1" -> "749.10". Anything not numeric is left as it is. */
+export function twoDecimals(amount: string | number | null | undefined): string {
+  if (amount === null || amount === undefined || amount === "") return "0.00";
+  const value = Number(amount);
+  return Number.isNaN(value) ? String(amount) : value.toFixed(2);
+}
+
 export function formatMoney(
   amount: string,
   currency: string,

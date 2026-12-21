@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { OrderPagination } from "@/components/admin/order/OrderPagination";
 import { RefundPreviewDialog } from "@/components/admin/order/RefundPreviewFeeButton";
 import { usePaidPreviews } from "@/hooks/usePaidPreview";
@@ -35,7 +36,19 @@ function statusText(row: AdminPaidPreview): string {
 /** Every paid preview, newest first, with the refund of an unused one. */
 export function PaidPreviewList() {
   const [page, setPage] = useState(1);
-  const { data, isLoading, error, refetch } = usePaidPreviews(page);
+  const [status, setStatus] = useState("");
+  const [typed, setTyped] = useState("");
+  const [search, setSearch] = useState("");
+  const { data, isLoading, error, refetch } = usePaidPreviews(page, { status, search });
+
+  // The search goes to the server a moment after typing stops.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearch(typed.trim());
+      setPage(1);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [typed]);
 
   return (
     <section className="bg-white/70 backdrop-blur-sm rounded-3xl border border-[#914A8C]/15 shadow-sm p-6 sm:p-8">
@@ -46,6 +59,30 @@ export function PaidPreviewList() {
           <TaxReportDownload />
         </div>
       )}
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <Input
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+          placeholder="Search by customer name or email"
+          aria-label="Search purchases"
+          className="h-10 w-full sm:w-72 rounded-xl bg-white border-neutral-200"
+        />
+        <select
+          value={status}
+          onChange={(e) => {
+            setStatus(e.target.value);
+            setPage(1);
+          }}
+          aria-label="Filter by status"
+          className="h-10 rounded-xl border border-neutral-200 bg-white px-3 text-sm"
+        >
+          <option value="">All statuses</option>
+          <option value="PAID">Held</option>
+          <option value="APPLIED">Used on a book</option>
+          <option value="LAPSED">Taxable (lapsed)</option>
+          <option value="REFUNDED">Refunded</option>
+        </select>
+      </div>
       {isLoading ? (
         <Skeleton className="h-24 w-full rounded-2xl bg-[#F8E7D2]/80" />
       ) : !data ? (
@@ -56,7 +93,9 @@ export function PaidPreviewList() {
           </Button>
         </div>
       ) : data.entries.length === 0 ? (
-        <p className="text-sm text-neutral-500">Nobody has bought a paid preview yet.</p>
+        <p className="text-sm text-neutral-500">
+          {status || search ? "No purchase matches this search." : "Nobody has bought a paid preview yet."}
+        </p>
       ) : (
         <>
           <div className="overflow-x-auto">
@@ -78,7 +117,9 @@ export function PaidPreviewList() {
                         {row.customerName || "Removed account"}
                       </div>
                       {row.customerEmail && (
-                        <div className="text-xs text-neutral-500 break-all">{row.customerEmail}</div>
+                        <div className="text-xs text-neutral-500 break-words [overflow-wrap:anywhere]">
+                          {row.customerEmail}
+                        </div>
                       )}
                     </td>
                     <td className="px-2 py-3 text-neutral-700">
@@ -108,6 +149,8 @@ export function PaidPreviewList() {
                         <RefundPreviewDialog
                           previewId={row.id}
                           amount={formatPrice(row.fee, PAID_PREVIEW_CURRENCY)}
+                          customer={row.customerName || row.customerEmail || undefined}
+                          book={row.childName ? `${row.comicTitle} (for ${row.childName})` : row.comicTitle}
                         />
                       )}
                     </td>
