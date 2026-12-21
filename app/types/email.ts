@@ -97,6 +97,8 @@ export interface Broadcast {
   segment: BroadcastSegment | null;
   segmentComicId: string | null;
   scheduledAt: string | null;
+  /** A plain sentence, set when a scheduled campaign was cancelled automatically. */
+  cancelReason: string | null;
   sendStartedAt: string | null;
   finishedAt: string | null;
   createdAt: string;

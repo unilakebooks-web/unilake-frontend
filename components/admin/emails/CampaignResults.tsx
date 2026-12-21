@@ -21,6 +21,16 @@ export function CampaignResults({ id, sending }: { id: string; sending: boolean 
     );
   }
   const s = stats.data;
+  if (s.recipientCount === 0 && s.sent === 0 && s.queued === 0 && s.failed === 0) {
+    return (
+      <section className={card} aria-label="Results">
+        <h3 className="font-bold text-neutral-900">Results</h3>
+        <p className="text-sm text-neutral-600 mt-1">
+          Nothing has been sent yet, so there are no results. They appear here once sending starts.
+        </p>
+      </section>
+    );
+  }
   const tiles: [string, number, string][] = [
     ["Recipients", s.recipientCount, "Fixed when sending started."],
     ["Waiting", s.queued, "Not yet sent."],

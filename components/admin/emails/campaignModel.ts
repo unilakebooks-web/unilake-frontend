@@ -104,13 +104,52 @@ const LEGACY: AudienceKey[] = ["OPTED_IN_ONLY", "OPTED_IN_AND_CUSTOMERS"];
 export const isLegacyAudience = (a: AudienceKey): a is BroadcastAudience =>
   LEGACY.includes(a);
 
+/**
+ * Cuts a long text into paragraphs of at most `max` characters, at blank lines first, then at a line break,
+ * then at a space, and only as a last resort in the middle of a word.
+ */
+export function splitParagraphs(text: string, max: number): string[] {
+  const out: string[] = [];
+  let current = "";
+  const flush = () => {
+    if (current.trim() !== "") out.push(current);
+    current = "";
+  };
+  for (const part of text.trim().split(/\n\s*\n/)) {
+    let rest = part.trim();
+    if (rest === "") continue;
+    if (current !== "" && current.length + 2 + rest.length > max) flush();
+    if (current === "" && rest.length <= max) {
+      current = rest;
+      continue;
+    }
+    if (current !== "") {
+      current += "\n\n" + rest;
+      continue;
+    }
+    // One paragraph that is itself too long.
+    while (rest.length > max) {
+      const window = rest.slice(0, max);
+      const cut = Math.max(window.lastIndexOf("\n"), window.lastIndexOf(" "));
+      const at = cut > 0 ? cut : max;
+      out.push(rest.slice(0, at).trim());
+      rest = rest.slice(at).trim();
+    }
+    current = rest;
+  }
+  flush();
+  return out;
+}
+
 export function fromBroadcast(b: Broadcast): CampaignForm {
   // An old style broadcast (heading, message, button) is edited as the same three blocks.
   const blocks: BroadcastBlock[] =
     b.blocks ??
     [
       { type: "heading", text: b.heading } as BroadcastBlock,
-      { type: "paragraph", text: b.message } as BroadcastBlock,
+      ...splitParagraphs(b.message, BROADCAST_PARAGRAPH_MAX).map(
+        (text) => ({ type: "paragraph", text }) as BroadcastBlock,
+      ),
       ...(b.buttonText && b.buttonUrl
         ? [{ type: "button", text: b.buttonText, url: b.buttonUrl } as BroadcastBlock]
         : []),

@@ -78,6 +78,15 @@ function scheduleProblem(date: string, time: string, startHour: number, endHour:
   return null;
 }
 
+function CancelReason({ reason }: { reason: string | null }) {
+  if (!reason) return null;
+  return (
+    <p role="status" className="text-sm rounded-2xl border border-red-200 bg-red-50 text-red-800 p-3">
+      <strong>Cancelled automatically:</strong> {reason}
+    </p>
+  );
+}
+
 export function CampaignEditor({
   id,
   onClose,
@@ -289,6 +298,8 @@ export function CampaignEditor({
           </Button>
         </div>
       </div>
+
+      {status === "CANCELLED" ? <CancelReason reason={saved?.cancelReason ?? null} /> : null}
 
       {status === "SCHEDULED" && saved?.scheduledAt ? (
         <section className={`${card} border-blue-200`}>

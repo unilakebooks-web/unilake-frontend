@@ -5,6 +5,14 @@ import { Copy, Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { formatAdminDate, formatAdminDateTime, getErrorMessage } from "@/lib/utils";
 import { card } from "./EmailField";
 import { CampaignEditor } from "./CampaignEditor";
@@ -51,6 +59,7 @@ export function BroadcastPanel() {
   // null = the list; "new" = a blank editor; anything else = a saved campaign.
   const [open, setOpen] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
 
   if (open !== null) {
     return (
@@ -77,7 +86,6 @@ export function BroadcastPanel() {
   };
 
   const onDelete = async (id: string) => {
-    if (!window.confirm("Delete this draft? This cannot be undone.")) return;
     setBusyId(id);
     try {
       await remove.mutateAsync(id);
@@ -85,6 +93,7 @@ export function BroadcastPanel() {
     } catch (err: unknown) {
       toast.error(getErrorMessage(err, "Could not delete."));
     } finally {
+      setDeleteId(null);
       setBusyId(null);
     }
   };
@@ -139,6 +148,11 @@ export function BroadcastPanel() {
                         }`}{" "}
                   · {b.createdByEmail} · {formatAdminDate(b.createdAt)}
                 </p>
+                {b.status === "CANCELLED" && b.cancelReason ? (
+                  <p className="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-2.5 py-1.5 mt-2">
+                    Cancelled automatically: {b.cancelReason}
+                  </p>
+                ) : null}
               </button>
               <div className="flex items-center gap-1 shrink-0">
                 <Button
@@ -158,7 +172,7 @@ export function BroadcastPanel() {
                 {b.status === "DRAFT" ? (
                   <Button
                     variant="ghost"
-                    onClick={() => onDelete(b.id)}
+                    onClick={() => setDeleteId(b.id)}
                     disabled={busyId === b.id}
                     className="rounded-xl text-red-700"
                     aria-label={`Delete draft ${b.subject}`}
@@ -173,6 +187,32 @@ export function BroadcastPanel() {
       ) : (
         <p className="text-sm text-neutral-500">No campaigns yet.</p>
       )}
+
+      <Dialog open={deleteId !== null} onOpenChange={(o) => !o && setDeleteId(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete this draft?</DialogTitle>
+            <DialogDescription>This cannot be undone.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setDeleteId(null)} className="rounded-xl">
+              Keep it
+            </Button>
+            <Button
+              onClick={() => deleteId && onDelete(deleteId)}
+              disabled={remove.isPending}
+              className="rounded-xl bg-red-600 hover:bg-red-700 text-white"
+            >
+              {remove.isPending ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Trash2 className="w-4 h-4 mr-2" />
+              )}
+              Delete draft
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
