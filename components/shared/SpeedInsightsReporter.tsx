@@ -8,6 +8,7 @@ export const PRIVATE_PREFIXES = [
   "/share",
   "/personalize",
   "/unsubscribe",
+  "/newsletter/confirm",
   "/dashboard",
   "/admin",
   "/login",

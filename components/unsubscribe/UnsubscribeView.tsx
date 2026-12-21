@@ -19,7 +19,7 @@ const ASK: Record<
 > = {
   GLOBAL: {
     heading: "Stop these emails?",
-    body: "You will stop getting promotions and reminders to buy or review from Unilake. You will still get emails about your orders.",
+    body: "You will stop getting offers, news, promotions and reminders to buy or review from Unilake. You will still get emails about your orders.",
     button: "Yes, stop these emails",
   },
   ORDER_REMINDER: {

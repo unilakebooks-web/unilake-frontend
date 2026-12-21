@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { hankenGrotesk } from "@/app/fonts";
 import { scrollToFaq } from "@/lib/scrollToFaq";
 import { usePublicSiteSetting } from "@/hooks/useSiteSettings";
+import NewsletterSignup from "@/components/newsletter/NewsletterSignup";
 
 // Used until an admin saves settings, and whenever a field is left blank.
 // The footer is on every page, so it must render something sensible even if
@@ -270,6 +271,11 @@ export default function Footer() {
               </div>
             </div>
 
+          </div>
+
+          {/* Newsletter signup */}
+          <div className="mt-10 pt-8 border-t border-white/20 max-w-2xl">
+            <NewsletterSignup variant="footer" />
           </div>
         </div>
       </div>

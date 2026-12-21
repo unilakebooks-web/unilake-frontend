@@ -14,9 +14,14 @@ import {
   saveReminderSettings,
   sendBroadcastTest,
   startBroadcast,
+  subscribeNewsletter,
   updateBroadcast,
 } from "@/app/actions/email";
-import type { BroadcastPayload, MarketingConsent } from "@/app/types/email";
+import type {
+  BroadcastPayload,
+  MarketingConsent,
+  SubscribeNewsletterPayload,
+} from "@/app/types/email";
 
 /** How often the open screens refresh themselves, in milliseconds. */
 const STATUS_REFRESH_MS = 60_000;
@@ -156,5 +161,13 @@ export function useSaveMarketingConsent() {
         { queryKey: ["marketing-consent"] },
         (old) => (old ? { ...old, optedIn: data.optedIn } : old),
       ),
+  });
+}
+
+/** The public signup form: nothing is cached or refreshed, the answer only drives the form's own state. */
+export function useSubscribeNewsletter() {
+  return useMutation({
+    mutationFn: (payload: SubscribeNewsletterPayload) =>
+      subscribeNewsletter(payload),
   });
 }

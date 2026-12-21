@@ -116,3 +116,21 @@ export interface UnsubscribeInfo {
   found: boolean;
   scope: UnsubscribeScope | null;
 }
+
+/** The child's age range a subscriber may share, so offers can fit. Optional. */
+export type NewsletterAgeBand = "0-2" | "3-5" | "6-8" | "9-12";
+
+export interface SubscribeNewsletterPayload {
+  email: string;
+  firstName?: string;
+  ageBand?: NewsletterAgeBand;
+  /** The page the form was on, e.g. "/blog/my-post"; stored with the consent. */
+  sourcePage: string;
+  /** Milliseconds the form had been open; the server drops posts sent faster than a person can type. */
+  formAgeMs?: number;
+}
+
+/** What the public confirmation page learns about a link. The address is never included. */
+export interface NewsletterConfirmInfo {
+  found: boolean;
+}

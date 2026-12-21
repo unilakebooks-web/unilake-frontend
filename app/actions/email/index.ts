@@ -7,8 +7,10 @@ import type {
   BroadcastPreview,
   BroadcastTestResult,
   MarketingConsent,
+  NewsletterConfirmInfo,
   ReminderSettings,
   ReminderStatus,
+  SubscribeNewsletterPayload,
   UnsubscribeInfo,
   UnsubscribeScope,
   UpdateReminderSettingsPayload,
@@ -133,6 +135,28 @@ export async function applyUnsubscribe(
     `/api/public/email/unsubscribe/${encodeURIComponent(token)}`,
   );
   return data;
+}
+
+// Public: newsletter signup. The answer is the same for a new and an already known address, so the form
+// cannot be used to find out who is subscribed.
+export async function subscribeNewsletter(
+  payload: SubscribeNewsletterPayload,
+): Promise<void> {
+  await api.post("/api/public/newsletter/subscribe", payload);
+}
+
+// Public: the link in the confirmation email (the token is the only thing in the URL)
+export async function fetchNewsletterConfirmInfo(
+  token: string,
+): Promise<NewsletterConfirmInfo> {
+  const { data } = await api.get<NewsletterConfirmInfo>(
+    `/api/public/newsletter/confirm/${encodeURIComponent(token)}`,
+  );
+  return data;
+}
+
+export async function confirmNewsletter(token: string): Promise<void> {
+  await api.post(`/api/public/newsletter/confirm/${encodeURIComponent(token)}`);
 }
 
 // Signed-in customer: the unticked "send me offers and news" box at checkout

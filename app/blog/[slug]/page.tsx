@@ -1,6 +1,7 @@
 import { fetchPublicBlogBySlug } from "@/app/actions/public";
 import HomeHeaderSection from "@/components/home/HomeHeaderSection";
 import Footer from "@/components/home/Footer";
+import { NewsletterSection } from "@/components/newsletter/NewsletterSignup";
 import BlogBodyRenderer from "@/components/blog/BlogBodyRenderer";
 import { loadBlog } from "@/components/blog/loadBlog";
 import BlogAuthor, { resolveBlogAuthor } from "@/components/blog/BlogAuthor";
@@ -246,6 +247,8 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
 
         <ExploreOurBooks comics={blog.featuredComics} />
       </article>
+
+      <NewsletterSection />
 
       <ParentReviews />
 
