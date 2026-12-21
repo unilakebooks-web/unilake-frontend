@@ -1,7 +1,11 @@
 import { Detection, FaceDetector, FilesetResolver } from "@mediapipe/tasks-vision";
+import { greyLevels, laplacianVariance, SHARPNESS_SIDE } from "./photo-quality";
 
 /** A face found in a picture, in that picture's own pixels. */
 export type FaceBox = { originX: number; originY: number; width: number; height: number };
+
+/** A face with how sure the model was (0 to 1) and how sharp the face is (see photo-quality). */
+export type FoundFace = FaceBox & { score: number; sharpness: number };
 
 let faceDetector: FaceDetector | null = null;
 // Shared by warmUpFaceDetector and findFaces, so the files are never loaded twice at once.
@@ -183,11 +187,26 @@ function loadWithinTimeLimit(): Promise<FaceDetector> {
   return Promise.race([loading, tooSlow]).finally(() => clearTimeout(timer));
 }
 
+/** How sharp the face is, judged on the face box alone. Zero when the box has no pixels inside the picture. */
+function faceSharpness(image: HTMLImageElement | HTMLCanvasElement, box: FaceBox): number {
+  const x = Math.max(0, Math.round(box.originX));
+  const y = Math.max(0, Math.round(box.originY));
+  const width = Math.min(Math.round(box.width), image.width - x);
+  const height = Math.min(Math.round(box.height), image.height - y);
+  if (width < 4 || height < 4) return 0;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = SHARPNESS_SIDE;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return 0;
+  ctx.drawImage(image, x, y, width, height, 0, 0, SHARPNESS_SIDE, SHARPNESS_SIDE);
+  return laplacianVariance(greyLevels(ctx.getImageData(0, 0, SHARPNESS_SIDE, SHARPNESS_SIDE).data), SHARPNESS_SIDE);
+}
+
 /**
  * Every face in a picture, from left to right. The whole picture and overlapping parts of it are always both
  * searched, so that the small faces of a group are found too. Throws when the face check cannot run.
  */
-export async function findFaces(image: HTMLImageElement | HTMLCanvasElement): Promise<FaceBox[]> {
+export async function findFaces(image: HTMLImageElement | HTMLCanvasElement): Promise<FoundFace[]> {
   const detector = await loadWithinTimeLimit();
 
   const whole = countedFaces(detector, image);
@@ -197,5 +216,7 @@ export async function findFaces(image: HTMLImageElement | HTMLCanvasElement): Pr
   // can then report one large box over a group, which would hide the faces inside it.
   if (whole.length === 0 && faces.length < 2) faces = distinctFaces([...facesWithMargin(detector, image), ...faces]);
 
-  return faces.map((face) => face.box).sort((a, b) => a.originX - b.originX);
+  return faces
+    .map((face) => ({ ...face.box, score: face.score, sharpness: faceSharpness(image, face.box) }))
+    .sort((a, b) => a.originX - b.originX);
 }

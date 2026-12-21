@@ -34,7 +34,7 @@ import { normalizePhoto, PHOTO_FILE_TYPES, rejectedPhotoMessage } from "@/app/li
 import { warmUpFaceDetector } from "@/app/lib/photo-validate";
 import { getErrorCode } from "@/lib/utils";
 import { NO_CONNECTION_MESSAGE, uploadToR2 } from "@/app/lib/r2-upload";
-import ImageCropModal from "./ImageCropModal";
+import ImageCropModal, { PHOTO_WARNING_ADDED, PhotoWarning } from "./ImageCropModal";
 import { PhotoGuidelinesButton } from "./PhotoGuidelines";
 import PaidPreviewNote from "./PaidPreviewNote";
 import { MAX_NAME_LENGTH } from "@/lib/dialogueTokens";
@@ -80,6 +80,8 @@ export default function ComicPersonalizeForm({ comic, onSuccess }: ComicPersonal
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [normalizedPhoto, setNormalizedPhoto] = useState<Blob | null>(null);
   const [photoState, setPhotoState] = useState<"idle" | "checking" | "ready" | "rejected">("idle");
+  // What the customer was warned about in the crop window and went ahead with.
+  const [photoWarning, setPhotoWarning] = useState<PhotoWarning | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
 
   const [cropModalOpen, setCropModalOpen] = useState(false);
@@ -131,13 +133,14 @@ export default function ComicPersonalizeForm({ comic, onSuccess }: ComicPersonal
   }, [photoPreview, normalizedPhoto]);
 
   // The crop window has already found and checked the face, so its picture is used as it is.
-  const handleCropConfirm = (croppedBlob: Blob) => {
+  const handleCropConfirm = (croppedBlob: Blob, warning?: PhotoWarning) => {
     setCropModalOpen(false);
     if (rawImageUrl) URL.revokeObjectURL(rawImageUrl);
     setRawImageUrl(null);
     setPhotoError(null);
     setPhotoPreview(URL.createObjectURL(croppedBlob));
     setNormalizedPhoto(croppedBlob);
+    setPhotoWarning(warning ?? null);
     setPhotoState("ready");
   };
 
@@ -163,6 +166,7 @@ export default function ComicPersonalizeForm({ comic, onSuccess }: ComicPersonal
     setPhotoPreview(null);
     setRawImageUrl(null);
     setNormalizedPhoto(null);
+    setPhotoWarning(null);
     setPhotoError(null);
     setPhotoState("idle");
   };
@@ -436,7 +440,7 @@ export default function ComicPersonalizeForm({ comic, onSuccess }: ComicPersonal
               </div>
             )}
 
-            {photoState === "ready" && (
+            {photoState === "ready" && !photoWarning && (
               <div className="absolute bottom-0 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-green-50 text-green-700 px-3 py-1 rounded-full text-xs font-medium">
                 <Check size={14} />
                 Looks good
@@ -466,6 +470,8 @@ export default function ComicPersonalizeForm({ comic, onSuccess }: ComicPersonal
       {/* Only hard blocks surface here. Quality warnings are advisory and stay silent. */}
       {photoError ? (
         <p role="alert" className="text-sm text-red-600 mt-2 mb-6 text-center">{photoError}</p>
+      ) : photoState === "ready" && photoWarning ? (
+        <p role="status" className="text-sm text-amber-800 mt-2 mb-6 text-center">{PHOTO_WARNING_ADDED[photoWarning]}</p>
       ) : (
         <div className="mb-6" />
       )}
