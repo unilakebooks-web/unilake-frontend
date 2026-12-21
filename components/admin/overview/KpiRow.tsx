@@ -51,13 +51,6 @@ export function KpiRow({
     revenue?.currency
   );
 
-  // Fee money inside the revenue figure; orders and the average count orders only.
-  const feeRevenue = parseFloat(summary?.paidPreviews?.revenue ?? "0");
-  const feeNote =
-    feeRevenue > 0
-      ? `includes ${formatMoneyCompact(summary!.paidPreviews!.revenue, "INR")} from paid preview fees`
-      : undefined;
-
   const attention = summary?.needsAttention;
 
   // Stuck orders, each once and none of the two counts below (older backends
@@ -75,6 +68,8 @@ export function KpiRow({
     : 0;
 
   const refunded = primaryBucket(summary?.refunded ?? []);
+  // Refunded preview fees of the range. Older backends do not send them.
+  const previewRefunded = summary?.paidPreviews?.money?.range.refunded;
   const unfinished = summary?.refundsNotCompleted ?? [];
   const unfinishedCount = unfinished.reduce((sum, bucket) => sum + bucket.count, 0);
 
@@ -99,7 +94,7 @@ export function KpiRow({
       <StatTile
         isLoading={isLoading}
         icon={IndianRupee}
-        label="Revenue"
+        label="Book sales"
         value={revenue ? formatMoneyCompact(revenue.total, revenue.currency) : "N/A"}
         sub={
           otherCurrencies
@@ -108,15 +103,14 @@ export function KpiRow({
               ? `${formatMoneyCompact(lifetime.total, lifetime.currency)} all time`
               : undefined
         }
-        note={feeNote}
-        help="Orders plus paid preview fees, less refunds."
+        help="Books sold, less refunds. A book bought with a paid preview credit counts at its full value, including the fee paid earlier. Paid preview fees are not added, they are shown under Paid preview money. Books carry no GST."
       />
 
       <StatTile
         isLoading={isLoading}
         icon={ShoppingBag}
         label="Paid orders"
-        help="Orders only; paid preview fees are not orders."
+        help="Paid book orders. Paid preview fees are not orders."
         value={revenue ? String(revenue.orderCount) : "0"}
         sub={
           lifetime ? `${lifetime.orderCount} all time` : `in the ${rangeLabel}`
@@ -127,7 +121,7 @@ export function KpiRow({
         isLoading={isLoading}
         icon={Receipt}
         label="Avg order value"
-        help="Orders only; paid preview fees are left out."
+        help="Book sales divided by paid orders, a book with a credit at its full value. Paid preview fees are left out."
         value={
           revenue && revenue.orderCount > 0
             ? formatMoney(revenue.averageOrderValue, revenue.currency)
@@ -169,7 +163,8 @@ export function KpiRow({
           label="Paid previews sold"
           href="/admin/paid-preview"
           value={String(summary.paidPreviews.sold)}
-          sub={`${formatMoneyCompact(summary.paidPreviews.revenue, "INR")} · ${summary.paidPreviews.usedOnBooks} used · ${summary.paidPreviews.lapsed} lapsed · ${summary.paidPreviews.refunded} refunded`}
+          sub={`${summary.paidPreviews.usedOnBooks} used · ${summary.paidPreviews.lapsed} lapsed · ${summary.paidPreviews.refunded} refunded`}
+          help="Previews paid for in the period, counted by the day the fee was paid, each with the status it has now. The Taxable fees figure in Paid preview money counts by the day the fee lapsed, so the two do not have to match."
         />
       )}
 
@@ -184,6 +179,12 @@ export function KpiRow({
               ? `plus ${secondaryCurrencies(summary.refunded, refunded?.currency)}`
               : `on orders of ${rangeLabel === "all time" ? "" : "the "}${rangeLabel}`
           }
+          note={
+            previewRefunded && previewRefunded.count > 0
+              ? `Paid preview fees refunded: ${formatMoneyCompact(previewRefunded.amount, "INR")} (${previewRefunded.count})`
+              : undefined
+          }
+          help="Money given back on book orders created in the period, cancelled orders included. Paid preview fees refunded in the period are on the second line. The less refunds figure in the reconciliation under Paid preview money is all time and covers a different set."
         />
       )}
 

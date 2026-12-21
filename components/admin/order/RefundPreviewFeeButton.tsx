@@ -15,7 +15,7 @@ import {
 import { useAuth } from "@/app/hooks/useAuth";
 import { UserRole } from "@/app/types/auth";
 import { useRefundPaidPreview } from "@/hooks/usePaidPreview";
-import { getErrorMessage } from "@/lib/utils";
+import { getErrorMessage, twoDecimals } from "@/lib/utils";
 import type { AdminOrderDetail } from "@/app/types/order";
 
 /**
@@ -30,11 +30,29 @@ export function RefundPreviewFeeButton({ order }: { order: AdminOrderDetail }) {
     !preview.refunded &&
     (Number(preview.advance) === 0 || order.status === "CREATED" || order.status === "CANCELLED");
   if (!unused) return null;
-  return <RefundPreviewDialog previewId={preview.id} amount={`${order.currency} ${preview.fee}`} />;
+  return (
+    <RefundPreviewDialog
+      previewId={preview.id}
+      amount={`${order.currency} ${twoDecimals(preview.fee)}`}
+      customer={order.customer.user?.name || order.customer.user?.email || order.shipping.name || undefined}
+      book={order.session.comic.title}
+    />
+  );
 }
 
 /** The button and its confirmation, also used by the list of purchases. */
-export function RefundPreviewDialog({ previewId, amount }: { previewId: string; amount: string }) {
+export function RefundPreviewDialog({
+  previewId,
+  amount,
+  customer,
+  book,
+}: {
+  previewId: string;
+  amount: string;
+  /** Who gets the money, so the admin can see which row this is. */
+  customer?: string;
+  book?: string;
+}) {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const { mutateAsync, isPending } = useRefundPaidPreview();
@@ -61,19 +79,31 @@ export function RefundPreviewDialog({ previewId, amount }: { previewId: string; 
           <DialogHeader className="space-y-2">
             <DialogTitle className="text-xl font-bold text-neutral-900">Refund the preview fee?</DialogTitle>
             <DialogDescription className="text-sm text-neutral-600">
-              {amount} goes back to the customer, who then gets no discount on the
-              book for it. This cannot be undone.
+              {amount} goes back to {customer ? <strong className="break-words">{customer}</strong> : "the customer"}
+              {book && (
+                <>
+                  , for the preview of <strong className="break-words">{book}</strong>
+                </>
+              )}
+              , who then gets no discount on the book for it. This cannot be undone.
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter className="gap-2 pt-3">
-            <Button type="button" variant="outline" disabled={isPending} onClick={() => setOpen(false)} className="rounded-xl">
+          {/* The safe choice comes first and stands out, on a phone as on a desktop. */}
+          <DialogFooter className="flex-col gap-2 pt-3 sm:flex-row">
+            <Button
+              type="button"
+              disabled={isPending}
+              onClick={() => setOpen(false)}
+              className="w-full rounded-xl bg-[#914A8C] hover:bg-[#7a3e75] text-white font-semibold sm:w-auto"
+            >
               Keep it
             </Button>
             <Button
               type="button"
+              variant="outline"
               disabled={isPending}
               onClick={confirm}
-              className="rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold"
+              className="w-full rounded-xl border-red-300 text-red-700 hover:bg-red-50 font-semibold sm:w-auto"
             >
               {isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
               Refund fee

@@ -74,9 +74,16 @@ export async function savePaidPreviewSettings(
   return data;
 }
 
-export async function fetchPaidPreviews(page: number): Promise<AdminPaidPreviewList> {
+export async function fetchPaidPreviews(
+  page: number,
+  filters: { status?: string; search?: string } = {}
+): Promise<AdminPaidPreviewList> {
   const { data } = await api.get<AdminPaidPreviewList>("/api/admin/paid-preview", {
-    params: { page },
+    params: {
+      page,
+      ...(filters.status && { status: filters.status }),
+      ...(filters.search && { search: filters.search }),
+    },
   });
   return data;
 }
@@ -84,4 +91,37 @@ export async function fetchPaidPreviews(page: number): Promise<AdminPaidPreviewL
 /** Sends an unused preview fee back to the customer. */
 export async function refundPaidPreview(paidPreviewId: string): Promise<void> {
   await api.post(`/api/admin/paid-preview/${paidPreviewId}/refund`);
+}
+
+/** Sends the refund of a fee again after the payment provider gave up on it. */
+export async function retryPaidPreviewRefund(paidPreviewId: string): Promise<void> {
+  await api.post(`/api/admin/paid-preview/${paidPreviewId}/retry-refund`);
+}
+
+/** The tax report of lapsed fee invoices issued from `from` to `to` (YYYY-MM-DD), saved as a file. */
+export async function downloadPreviewTaxReport(from: string, to: string): Promise<void> {
+  const { data, status } = await api.get<Blob>("/api/admin/paid-preview/tax-report", {
+    params: { from, to },
+    responseType: "blob",
+    // A refusal arrives as a Blob too; its text is read below so the message reaches the screen.
+    validateStatus: () => true,
+  });
+  if (status >= 400) {
+    let message = "Could not download the report";
+    try {
+      message = JSON.parse(await data.text())?.error?.message ?? message;
+    } catch {
+      // Not JSON: keep the general text.
+    }
+    throw { code: "HTTP_ERROR", message };
+  }
+
+  const url = URL.createObjectURL(data);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `unilake-preview-tax-report-${from}-to-${to}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
 }

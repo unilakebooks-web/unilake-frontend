@@ -9,7 +9,7 @@ import { useAuth } from "@/app/hooks/useAuth";
 import { UserRole } from "@/app/types/auth";
 import { useCancelOrder } from "@/hooks/useOrders";
 import type { AdminOrderDetail, Refund, RefundStatus } from "@/app/types/order";
-import { cn, getErrorMessage } from "@/lib/utils";
+import { cn, getErrorMessage, twoDecimals } from "@/lib/utils";
 import { CancelOrderDialog, tooSmallToRefund } from "./CancelOrderDialog";
 import { RefundOrderDialog } from "./RefundOrderDialog";
 import { CloseRefundDialog } from "./CloseRefundDialog";
@@ -213,7 +213,7 @@ export function CancelRefundSection({ order }: { order: AdminOrderDetail }) {
       {refund.state !== "NONE" && (
         <p className="text-sm font-semibold text-neutral-900">
           {refund.state === "FULL" ? "Refunded" : "Partly refunded"}: {order.currency}{" "}
-          {refund.refundedAmount} of {order.currency} {order.amount}
+          {twoDecimals(refund.refundedAmount)} of {order.currency} {twoDecimals(order.amount)}
         </p>
       )}
 
@@ -223,7 +223,7 @@ export function CancelRefundSection({ order }: { order: AdminOrderDetail }) {
             <li key={row.id} className="rounded-2xl border border-neutral-200 bg-white p-4 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-bold text-neutral-900">
-                  {row.currency} {row.amount}
+                  {row.currency} {twoDecimals(row.amount)}
                 </span>
                 <span
                   className={cn(

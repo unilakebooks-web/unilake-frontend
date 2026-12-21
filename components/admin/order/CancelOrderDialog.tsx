@@ -16,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCancelOrder } from "@/hooks/useOrders";
 import type { AdminOrderDetail } from "@/app/types/order";
-import { getErrorCode, getErrorMessage } from "@/lib/utils";
+import { getErrorCode, getErrorMessage, twoDecimals } from "@/lib/utils";
 
 // ⚠️ Same limits as cancelOrderBodySchema in the backend validators/order.schema.ts.
 const MIN_REASON = 3;
@@ -86,7 +86,7 @@ export function CancelOrderDialog({
         toast.warning("Order cancelled. Razorpay has not confirmed the refund yet, it will be sent again.");
       } else {
         toast.success(
-          `Order cancelled. A refund of ${result.refund.currency} ${result.refund.amount} is on its way.`
+          `Order cancelled. A refund of ${result.refund.currency} ${twoDecimals(result.refund.amount)} is on its way.`
         );
       }
     } catch (err) {
@@ -113,9 +113,9 @@ export function CancelOrderDialog({
         <ul className="list-disc pl-4 space-y-1 text-sm text-neutral-600">
           <li>
             {refundAmount
-              ? `The customer is refunded ${order.currency} ${refundAmount}, less anything already refunded, and emailed.`
+              ? `The customer is refunded ${order.currency} ${twoDecimals(refundAmount)}, less anything already refunded, and emailed.`
               : tooSmall
-                ? `The ${order.currency} ${remaining} left is below what Razorpay can refund, so nothing more is refunded. The customer is emailed about the cancellation.`
+                ? `The ${order.currency} ${twoDecimals(remaining)} left is below what Razorpay can refund, so nothing more is refunded. The customer is emailed about the cancellation.`
                 : "There is nothing left to refund. The customer is emailed about the cancellation."}
           </li>
           {cancellation?.courier === "api" && !needsCourier && (
@@ -155,7 +155,7 @@ export function CancelOrderDialog({
               onChange={(e) => setRefundFee(e.target.checked)}
               className="mt-1"
             />
-            Also refund the preview fee of {order.currency} {usedFee}.
+            Also refund the preview fee of {order.currency} {twoDecimals(usedFee)}.
           </label>
         )}
         {needsPrinter && (

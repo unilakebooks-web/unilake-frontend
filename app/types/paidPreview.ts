@@ -1,5 +1,7 @@
 // Paid preview types. Money values are decimal STRINGS, exactly as the API sends them.
 
+import type { PreviewMoneyBuckets } from "./stats";
+
 export type PaidPreviewStatus = "PENDING" | "PAID" | "APPLIED" | "LAPSED" | "REFUNDED";
 
 /** The preview credit a buyer can use on a book. */
@@ -22,6 +24,10 @@ export interface PaidPreviewSource {
 export interface SessionPaidPreview extends PreviewCredit {
   status: PaidPreviewStatus;
   canRetry: boolean;
+  /** On a refunded fee: whether the preview can be bought again, decided by the server. Older backends omit it. */
+  canBuyAgain?: boolean;
+  /** On a refunded fee: PAID_OUT, ON_ITS_WAY (asked for, not paid out yet), LOOKING_INTO (failed, staff follow it) or LOST (taken back by the bank). */
+  refund?: { state: "PAID_OUT" | "ON_ITS_WAY" | "LOOKING_INTO" | "LOST"; startedAt: string | null };
 }
 
 /** The offer as customers see it. The four texts arrive with their placeholders filled. */
@@ -105,9 +111,20 @@ export interface AdminPaidPreview {
   expiresAt: string | null;
   orderId: string | null;
   refundable: boolean;
+  /** The fields below are missing from older backends. */
+  refundedAt?: string | null;
+  /** For a refunded fee: accepted by the payment provider, taken by the bank, failed, or not sent yet. */
+  feeRefund?: "DONE" | "PENDING" | "LOST_DISPUTE" | "FAILED" | "WAITING" | null;
+  /** When the refund of the fee was asked for. */
+  feeRefundAt?: string | null;
+  invoiceNumber?: string | null;
+  /** The GST inside a lapsed fee, in rupees. */
+  invoiceGst?: string | null;
 }
 
 export interface AdminPaidPreviewList {
+  /** All time. Older backends omit it. */
+  summary?: PreviewMoneyBuckets & { nextHeldUntil: string | null };
   entries: AdminPaidPreview[];
   pagination: { page: number; pageSize: number; total: number; totalPages: number };
 }

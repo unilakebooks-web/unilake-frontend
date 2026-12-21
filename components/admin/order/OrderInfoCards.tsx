@@ -11,6 +11,7 @@ import { AddressHistory } from "./AddressHistory";
 import { EditAddressDialog } from "./EditAddressDialog";
 import { ChangeNotificationEmailDialog } from "./ChangeNotificationEmailDialog";
 import { Button } from "@/components/ui/button";
+import { twoDecimals } from "@/lib/utils";
 
 function Card({
   title,
@@ -177,17 +178,17 @@ export function OrderInfoCards({ order }: { order: AdminOrderDetail }) {
           label="Amount"
           value={
             <span className="text-base">
-              {order.currency} {order.amount}
+              {order.currency} {twoDecimals(order.amount)}
             </span>
           }
         />
         {order.couponCode && (
           <>
-            <Field label="List price" value={`${order.currency} ${order.listAmount}`} />
+            <Field label="List price" value={`${order.currency} ${twoDecimals(order.listAmount)}`} />
             <Field
               label={`Coupon ${order.couponCode}`}
               wrapLabel
-              value={`-${order.currency} ${order.discountAmount}`}
+              value={`-${order.currency} ${twoDecimals(order.discountAmount)}`}
             />
           </>
         )}
@@ -196,13 +197,13 @@ export function OrderInfoCards({ order }: { order: AdminOrderDetail }) {
             <Field
               label="Preview fee paid"
               wrapLabel
-              value={`${order.currency} ${order.paidPreview.fee}${order.paidPreview.refunded ? " (refunded)" : ""}`}
+              value={`${order.currency} ${twoDecimals(order.paidPreview.fee)}${order.paidPreview.refunded ? " (refunded)" : ""}`}
             />
             {Number(order.paidPreview.advance) > 0 && (
-              <Field label="Advance taken off" wrapLabel value={`-${order.currency} ${order.paidPreview.advance}`} />
+              <Field label="Advance taken off" wrapLabel value={`-${order.currency} ${twoDecimals(order.paidPreview.advance)}`} />
             )}
             {Number(order.paidPreview.discount) > 0 && (
-              <Field label="Preview discount" wrapLabel value={`-${order.currency} ${order.paidPreview.discount}`} />
+              <Field label="Preview discount" wrapLabel value={`-${order.currency} ${twoDecimals(order.paidPreview.discount)}`} />
             )}
           </>
         )}

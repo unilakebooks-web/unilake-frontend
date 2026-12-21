@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { PackageSearch } from "lucide-react";
 import type { AdminOrderRow } from "@/app/types/order";
 import { OrderStatusBadge } from "./OrderStatusBadge";
+import { twoDecimals } from "@/lib/utils";
 
 export function OrderListTable({ orders }: { orders: AdminOrderRow[] }) {
   const router = useRouter();
@@ -97,7 +98,7 @@ export function OrderListTable({ orders }: { orders: AdminOrderRow[] }) {
                     <span className="mt-1 block text-xs font-semibold text-amber-800">
                       {order.refundState === "FULL"
                         ? "Refunded"
-                        : `Partly refunded (${order.currency} ${order.refundedAmount})`}
+                        : `Partly refunded (${order.currency} ${twoDecimals(order.refundedAmount)})`}
                     </span>
                   )}
                   {order.paidAfterDeletion && (
@@ -131,7 +132,7 @@ export function OrderListTable({ orders }: { orders: AdminOrderRow[] }) {
                   )}
                 </td>
                 <td className="px-6 py-3 text-right whitespace-nowrap font-semibold text-neutral-900">
-                  {order.currency} {order.amount}
+                  {order.currency} {twoDecimals(order.amount)}
                   {order.couponCode && (
                     <span className="block text-xs font-normal text-neutral-500">
                       {order.couponCode}

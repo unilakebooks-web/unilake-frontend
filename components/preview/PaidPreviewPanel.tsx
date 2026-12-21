@@ -258,10 +258,22 @@ export default function PaidPreviewPanel({ snapshot }: { snapshot: SessionSnapsh
       </CreditNote>
     );
   }
-  if (purchase?.status === "REFUNDED") {
+  if (purchase?.status === "REFUNDED" && !purchase.canBuyAgain) {
+    const fee = formatPrice(purchase.fee, PAID_PREVIEW_CURRENCY);
+    const started = purchase.refund?.startedAt
+      ? format(new Date(purchase.refund.startedAt), "d MMM yyyy")
+      : null;
+    // A fee the bank took back after a lost dispute has nothing to say or to buy.
+    if (purchase.refund?.state === "LOST") return null;
     return (
       <p className="w-full max-w-[640px] mx-auto my-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-center text-sm text-amber-900">
-        Your preview fee of {formatPrice(purchase.fee, PAID_PREVIEW_CURRENCY)} has been refunded.
+        {purchase.refund?.state === "ON_ITS_WAY"
+          ? `Your refund of ${fee} is on its way.${
+              started ? ` It was started on ${started}.` : ""
+            } If you do not see it in 5 to 7 working days, please write to support.`
+          : purchase.refund?.state === "LOOKING_INTO"
+            ? `We are looking into your refund of ${fee}. Please write to support and we will sort it out.`
+            : `Your preview fee of ${fee} has been refunded.`}
       </p>
     );
   }
@@ -298,6 +310,11 @@ export default function PaidPreviewPanel({ snapshot }: { snapshot: SessionSnapsh
       ) : (
         settings && (
           <>
+            {purchase?.status === "REFUNDED" && (
+              <p className="mb-3 rounded-xl bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900">
+                Your earlier fee was refunded. You can buy the preview again.
+              </p>
+            )}
             <h2 className="text-xl md:text-[28px] font-bold leading-tight text-black break-words">
               {settings.heading}
             </h2>

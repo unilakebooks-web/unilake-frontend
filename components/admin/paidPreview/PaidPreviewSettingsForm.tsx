@@ -14,6 +14,7 @@ import { getErrorMessage } from "@/lib/utils";
 import type { PaidPreviewSettings } from "@/app/types/paidPreview";
 import {
   paidPreviewFormSchema,
+  UNUSUAL_GST_RATE,
   toFormValues,
   toPayload,
   type PaidPreviewFormValues,
@@ -72,6 +73,31 @@ function Field({
   );
 }
 
+const FIELD_WORDS: Record<string, string> = {
+  heading: "Heading",
+  description: "Description",
+  buttonLabel: "Button label",
+  termsText: "Terms",
+  gstin: "GSTIN",
+  sacCode: "SAC code",
+  gstRatePercent: "GST rate",
+  fee: "Fee",
+  softcoverAdjustment: "Softcover adjustment",
+  hardcoverAdjustment: "Hardcover adjustment",
+  previewPercent: "Preview percent",
+};
+
+/** "Validation failed - description: ..." as a sentence a person can read. */
+function readableSaveError(message: string): string {
+  const text = message.replace(/^Validation failed\s*-\s*/i, "");
+  return text.replace(/(^|, )([A-Za-z]+): /g, (match, lead: string, key: string, offset: number) => {
+    const word = FIELD_WORDS[key];
+    if (!word) return match;
+    // The sentence already names the field ("The heading is required"): no prefix.
+    return /^(The |A |GST )/.test(text.slice(offset + match.length)) ? lead : `${lead}${word}: `;
+  });
+}
+
 const inputClass = "h-11 rounded-xl bg-white";
 
 export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSettings }) {
@@ -83,6 +109,7 @@ export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSet
     reset,
     setValue,
     control,
+    trigger,
     formState: { errors, isDirty },
   } = useForm<PaidPreviewFormValues>({
     resolver: zodResolver(paidPreviewFormSchema),
@@ -95,6 +122,12 @@ export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSet
   }, [settings, reset]);
 
   const enabled = useWatch({ control, name: "enabled" });
+  const gstRate = useWatch({ control, name: "gstRatePercent" });
+
+  // Saved values that no longer pass the checks show their message at once, so they can be fixed.
+  useEffect(() => {
+    void trigger();
+  }, [settings, trigger]);
 
   const onSubmit = async (values: PaidPreviewFormValues) => {
     try {
@@ -102,7 +135,7 @@ export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSet
       reset(values);
       toast.success("Paid preview settings saved");
     } catch (err) {
-      toast.error("Failed to save: " + getErrorMessage(err, "Server error"));
+      toast.error("Failed to save: " + readableSaveError(getErrorMessage(err, "Server error")));
     }
   };
 
@@ -201,7 +234,11 @@ export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSet
           <Field label="SAC code" error={errors.sacCode?.message}>
             <Input {...register("sacCode")} inputMode="numeric" className={inputClass} />
           </Field>
-          <Field label="GST rate (percent)" error={errors.gstRatePercent?.message}>
+          <Field
+            label="GST rate (percent)"
+            error={errors.gstRatePercent?.message}
+            hint={Number(gstRate) > UNUSUAL_GST_RATE ? "This rate is unusually high. Check it with your accountant." : undefined}
+          >
             <Input {...register("gstRatePercent")} inputMode="decimal" className={inputClass} />
           </Field>
         </div>

@@ -97,6 +97,43 @@ export interface OverviewOrderRow {
   status: OrderStatus;
 }
 
+export interface PreviewMoneyPart {
+  count: number;
+  amount: string;
+}
+
+/** One purchase is in one bucket only: the one of its status now. */
+export interface PreviewMoneyBuckets {
+  /** Paid and unused, inside its days. Also fees past their days the daily check has not invoiced yet, fees under dispute, and fees used on a book that was then refunded in full. Dated by the day paid. */
+  held: PreviewMoneyPart;
+  /** Used on a paid book that stands in the book sales (already inside them). Dated by the day paid. */
+  used: PreviewMoneyPart;
+  /** Not used in time, invoiced with GST. Dated by the day it lapsed. */
+  taxable: PreviewMoneyPart & { taxableValue?: string; gst?: string };
+  /** Given back to the customer: the refund was accepted by the payment provider. Dated by the day of the refund. */
+  refunded: PreviewMoneyPart;
+  /** A refund asked for that failed or was not sent yet; the money is still with us. Older backends omit it. */
+  refundPending?: PreviewMoneyPart;
+  /** Taken back by the bank after a lost dispute, not given back by us. Older backends omit it. */
+  lostDispute?: PreviewMoneyPart;
+}
+
+export interface PaidPreviewMoney {
+  range: PreviewMoneyBuckets;
+  lifetime: PreviewMoneyBuckets;
+  /** The next day an unused fee stops being held, if any. */
+  nextHeldUntil: string | null;
+  /** All time. `difference` should be 0.00. */
+  reconciliation: {
+    received: string;
+    refunds: string;
+    net: string;
+    bookSales: string;
+    feesKept: string;
+    difference: string;
+  };
+}
+
 export interface StatsSummary {
   range: StatsRange;
   /** Range-filtered. */
@@ -107,15 +144,14 @@ export interface StatsSummary {
   refunded?: { currency: string; total: string; orderCount: number }[];
   /** Refunds asked for and not yet paid out, not ranged. */
   refundsNotCompleted?: { currency: string; total: string; count: number }[];
-  /** Paid previews of the range; `revenue` is in rupees, net of refunds, and counted in the totals above. */
+  /** Paid previews bought in the range, counted by the status they have now. Fee money is in `money`, not in the book sales above. */
   paidPreviews?: {
     sold: number;
     usedOnBooks: number;
     lapsed: number;
     refunded: number;
-    revenue: string;
-    /** The same, all time. Older backends omit it. */
-    lifetimeRevenue?: string;
+    /** The money by tax nature. Older backends omit it. */
+    money?: PaidPreviewMoney;
   };
   /** Live snapshot. Every OrderStatus key is present, zeros included. */
   ordersByStatus: Record<OrderStatus, number>;
@@ -138,9 +174,9 @@ export interface TimeseriesPoint {
   date: string;
   currency: string;
   orders: number;
-  /** Includes `previewFees`. */
+  /** Book sales only: the paid preview fees are not in it. */
   revenue: string;
-  /** The part of `revenue` that is paid preview fees, in rupees. Older backends omit it. */
+  /** Paid preview fees paid that day, refunded ones left out, in rupees. Not part of `revenue`. Older backends omit it. */
   previewFees?: string;
 }
 

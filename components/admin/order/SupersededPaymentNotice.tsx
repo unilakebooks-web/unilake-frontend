@@ -7,6 +7,7 @@ import { useAuth } from "@/app/hooks/useAuth";
 import { UserRole } from "@/app/types/auth";
 import type { AdminOrderDetail } from "@/app/types/order";
 import { CloseRefundDialog } from "./CloseRefundDialog";
+import { twoDecimals } from "@/lib/utils";
 
 type ReplacedRefund = NonNullable<AdminOrderDetail["replacedPaymentRefunds"]>[number];
 
@@ -65,7 +66,7 @@ export function SupersededPaymentNotice({ order }: { order: AdminOrderDetail }) 
         </p>
         {refunds.map((refund) => (
           <p key={refund.razorpayPaymentId} className="mt-1">
-            Payment {refund.razorpayPaymentId} ({refund.currency} {refund.amount}) was made in a replaced
+            Payment {refund.razorpayPaymentId} ({refund.currency} {twoDecimals(refund.amount)}) was made in a replaced
             payment window.{" "}
             {refund.closedAt
               ? "Its failed refund was closed as settled another way."

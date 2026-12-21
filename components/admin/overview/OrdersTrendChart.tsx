@@ -87,7 +87,7 @@ export function OrdersTrendChart({ data }: { data: StatsTimeseries }) {
 
   const chartConfig = {
     orders: { label: "Orders", color: "var(--chart-1)" },
-    revenue: { label: "Revenue", color: "var(--chart-1)" },
+    revenue: { label: "Book sales", color: "var(--chart-1)" },
   } satisfies ChartConfig;
 
   if (data.points.length === 0 || !hasAnyData) {
@@ -120,7 +120,7 @@ export function OrdersTrendChart({ data }: { data: StatsTimeseries }) {
                   : "text-neutral-500 hover:text-neutral-700"
               )}
             >
-              {option}
+              {option === "revenue" ? "book sales" : option}
             </button>
           ))}
         </div>
@@ -190,7 +190,7 @@ export function OrdersTrendChart({ data }: { data: StatsTimeseries }) {
                       <span>{formatMoney(String(value), currency)}</span>
                       {parseFloat(fees) > 0 && (
                         <span className="text-muted-foreground">
-                          Paid preview fees {formatMoney(fees, currency)}
+                          Paid preview fees paid that day: {formatMoney(fees, currency)} (not included in Book sales)
                         </span>
                       )}
                     </div>

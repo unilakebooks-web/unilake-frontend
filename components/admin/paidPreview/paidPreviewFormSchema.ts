@@ -8,8 +8,30 @@ const amount = z
   .regex(/^\d+(\.\d{1,2})?$/, "Enter an amount such as 49 or 49.50")
   .refine((v) => Number(v) >= 1, { message: "Must be at least 1" });
 
+/** The words a text may put in curly brackets; the server checks the same list. */
+export const ALLOWED_PLACEHOLDERS = ["price", "percent", "softcoverOff", "hardcoverOff", "days"];
+
+/** Above this a GST rate is allowed but shows a gentle warning. */
+export const UNUSUAL_GST_RATE = 40;
+
 const text = (label: string, max: number) =>
-  z.string().trim().min(1, `${label} is required`).max(max, `${label} is too long`);
+  z
+    .string()
+    .trim()
+    .min(1, `${label} is required`)
+    .max(max, `${label} is too long`)
+    .refine((v) => !/<\/?[a-z!][^>]*>/i.test(v), { message: `${label} must be plain text, without HTML tags` })
+    .superRefine((value, ctx) => {
+      const unknown = [...value.matchAll(/\{([^{}]*)\}/g)]
+        .map((m) => m[1]!)
+        .filter((name) => !ALLOWED_PLACEHOLDERS.includes(name));
+      if (unknown.length > 0) {
+        ctx.addIssue({
+          code: "custom",
+          message: `${label} has unknown ${[...new Set(unknown)].map((n) => `{${n}}`).join(", ")}. Allowed: ${ALLOWED_PLACEHOLDERS.map((n) => `{${n}}`).join(", ")}`,
+        });
+      }
+    });
 
 export const paidPreviewFormSchema = z
   .object({
@@ -31,8 +53,8 @@ export const paidPreviewFormSchema = z
       .string()
       .trim()
       .toUpperCase()
-      .refine((v) => v === "" || /^[0-9A-Z]{15}$/.test(v), {
-        message: "A GSTIN has 15 letters and digits",
+      .refine((v) => v === "" || /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(v), {
+        message: "Not a valid GSTIN (15 characters, for example 09ABCDE1234F1Z5). Clear the box to send plain receipts.",
       }),
     sacCode: z
       .string()
@@ -41,8 +63,8 @@ export const paidPreviewFormSchema = z
     gstRatePercent: z
       .string()
       .trim()
-      .refine((v) => v === "" || (/^\d+(\.\d{1,2})?$/.test(v) && Number(v) <= 40), {
-        message: "Enter a rate from 0 to 40",
+      .refine((v) => v === "" || (/^\d+(\.\d{1,2})?$/.test(v) && Number(v) <= 100), {
+        message: "GST rate must be between 0 and 100",
       }),
   })
   .superRefine((values, ctx) => {

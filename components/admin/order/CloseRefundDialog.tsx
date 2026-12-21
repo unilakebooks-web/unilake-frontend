@@ -16,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCloseFailedRefund } from "@/hooks/useOrders";
 import type { Refund } from "@/app/types/order";
-import { getErrorMessage } from "@/lib/utils";
+import { getErrorMessage, twoDecimals } from "@/lib/utils";
 
 // ⚠️ Same limits as closeRefundBodySchema in the backend validators/order.schema.ts.
 const MIN_REASON = 3;
@@ -55,7 +55,7 @@ export function CloseRefundDialog({
         <DialogHeader className="space-y-2">
           <DialogTitle className="text-xl font-bold text-neutral-900">No further action?</DialogTitle>
           <DialogDescription className="text-xs text-neutral-500 font-medium">
-            This sends no money. It takes the failed refund of {refund.currency} {refund.amount} off
+            This sends no money. It takes the failed refund of {refund.currency} {twoDecimals(refund.amount)} off
             the attention list, for example when it was settled another way.
           </DialogDescription>
         </DialogHeader>
