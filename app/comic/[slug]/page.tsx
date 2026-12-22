@@ -23,7 +23,9 @@ export default function ComicPage({ params }: ComicPageProps) {
   // Unwrap params using React.use() for Next.js App Router
   const { slug } = use(params);
   
-  const { data: comic, isLoading, isError, error } = usePublicComic(slug);
+  const { data: comic, isLoading, isError, error, refetch } = usePublicComic(slug);
+  // Only a 404 means the book is gone; a busy or unreachable server must not say so.
+  const notFound = !isError || (error as { status?: number } | null)?.status === 404;
   const { data: faqs } = usePublicFaqs("COMIC");
 
   return (
@@ -47,12 +49,25 @@ export default function ComicPage({ params }: ComicPageProps) {
           </div>
         ) : isError || !comic ? (
           <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-32 flex flex-col items-center text-center">
-            <h1 className="text-3xl font-bold text-[#3F3C95] mb-4">Comic Not Found</h1>
+            <h1 className="text-3xl font-bold text-[#3F3C95] mb-4">
+              {notFound ? "Comic Not Found" : "We could not load this comic"}
+            </h1>
             <p className="text-gray-600 mb-8 max-w-md">
-              {isError 
-                ? "There was an error loading this comic. It may have been removed or unpublished."
-                : "We couldn't find the comic you're looking for."}
+              {notFound
+                ? isError
+                  ? "It may have been removed or unpublished."
+                  : "We couldn't find the comic you're looking for."
+                : "We are busy right now. Please try again in a minute."}
             </p>
+            {!notFound && (
+              <button
+                type="button"
+                onClick={() => refetch()}
+                className="mb-4 px-6 py-3 bg-[#3F3C95] text-white font-bold rounded-full hover:brightness-110 transition-all shadow-sm"
+              >
+                Try again
+              </button>
+            )}
             <Link 
               href="/"
               className="flex items-center gap-2 px-6 py-3 bg-[#FFD54A] text-[#3F3C95] font-bold rounded-full hover:brightness-105 transition-all shadow-sm"
