@@ -16,6 +16,7 @@ import CouponBox from "./CouponBox";
 import MarketingOptIn from "./MarketingOptIn";
 import VerifyingPaymentOverlay from "./VerifyingPaymentOverlay";
 import LoginModal from "./LoginModal";
+import { retryWhileBusy } from "@/app/lib/pollBackoff";
 
 const OTHER_ACCOUNT_MESSAGE =
   "This book is linked to a different account. Please log in with the account you used before.";
@@ -113,8 +114,16 @@ export default function CheckoutPage({ sessionId, initialSnapshot }: CheckoutPag
   const leftForOtherAccountRef = useRef(false);
   // Asks our server; a paid order opens the verifying step. A failed check only means "not confirmed yet":
   // the page works as before and a later check may succeed.
+  // A busy server (not a missing payment) is asked again, slower each time, while this page is open.
+  const leftPageRef = useRef(false);
+  useEffect(() => {
+    leftPageRef.current = false;
+    return () => {
+      leftPageRef.current = true;
+    };
+  }, []);
   const checkPaymentConfirmed = () =>
-    confirmPayment(sessionId)
+    retryWhileBusy(() => confirmPayment(sessionId), { isCancelled: () => leftPageRef.current })
       .then((result) => {
         if (result.confirmed) setIsVerifying(true);
       })
