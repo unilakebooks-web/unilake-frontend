@@ -131,6 +131,11 @@ export interface SessionSnapshot {
   previewMove?: PaidPreviewSource | null;
   /** Only in the answer to a cover change: the code that no longer applied. */
   couponRemoved?: string | null;
+  /**
+   * The photo changes a paid book has used, and the most it may use. Optional: an older backend sends none.
+   * ⚠️ From the backend's session.service.ts.
+   */
+  photoChanges?: { used: number; max: number };
 }
 
 export interface CreateSessionResponse {
@@ -186,6 +191,14 @@ export interface SendToPrintResponse {
 export interface PhotoUploadUrlResponse {
   uploadUrl: string;
   key: string;
+}
+
+/** The answer to changing the photo of a paid book. */
+export interface PhotoChangeResponse {
+  queued: true;
+  pages: number;
+  photoChangesUsed: number;
+  photoChangesMax: number;
 }
 
 export interface PhotoConfirmResponse {

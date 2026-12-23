@@ -26,6 +26,7 @@ import SendToPrintSection from "./SendToPrintSection";
 import SendToPrintBar from "./SendToPrintBar";
 import SendToPrintConfirmModal from "./SendToPrintConfirmModal";
 import UploadAnotherPhotoBanner from "./UploadAnotherPhotoBanner";
+import ChangePhotoAfterPaymentCard from "./ChangePhotoAfterPaymentCard";
 import Image from "next/image";
 import { ChevronDown, ImageIcon, ArrowLeftRight } from "lucide-react";
 import { chauPhilomeneOne, hankenGrotesk } from "@/app/fonts";
@@ -213,6 +214,13 @@ export default function PreviewViewer({
   // page is done: while pages are still being made (the first paid run, or a
   // regeneration) the button stays visible and a click explains the wait.
   const showSendToPrint = isGeneratingPaid || status === "PAID_PAGES_READY";
+
+  // The photo of a paid book can be changed while its pages are ready and it has not been sent to print.
+  const canChangePhoto =
+    !adminView &&
+    !snapshot.cancellation &&
+    status === "PAID_PAGES_READY" &&
+    !!snapshot.photoChanges;
 
   // Called ONCE, like useCheckoutFlow: the full section and the floating bar
   // read the same state, and one confirm + one login dialog serve both.
@@ -433,6 +441,23 @@ export default function PreviewViewer({
           </div>
         )}
 
+        {/* After payment, until the book is sent to print, a few photo changes make the whole book again.
+            The card sits in the same two places as the one above, but the side rail only from 1536 px: it is
+            wider than the room beside the pages on a laptop. Hidden in the admin view. */}
+        {canChangePhoto && (
+          <div className="hidden 2xl:block sticky top-24 z-20 h-0 w-full -mb-4 pointer-events-none relative">
+            <div className="absolute right-[calc(100%+2.5rem)] top-0 pointer-events-auto">
+              <ChangePhotoAfterPaymentCard
+                sessionId={snapshot.id}
+                used={snapshot.photoChanges!.used}
+                max={snapshot.photoChanges!.max}
+                variant="floating"
+                onChanged={() => setOverrides(new Map())}
+              />
+            </div>
+          </div>
+        )}
+
         {/* Mobile fallback. There is no room for a side rail at phone widths,
             so below lg it is a normal block above the first page. */}
         {!isPaid && !adminView && (
@@ -442,6 +467,18 @@ export default function PreviewViewer({
               status={snapshot.status}
               variant="inline"
               unpaidOrder={isAwaitingPayment}
+            />
+          </div>
+        )}
+
+        {canChangePhoto && (
+          <div className="2xl:hidden w-full">
+            <ChangePhotoAfterPaymentCard
+              sessionId={snapshot.id}
+              used={snapshot.photoChanges!.used}
+              max={snapshot.photoChanges!.max}
+              variant="inline"
+              onChanged={() => setOverrides(new Map())}
             />
           </div>
         )}
