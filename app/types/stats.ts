@@ -135,7 +135,10 @@ export interface PaidPreviewMoney {
 }
 
 export interface StatsSummary {
-  range: StatsRange;
+  /** "custom" when a from and to day were asked for; then `from` and `to` say which. */
+  range: StatsRange | "custom";
+  from?: string;
+  to?: string;
   /** Range-filtered. */
   revenue: RevenueBucket[];
   /** All time, regardless of range. */
@@ -166,7 +169,7 @@ export interface StatsSummary {
 // TIMESERIES
 // ============================================================
 
-/** "day" for 7d/30d, "month" for all-time. Drives axis label formatting. */
+/** "day" for 7d/30d and a custom window, "month" for all-time. Drives axis label formatting. */
 export type StatsGranularity = "day" | "month";
 
 export interface TimeseriesPoint {
@@ -181,7 +184,9 @@ export interface TimeseriesPoint {
 }
 
 export interface StatsTimeseries {
-  range: StatsRange;
+  range: StatsRange | "custom";
+  from?: string;
+  to?: string;
   granularity: StatsGranularity;
   /**
    * Zero-filled server-side: every bucket in the range is present even with no

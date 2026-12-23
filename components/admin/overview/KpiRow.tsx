@@ -87,7 +87,12 @@ export function KpiRow({
       ? Math.round((covers.HARDCOVER / coverTotal) * 100)
       : null;
 
-  const rangeLabel = summary ? (RANGE_LABEL[summary.range] ?? "") : "";
+  // A custom window has no preset name; the page heading carries its dates.
+  const rangeLabel = summary
+    ? summary.range === "custom"
+      ? "chosen dates"
+      : (RANGE_LABEL[summary.range] ?? "")
+    : "";
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
