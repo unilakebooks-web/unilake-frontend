@@ -18,6 +18,7 @@ import {
 import type { StatsRange } from "@/app/types/stats";
 import { OverviewPageHeader } from "@/components/admin/overview/OverviewPageHeader";
 import { RangeSelector } from "@/components/admin/overview/RangeSelector";
+import { CustomRangeInputs } from "@/components/admin/overview/CustomRangeInputs";
 import { OverviewPanel } from "@/components/admin/overview/OverviewPanel";
 import { KpiRow } from "@/components/admin/overview/KpiRow";
 import { PaidPreviewMoneyPanel } from "@/components/admin/paidPreview/PaidPreviewMoneyPanel";
@@ -28,6 +29,11 @@ import { RecentOrders } from "@/components/admin/overview/RecentOrders";
 import { TopComics } from "@/components/admin/overview/TopComics";
 import { StorefrontHealth } from "@/components/admin/overview/StorefrontHealth";
 import { BooksFunnel } from "@/components/admin/overview/BooksFunnel";
+import {
+  defaultCustomRange,
+  formatCustomRange,
+  type CustomRange,
+} from "@/lib/statsRange";
 
 const RANGE_SUBTITLE: Record<StatsRange, string> = {
   "7d": "Last 7 days",
@@ -48,17 +54,31 @@ const RANGE_SUBTITLE: Record<StatsRange, string> = {
  */
 export default function OverviewPage() {
   const [range, setRange] = useState<StatsRange>("30d");
+  // Set while the Custom range is chosen; null while a preset is.
+  const [custom, setCustom] = useState<CustomRange | null>(null);
 
-  const summaryQuery = useStatsSummary(range);
-  const timeseriesQuery = useStatsTimeseries(range);
+  const summaryQuery = useStatsSummary(range, custom ?? undefined);
+  const timeseriesQuery = useStatsTimeseries(range, custom ?? undefined);
   const healthQuery = useContentHealth();
 
   return (
     <div className="space-y-5 max-w-6xl mx-auto py-2">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <OverviewPageHeader subtitle={RANGE_SUBTITLE[range]} />
-        <RangeSelector value={range} onChange={setRange} />
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <OverviewPageHeader
+          subtitle={custom ? formatCustomRange(custom) : RANGE_SUBTITLE[range]}
+        />
+        <RangeSelector
+          value={range}
+          onChange={(next) => {
+            setRange(next);
+            setCustom(null);
+          }}
+          isCustom={custom !== null}
+          onCustom={() => setCustom((current) => current ?? defaultCustomRange())}
+        />
       </div>
+
+      {custom && <CustomRangeInputs value={custom} onChange={setCustom} />}
 
       {/* Band 1 - KPIs. Handles its own loading inside each tile so the row
           keeps its shape rather than collapsing to a spinner. */}
@@ -151,7 +171,7 @@ export default function OverviewPage() {
       </div>
 
       {/* Books started and how far they got. Its own query, same range. */}
-      <BooksFunnel range={range} />
+      <BooksFunnel range={range} custom={custom ?? undefined} />
 
       {/* Band 5 - storefront config. Independent query, no range. */}
       <OverviewPanel
