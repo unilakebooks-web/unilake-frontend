@@ -19,7 +19,10 @@ export function OrderDetailHeader({ order }: { order: AdminOrderDetail }) {
     if (!order.bill) return;
     setIsDownloadingBill(true);
     try {
-      await downloadBillOfSupply(order.id, order.bill.billNumber);
+      await downloadBillOfSupply(
+        order.id,
+        order.bill.fileName ?? `${order.bill.billNumber}.pdf`
+      );
     } catch {
       toast.error("Couldn't download the Bill of Supply. Please try again.");
     } finally {

@@ -268,6 +268,8 @@ export interface AdminOrderDetail {
     billNumber: string;
     /** The payment time - the bill's Date of Issue. */
     billIssuedAt: string;
+    /** e.g. "BOS-26-00001_Aarav_Hardcover_The_Magic_Treehouse_3f6a1c2e.pdf": the bill number, then the name of the book's print PDF. */
+    fileName?: string;
   } | null;
 
   pdf: {
