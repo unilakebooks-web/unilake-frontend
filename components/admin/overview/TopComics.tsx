@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useOpenPage } from "@/hooks/useOpenPage";
 import { BookOpen } from "lucide-react";
 import type { TopComic } from "@/app/types/stats";
 import { formatMoneyCompact } from "@/lib/utils";
@@ -19,7 +19,7 @@ import { formatMoneyCompact } from "@/lib/utils";
  * difference in kind that is not there.
  */
 export function TopComics({ comics }: { comics: TopComic[] }) {
-  const router = useRouter();
+  const { open, pendingHref } = useOpenPage();
 
   if (comics.length === 0) {
     return (
@@ -40,7 +40,8 @@ export function TopComics({ comics }: { comics: TopComic[] }) {
       {comics.map((comic) => (
         <div
           key={`${comic.comicId}-${comic.currency}`}
-          onClick={() => router.push(`/admin/comics/${comic.comicId}`)}
+          onClick={() => open(`/admin/comics/${comic.comicId}`)}
+          style={pendingHref === `/admin/comics/${comic.comicId}` ? { opacity: 0.6, cursor: "wait" } : undefined}
           className="flex items-center gap-3 cursor-pointer group"
         >
           <div className="w-9 h-12 rounded-lg overflow-hidden bg-[#F8E7D2] shrink-0 relative">

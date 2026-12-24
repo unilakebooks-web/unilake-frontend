@@ -10,11 +10,11 @@ import { AddressFormModal } from "@/components/dashboard/address/AddressFormModa
 import { AddressDeleteDialog } from "@/components/dashboard/address/AddressDeleteDialog";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 export default function AddressesPage() {
-  const { data: addresses, isLoading, error, refetch } = useAddresses();
+  const { data: addresses, isLoading, isFetching, error, refetch } = useAddresses();
   
   const createMutation = useCreateAddress();
   const updateMutation = useUpdateAddress();
@@ -92,8 +92,10 @@ export default function AddressesPage() {
           <p className="text-sm text-red-600 mb-5">{(error as any)?.message || "Network error"}</p>
           <button
             onClick={() => refetch()}
+            disabled={isFetching}
             className="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm cursor-pointer"
           >
+            {isFetching && <Loader2 className="inline-block w-4 h-4 mr-2 animate-spin align-text-bottom" />}
             Try Again
           </button>
         </div>

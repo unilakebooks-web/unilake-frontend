@@ -8,6 +8,7 @@ import PhotoGuidelines from "./PhotoGuidelines";
 import ComicPersonalizeForm from "./ComicPersonalizeForm";
 import { clearSession, getSession as getStoredSession, setShowPreloader } from "@/app/lib/session-storage";
 import { getSession as fetchSession } from "@/app/actions/session";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Play } from "lucide-react";
 import { OrdersPausedBanner } from "@/components/shared/OrdersPausedBanner";
@@ -76,13 +77,14 @@ export default function ComicDetailContent({ comic }: ComicDetailContentProps) {
                     You were working on a personalized comic. Pick up right where you left off!
                   </p>
                 </div>
-                <button
-                  onClick={() => router.push(`/personalize/${resumeSessionId}/preview`)}
+                {/* A link, so the progress bar shows while the preview page is built on the server. */}
+                <Link
+                  href={`/personalize/${resumeSessionId}/preview`}
                   className="flex items-center justify-center gap-2 px-8 py-3 bg-[#FFD54A] text-[#3F3C95] font-bold rounded-full hover:brightness-105 transition-all shadow-md w-full sm:w-auto"
                 >
                   <Play size={18} className="fill-[#3F3C95]" />
                   Continue
-                </button>
+                </Link>
               </div>
             )}
 

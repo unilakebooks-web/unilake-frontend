@@ -2,7 +2,6 @@
 
 import { use } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowLeft, CreditCard, Loader2, XCircle } from "lucide-react";
 import { useOrderTracking, useUserOrder } from "@/hooks/useOrders";
 import { OrderDetailCards } from "@/components/dashboard/order/OrderDetailCards";
@@ -27,7 +26,6 @@ export default function OrderDetailPage({
 }: {
   params: Promise<{ orderId: string }>;
 }) {
-  const router = useRouter();
   const { orderId } = use(params);
 
   const { data: order, isLoading, error, refetch } = useUserOrder(orderId);
@@ -111,13 +109,13 @@ export default function OrderDetailPage({
           </p>
           {/* To the preview, not straight to checkout: the customer sees the
               book they are paying for, and resumes payment from there. */}
-          <button
-            onClick={() => router.push(`/personalize/${order.sessionId}/preview`)}
+          <Link
+            href={`/personalize/${order.sessionId}/preview`}
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#914A8C] hover:bg-[#7a3e75] text-white font-bold text-sm rounded-xl transition-colors shadow-sm cursor-pointer"
           >
             <CreditCard size={16} />
             Complete payment
-          </button>
+          </Link>
         </div>
       ) : statusCode === "AWAITING_SELECTION" ? (
         // Deliberately renders nothing. The timeline is wrong here - there is
