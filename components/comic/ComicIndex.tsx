@@ -6,6 +6,7 @@ import { MoveLeft, Loader2 } from "lucide-react";
 import { chauPhilomeneOne } from "@/app/fonts";
 import HomeHeaderSection from "@/components/home/HomeHeaderSection";
 import Footer from "@/components/home/Footer";
+import ParentReviews from "@/components/reviews/ParentReviews";
 import StoryFilters from "@/components/home/StoryFilters";
 import StoryCard from "@/components/home/StoryCard";
 import { usePublicComics } from "@/hooks/usePublicComics";
@@ -84,6 +85,7 @@ export default function ComicIndexPage() {
         </div>
       </div>
 
+      <ParentReviews />
       <Footer />
     </main>
   );

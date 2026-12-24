@@ -3,6 +3,7 @@
 import { useSiteSetting } from "@/hooks/useSiteSettings";
 import { SiteSettingForm } from "@/components/admin/setting/SiteSettingForm";
 import { StoreStatusToggle } from "@/components/admin/setting/StoreStatusToggle";
+import { BuyOptionsEditor } from "@/components/admin/setting/BuyOptionsEditor";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AlertCircle, RefreshCw } from "lucide-react";
 
@@ -14,8 +15,8 @@ export default function SettingsAdminPage() {
       <div>
         <h1 className="text-2xl font-bold text-neutral-900">Settings</h1>
         <p className="text-sm text-neutral-500 mt-1">
-          Store status, plus the brand and contact details shown on the Contact
-          page and in the site footer.
+          Store status, the brand and contact details shown on the Contact
+          page and in the site footer, and the cards of the Buy window.
         </p>
       </div>
 
@@ -54,6 +55,7 @@ export default function SettingsAdminPage() {
         <>
           <StoreStatusToggle setting={setting ?? null} />
           <SiteSettingForm setting={setting ?? null} />
+          <BuyOptionsEditor />
         </>
       )}
     </div>

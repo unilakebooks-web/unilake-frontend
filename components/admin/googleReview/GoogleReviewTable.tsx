@@ -3,6 +3,8 @@
 import { Loader2, Pencil, Star, Trash2 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { GoogleReviewAltEdit } from "./GoogleReviewAltEdit";
+import { SortableGoogleReviewList } from "./SortableGoogleReviewList";
+import { SortableTeamMemberItem } from "@/components/admin/teamMember/SortableTeamMemberItem";
 import { MAX_RATING, type GoogleReview } from "@/app/types/googleReview";
 
 interface GoogleReviewTableProps {
@@ -11,6 +13,7 @@ interface GoogleReviewTableProps {
   onToggleStatus: (id: string) => void;
   onEdit: (review: GoogleReview) => void;
   onDelete: (review: GoogleReview) => void;
+  onReorder: (reviews: GoogleReview[]) => void;
 }
 
 /** Read-only star display. Fills `rating` stars and greys out the remainder. */
@@ -40,6 +43,7 @@ export function GoogleReviewTable({
   onToggleStatus,
   onEdit,
   onDelete,
+  onReorder,
 }: GoogleReviewTableProps) {
   if (reviews.length === 0) {
     return (
@@ -54,13 +58,14 @@ export function GoogleReviewTable({
   }
 
   return (
+    <SortableGoogleReviewList reviews={reviews} onReorder={onReorder}>
     <div className="space-y-4">
       {reviews.map((review) => {
         const isToggling = togglingId === review.id;
 
         return (
+          <SortableTeamMemberItem key={review.id} id={review.id} label={review.customerName}>
           <div
-            key={review.id}
             className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 bg-white/70 backdrop-blur-sm rounded-2xl border border-[#914A8C]/15 shadow-sm"
           >
             <div className="flex items-start gap-4 min-w-0">
@@ -85,6 +90,11 @@ export function GoogleReviewTable({
                 <p className="text-sm text-neutral-600 mt-1 line-clamp-2">
                   {review.reviewText}
                 </p>
+                {review.comicIds && review.comicIds.length > 0 && (
+                  <p className="text-xs text-[#914A8C] font-semibold mt-1">
+                    Also shown on {review.comicIds.length} {review.comicIds.length === 1 ? "book" : "books"}
+                  </p>
+                )}
                 <GoogleReviewAltEdit key={`${review.id}:${review.imageAlt ?? ""}`} review={review} />
               </div>
             </div>
@@ -127,8 +137,10 @@ export function GoogleReviewTable({
               </button>
             </div>
           </div>
+          </SortableTeamMemberItem>
         );
       })}
     </div>
+    </SortableGoogleReviewList>
   );
 }

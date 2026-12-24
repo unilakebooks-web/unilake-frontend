@@ -15,7 +15,7 @@ import NewsletterSignup from "@/components/newsletter/NewsletterSignup";
 const FALLBACK_DESCRIPTION =
   "Creating magical personalized stories that spark imagination and create lasting memories for children and families.";
 const FALLBACK_INSTAGRAM = "https://instagram.com";
-const FALLBACK_EMAIL = "contact@unilake.com";
+const FALLBACK_EMAIL = "support@unilakekids.com";
 
 export default function Footer() {
   const pathname = usePathname();

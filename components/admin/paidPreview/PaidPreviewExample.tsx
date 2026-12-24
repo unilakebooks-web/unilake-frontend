@@ -10,7 +10,7 @@ const PLACES = [
   "Book page: the description, as one line above the free preview button.",
   "Preview page, under the child's name: the heading and the button.",
   "Preview page, after the free pages: the full card with the terms.",
-  "Preview page, under the Buy button that floats at the bottom and in the cover choice window: the button label as a link.",
+  "Preview page, under the Buy button that floats at the bottom: the button label as a link. In the Buy window it is the third card (picture and wording are set in Settings).",
 ];
 
 /** The offer as the form's values would show it to a customer. Nothing here can be pressed. */

@@ -27,6 +27,7 @@ import type {
   RegenerateOrderPagesResult,
   RetryShiprocketResponse,
   SetSentToPrinterResponse,
+  UserFreePreview,
   UserOrderDetail,
   UserOrderRow,
   UserOrderTracking,
@@ -38,6 +39,12 @@ import type {
 
 export async function fetchUserOrders(): Promise<UserOrderRow[]> {
   const { data } = await api.get<UserOrderRow[]>("/api/user/orders");
+  return data;
+}
+
+/** The customer's free previews that have no order yet. */
+export async function fetchUserFreePreviews(): Promise<UserFreePreview[]> {
+  const { data } = await api.get<UserFreePreview[]>("/api/user/free-previews");
   return data;
 }
 

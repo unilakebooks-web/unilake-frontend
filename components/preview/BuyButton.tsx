@@ -6,7 +6,7 @@ import { useCountryStore } from "@/stores/useCountryStore";
 import { poppins } from "@/app/fonts";
 import { formatPrice, resolveMrp } from "@/lib/utils";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import PricingSection from "./PricingSection";
+import PricingSection, { type PreviewCardOffer } from "./PricingSection";
 import { applyPreviewCredit, PAID_PREVIEW_CURRENCY } from "@/lib/paidPreview";
 
 /**
@@ -27,8 +27,8 @@ interface BuyButtonProps extends PricingSectionProps {
    * windows are never stacked, and comes back if the customer closes the login.
    */
   loginOpen?: boolean;
-  /** The paid preview, when there is one to mention in the cover window. */
-  offer?: { label: string; onSelect: () => void } | null;
+  /** The paid preview, when there is one to offer in the Buy window (as its third card). */
+  offer?: PreviewCardOffer | null;
 }
 
 export default function BuyButton({
@@ -82,21 +82,22 @@ export default function BuyButton({
 
       <Dialog open={open && !loginOpen} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90vh] max-w-[calc(100%-1rem)] overflow-y-auto bg-transparent p-2 shadow-none ring-0 sm:max-w-[656px] [&_h2]:px-6 [&>div]:mb-0! [&>div]:mt-0! [&>div]:shadow-none! [&>[data-slot=dialog-close]]:top-5 [&>[data-slot=dialog-close]]:right-5">
-          <DialogTitle className="sr-only">Choose your cover</DialogTitle>
-          <PricingSection {...pricingProps} />
-          {offer && (
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(false);
-                // After the window has closed and given the page its scroll back.
-                setTimeout(offer.onSelect, 300);
-              }}
-              className={`${poppins.className} mx-auto mt-2 block rounded-full border-2 border-[#914BBC] bg-white px-5 py-2 text-sm font-bold text-[#3F3C95] underline underline-offset-2`}
-            >
-              {offer.label}
-            </button>
-          )}
+          <DialogTitle className="sr-only">Choose how to buy</DialogTitle>
+          <PricingSection
+            {...pricingProps}
+            preview={
+              offer
+                ? {
+                    ...offer,
+                    onSelect: () => {
+                      setOpen(false);
+                      // After the window has closed and given the page its scroll back.
+                      setTimeout(offer.onSelect, 300);
+                    },
+                  }
+                : null
+            }
+          />
         </DialogContent>
       </Dialog>
     </div>

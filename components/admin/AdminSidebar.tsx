@@ -33,6 +33,7 @@ import {
   UserX,
   Loader2,
   Eye,
+  IndianRupee,
 } from "lucide-react";
 import { useAuth } from "@/app/hooks/useAuth";
 import { UserRole } from "@/app/types/auth";
@@ -53,6 +54,7 @@ import {
 
 const NAV_ITEMS = [
   { label: "Overview", icon: LayoutDashboard, href: "/admin/overview" },
+  { label: "Revenue", icon: IndianRupee, href: "/admin/revenue" },
   { label: "Orders", icon: ShoppingCart, href: "/admin/orders" },
   { label: "Customers", icon: Contact, href: "/admin/customers" },
   { label: "Comics", icon: BookOpen, href: "/admin/comics" },
