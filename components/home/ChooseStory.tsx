@@ -87,6 +87,8 @@ export default function ChooseStory({ howItWorks }: ChooseStoryProps) {
               alt=""
               width={669}
               height={374}
+              // The slot widths of the div above, so a phone is not sent a picture wider than the dragon is drawn.
+              sizes="(min-width: 1280px) 520px, (min-width: 1024px) 460px, (min-width: 768px) 380px, (min-width: 640px) 290px, 140px"
               className="
                 absolute
                 left-0
