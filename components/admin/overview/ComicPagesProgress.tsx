@@ -11,7 +11,7 @@ const percent = (part: number, whole: number) =>
 
 /**
  * One comic, page by page: in how many of its books each page was asked for and made. It shows
- * where making a book stops, not where a visitor stops reading: reading is not tracked.
+ * where making a book stops, not where a visitor stops reading (that is the next table, ReaderStops).
  */
 export function ComicPagesProgress({
   comicId,

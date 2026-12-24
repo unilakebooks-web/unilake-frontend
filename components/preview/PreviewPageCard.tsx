@@ -11,6 +11,7 @@ import LockedPageOverlay from "./LockedPageOverlay";
 import RegenerateSlide from "./RegenerateSlide";
 import { PublicComicDetailPage } from "@/app/types/comic";
 import { toImageUrl } from "@/lib/imageUrl";
+import { useReaderPageView } from "@/hooks/useReaderPageView";
 
 /**
  * Widest a page card is ever drawn, in px. The cap that applies to landscape
@@ -61,6 +62,8 @@ interface PreviewPageCardProps {
   canRetryExtraPage?: boolean;
   /** After a photo change: the extra tries it gave this page minus the hidden variants of the earlier photo. */
   triesAdjustment?: number;
+  /** The comic, to count this page as looked at once it has been on screen. Left out, nothing is counted (the admin view). */
+  viewComicId?: string;
 }
 
 /** Variant caps - must match MAX_VARIANTS_BEFORE/AFTER_PAYMENT in the backend's config/generation.ts. */
@@ -80,7 +83,9 @@ export default function PreviewPageCard({
   canRegenerate = true,
   canRetryExtraPage = false,
   triesAdjustment = 0,
+  viewComicId,
 }: PreviewPageCardProps) {
+  const viewRef = useReaderPageView(viewComicId, page.pageNumber);
   // Every variant is navigable, including ones still generating: a pending variant is
   // exactly what the user wants to see the status of after hitting regenerate.
   //
@@ -282,6 +287,7 @@ export default function PreviewPageCard({
 
             {!isLocked && !showRegenerateSlide && !isGenerating && imageUrl && (
               <img
+                ref={viewRef}
                 src={toImageUrl(imageUrl)}
                 alt={`Page ${page.pageNumber}`}
                 className="w-full h-auto block"

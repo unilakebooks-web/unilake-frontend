@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/select";
 import { useFunnelStats } from "@/hooks/useFunnelStats";
 import { ComicPagesProgress } from "./ComicPagesProgress";
+import { ReaderStops } from "./ReaderStops";
 import type { FunnelCounts, FunnelRow } from "@/app/types/funnel";
 import type { StatsRange } from "@/app/types/stats";
 import type { CustomRange } from "@/lib/statsRange";
@@ -145,6 +146,7 @@ export function BooksFunnel({
           {selected && (
             <ComicPagesProgress comicId={selected.comicId} range={range} custom={custom} />
           )}
+          {selected && <ReaderStops comicId={selected.comicId} range={range} custom={custom} />}
         </>
       )}
     </OverviewPanel>

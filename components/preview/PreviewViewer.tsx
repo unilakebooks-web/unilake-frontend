@@ -523,6 +523,7 @@ export default function PreviewViewer({
                   !adminView && !isPaid && !page.isPreviewPage && !!snapshot.paidPreview?.canRetry
                 }
                 triesAdjustment={(snapshot.photoChanges?.extraTries ?? 0) - (page.earlierPhotoVariants ?? 0)}
+                viewComicId={adminView ? undefined : snapshot.comicId}
               />
               <ChevronDown size={32} className="text-gray-300 mt-4" />
             </div>
