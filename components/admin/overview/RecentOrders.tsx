@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useOpenPage } from "@/hooks/useOpenPage";
 import { format } from "date-fns";
 import { PackageSearch } from "lucide-react";
 import type { OverviewOrderRow } from "@/app/types/stats";
@@ -20,7 +20,7 @@ import { twoDecimals } from "@/lib/utils";
  * numbers are easier to scan than a column of repeated symbols.
  */
 export function RecentOrders({ orders }: { orders: OverviewOrderRow[] }) {
-  const router = useRouter();
+  const { open, pendingHref } = useOpenPage();
 
   if (orders.length === 0) {
     return (
@@ -39,7 +39,8 @@ export function RecentOrders({ orders }: { orders: OverviewOrderRow[] }) {
       {orders.map((order) => (
         <div
           key={order.id}
-          onClick={() => router.push(`/admin/orders/${order.id}`)}
+          onClick={() => open(`/admin/orders/${order.id}`)}
+          style={pendingHref === `/admin/orders/${order.id}` ? { opacity: 0.6, cursor: "wait" } : undefined}
           className="flex items-center justify-between gap-3 px-1 py-2.5 hover:bg-white/60 rounded-lg transition-colors cursor-pointer"
         >
           <div className="min-w-0">

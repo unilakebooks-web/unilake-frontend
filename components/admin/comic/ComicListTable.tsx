@@ -5,6 +5,7 @@ import { ComicRowActions } from "./ComicRowActions";
 import { AlertCircle, FileImage, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
+import { useOpenPage } from "@/hooks/useOpenPage";
 import { formatAgeGroup } from "@/lib/comicTags";
 
 interface ComicListTableProps {
@@ -14,6 +15,7 @@ interface ComicListTableProps {
 
 export function ComicListTable({ comics, onDeleteClick }: ComicListTableProps) {
   const router = useRouter();
+  const { open, pendingHref } = useOpenPage();
 
   if (comics.length === 0) {
     return (
@@ -68,7 +70,8 @@ export function ComicListTable({ comics, onDeleteClick }: ComicListTableProps) {
                     <div className="max-w-[200px] sm:max-w-[300px]">
                       <div 
                         className="font-bold text-neutral-900 truncate hover:text-[#914A8C] cursor-pointer"
-                        onClick={() => router.push(`/admin/comics/${comic.id}`)}
+                        onClick={() => open(`/admin/comics/${comic.id}`)}
+                        style={pendingHref === `/admin/comics/${comic.id}` ? { opacity: 0.6, cursor: "wait" } : undefined}
                       >
                         {comic.title}
                       </div>

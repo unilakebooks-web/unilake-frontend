@@ -1,4 +1,4 @@
-import { useRouter } from "next/navigation";
+import { useOpenPage } from "@/hooks/useOpenPage";
 import { MoreHorizontal, Edit, Globe, EyeOff, FileArchive, Trash2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -32,7 +32,7 @@ const DELETE_BLOCKED_REASON =
   "This comic can't be deleted because customers have already personalised it (previews or orders). Unpublish it or revert it to Draft to hide it instead.";
 
 export function ComicRowActions({ comicId, status, orderSessionsCount, deleteEligibility, onDeleteClick }: ComicRowActionsProps) {
-  const router = useRouter();
+  const { open, pendingHref } = useOpenPage();
   const retired = deleteEligibility?.kind === "retired";
   const deleteBlocked = deleteEligibility ? !deleteEligibility.canDelete : orderSessionsCount > 0;
   const blockedReason = deleteEligibility?.reason ?? DELETE_BLOCKED_REASON;
@@ -49,12 +49,12 @@ export function ComicRowActions({ comicId, status, orderSessionsCount, deleteEli
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger disabled={isPending} className="h-8 w-8 p-0 rounded-lg hover:bg-neutral-100 flex items-center justify-center outline-none">
-        {isPending ? <Loader2 className="h-4 w-4 text-neutral-600 animate-spin" /> : <MoreHorizontal className="h-4 w-4 text-neutral-600" />}
+      <DropdownMenuTrigger disabled={isPending || !!pendingHref} className="h-8 w-8 p-0 rounded-lg hover:bg-neutral-100 flex items-center justify-center outline-none">
+        {isPending || pendingHref ? <Loader2 className="h-4 w-4 text-neutral-600 animate-spin" /> : <MoreHorizontal className="h-4 w-4 text-neutral-600" />}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48 rounded-xl p-1 bg-white border border-neutral-100 shadow-xl">
         <DropdownMenuItem 
-          onClick={() => router.push(`/admin/comics/${comicId}`)}
+          onClick={() => open(`/admin/comics/${comicId}`)}
           className="rounded-lg cursor-pointer font-medium p-2.5"
         >
           <Edit className="w-4 h-4 mr-2 text-neutral-500" />
@@ -65,7 +65,7 @@ export function ComicRowActions({ comicId, status, orderSessionsCount, deleteEli
 
         {!retired && (status === ComicStatus.DRAFT || status === ComicStatus.UNPUBLISHED) && (
           <DropdownMenuItem 
-            onClick={() => router.push(`/admin/comics/${comicId}?tab=review`)}
+            onClick={() => open(`/admin/comics/${comicId}?tab=review`)}
             className="rounded-lg cursor-pointer font-medium p-2.5 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800"
           >
             <Globe className="w-4 h-4 mr-2" />

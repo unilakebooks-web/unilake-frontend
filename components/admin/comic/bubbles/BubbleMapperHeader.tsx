@@ -1,4 +1,4 @@
-import { useRouter } from "next/navigation";
+import { useOpenPage } from "@/hooks/useOpenPage";
 import { ArrowLeft, Save, Loader2, RotateCcw, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -24,7 +24,7 @@ export function BubbleMapperHeader({
   onReset,
   onPreview
 }: BubbleMapperHeaderProps) {
-  const router = useRouter();
+  const { open, pendingHref } = useOpenPage();
 
   // Appearance only. The page owns the actual decision and the message, since
   // that is where both flags are derived and where every other toast on this
@@ -38,11 +38,12 @@ export function BubbleMapperHeader({
           variant="ghost" 
           onClick={() => {
             if (hasUnsavedChanges && !confirm("You have unsaved changes. Leave anyway?")) return;
-            router.push(`/admin/comics/${comicId}?tab=pages`);
+            open(`/admin/comics/${comicId}?tab=pages`);
           }}
+          disabled={!!pendingHref}
           className="text-neutral-500 hover:text-neutral-900 bg-neutral-100/50 rounded-xl"
         >
-          <ArrowLeft className="w-4 h-4 mr-2" />
+          {pendingHref ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ArrowLeft className="w-4 h-4 mr-2" />}
           Back
         </Button>
         <div>

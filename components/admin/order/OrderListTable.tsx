@@ -1,14 +1,14 @@
 "use client";
 
 import { format } from "date-fns";
-import { useRouter } from "next/navigation";
+import { useOpenPage } from "@/hooks/useOpenPage";
 import { PackageSearch } from "lucide-react";
 import type { AdminOrderRow } from "@/app/types/order";
 import { OrderStatusBadge } from "./OrderStatusBadge";
 import { twoDecimals } from "@/lib/utils";
 
 export function OrderListTable({ orders }: { orders: AdminOrderRow[] }) {
-  const router = useRouter();
+  const { open, pendingHref } = useOpenPage();
 
   if (orders.length === 0) {
     return (
@@ -42,7 +42,8 @@ export function OrderListTable({ orders }: { orders: AdminOrderRow[] }) {
             {orders.map((order) => (
               <tr
                 key={order.id}
-                onClick={() => router.push(`/admin/orders/${order.id}`)}
+                onClick={() => open(`/admin/orders/${order.id}`)}
+                style={pendingHref === `/admin/orders/${order.id}` ? { opacity: 0.6, cursor: "wait" } : undefined}
                 className="hover:bg-white/60 transition-colors cursor-pointer"
               >
                 <td className="px-6 py-3">

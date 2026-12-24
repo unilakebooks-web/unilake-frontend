@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, XIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, Loader2, XIcon } from "lucide-react";
 import {
   Dialog,
   DialogClose,
@@ -188,7 +188,9 @@ export default function ComicQuickViewModal({
 }: ComicQuickViewModalProps) {
   const router = useRouter();
 
-  const personalise = () => router.push(comicHref(comic));
+  // The book page is built on the server, so the first click waits on it; show that straight away.
+  const [isOpening, startOpening] = useTransition();
+  const personalise = () => startOpening(() => router.push(comicHref(comic)));
   const buttonState = !pricing
     ? "opacity-50 cursor-not-allowed"
     : "hover:brightness-110 active:translate-y-[2px] active:border-b-[2px] cursor-pointer";
@@ -314,9 +316,10 @@ export default function ComicQuickViewModal({
               <button
                 type="button"
                 onClick={personalise}
-                disabled={!pricing}
+                disabled={!pricing || isOpening}
                 className={`hidden md:block mt-6 min-w-[220px] self-start ${PERSONALISE_BUTTON} ${buttonState}`}
               >
+                {isOpening && <Loader2 className="inline-block w-5 h-5 mr-2 animate-spin align-text-bottom" />}
                 Free Preview
               </button>
             </div>
@@ -330,9 +333,10 @@ export default function ComicQuickViewModal({
           <button
             type="button"
             onClick={personalise}
-            disabled={!pricing}
+            disabled={!pricing || isOpening}
             className={`w-full ${PERSONALISE_BUTTON} ${buttonState}`}
           >
+            {isOpening && <Loader2 className="inline-block w-5 h-5 mr-2 animate-spin align-text-bottom" />}
             Free Preview
           </button>
         </div>
