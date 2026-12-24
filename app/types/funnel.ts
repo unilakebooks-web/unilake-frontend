@@ -22,7 +22,9 @@ export interface FunnelRow extends FunnelCounts {
 }
 
 export interface FunnelStats {
-  range: StatsRange;
+  range: StatsRange | "custom";
+  from?: string;
+  to?: string;
   /** Only comics with a book started in the range. */
   comics: FunnelRow[];
 }

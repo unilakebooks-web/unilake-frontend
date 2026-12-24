@@ -13,6 +13,7 @@ import {
 import { useFunnelStats } from "@/hooks/useFunnelStats";
 import type { FunnelCounts, FunnelRow } from "@/app/types/funnel";
 import type { StatsRange } from "@/app/types/stats";
+import type { CustomRange } from "@/lib/statsRange";
 
 const ALL_BOOKS = "all";
 
@@ -35,9 +36,15 @@ const STEPS: { key: keyof FunnelCounts; label: string }[] = [
  * These are attempts, not visitors: the text under the table says so, because
  * the numbers are easy to read as people.
  */
-export function BooksFunnel({ range }: { range: StatsRange }) {
+export function BooksFunnel({
+  range,
+  custom,
+}: {
+  range: StatsRange;
+  custom?: CustomRange;
+}) {
   const [comicId, setComicId] = useState(ALL_BOOKS);
-  const { data, isLoading, error, refetch } = useFunnelStats(range);
+  const { data, isLoading, error, refetch } = useFunnelStats(range, custom);
 
   const comics = data?.comics ?? [];
   // A comic picked earlier may have no books in a shorter range.

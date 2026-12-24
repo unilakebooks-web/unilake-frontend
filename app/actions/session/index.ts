@@ -3,6 +3,7 @@ import { AppliedCoupon, CouponOffer } from "@/app/types/coupon";
 import {
   CreateSessionResponse,
   GenerateResponse,
+  PhotoChangeResponse,
   PhotoConfirmResponse,
   PhotoUploadUrlResponse,
   RegenerateResponse,
@@ -129,6 +130,23 @@ export async function sendToPrint(
   const { data } = await api.post<SendToPrintResponse>(
     `/api/user/sessions/${sessionId}/send-to-print`,
     { selections }
+  );
+  return data;
+}
+
+// Changing the photo of a paid book. Under /api/user like sendToPrint: the owner is checked on the server.
+export async function getPhotoChangeUploadUrl(sessionId: string, fileExtension: string): Promise<PhotoUploadUrlResponse> {
+  const { data } = await api.post<PhotoUploadUrlResponse>(
+    `/api/user/sessions/${sessionId}/photo-change/upload-url`,
+    { fileExtension }
+  );
+  return data;
+}
+
+export async function changePhoto(sessionId: string, key: string): Promise<PhotoChangeResponse> {
+  const { data } = await api.post<PhotoChangeResponse>(
+    `/api/user/sessions/${sessionId}/photo-change`,
+    { key }
   );
   return data;
 }

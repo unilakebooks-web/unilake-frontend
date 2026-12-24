@@ -178,7 +178,7 @@ export async function fetchOrderLabel(orderId: string): Promise<LabelResponse> {
  */
 export async function downloadBillOfSupply(
   orderId: string,
-  billNumber: string
+  fileName: string
 ): Promise<void> {
   const { data } = await api.get<Blob>(
     `/api/admin/orders/${orderId}/bill-of-supply`,
@@ -188,7 +188,7 @@ export async function downloadBillOfSupply(
   const url = URL.createObjectURL(data);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `${billNumber}.pdf`;
+  link.download = fileName;
   document.body.appendChild(link);
   link.click();
   link.remove();

@@ -5,6 +5,7 @@ import {
   fetchStatsTimeseries,
 } from "@/app/actions/stats";
 import type { StatsRange } from "@/app/types/stats";
+import type { CustomRange } from "@/lib/statsRange";
 
 // Admin overview. Three separate queries on purpose - see the actions file.
 //
@@ -17,17 +18,21 @@ import type { StatsRange } from "@/app/types/stats";
  * `range` is part of the query key, so flipping 30d → 7d → 30d serves the
  * second 30d from cache instead of refetching.
  */
-export function useStatsSummary(range: StatsRange) {
+export function useStatsSummary(range: StatsRange, custom?: CustomRange) {
   return useQuery({
-    queryKey: ["admin-stats-summary", range],
-    queryFn: () => fetchStatsSummary(range),
+    queryKey: custom
+      ? ["admin-stats-summary", "custom", custom.from, custom.to]
+      : ["admin-stats-summary", range],
+    queryFn: () => fetchStatsSummary(range, custom),
   });
 }
 
-export function useStatsTimeseries(range: StatsRange) {
+export function useStatsTimeseries(range: StatsRange, custom?: CustomRange) {
   return useQuery({
-    queryKey: ["admin-stats-timeseries", range],
-    queryFn: () => fetchStatsTimeseries(range),
+    queryKey: custom
+      ? ["admin-stats-timeseries", "custom", custom.from, custom.to]
+      : ["admin-stats-timeseries", range],
+    queryFn: () => fetchStatsTimeseries(range, custom),
   });
 }
 
