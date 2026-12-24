@@ -62,6 +62,17 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
   const router = useRouter();
   const pathname = usePathname();
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  // Kept open while the sign-out call runs, so the click shows it is working on a slow connection.
+  const [loggingOut, setLoggingOut] = useState(false);
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await logout();
+    } catch (e) {
+      console.error(e);
+      setLoggingOut(false);
+    }
+  };
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
@@ -245,13 +256,11 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
                   <div className="h-px bg-white/10 my-1 mx-2"></div>
                   
                   <button
-                    onClick={() => {
-                      setIsProfileOpen(false);
-                      logout();
-                    }}
+                    onClick={handleLogout}
+                    disabled={loggingOut}
                     className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-black/10 transition-colors text-white cursor-pointer"
                   >
-                    <LogOut size={16} />
+                    {loggingOut ? <Loader2 size={16} className="animate-spin" /> : <LogOut size={16} />}
                     <span className="font-medium flex-1">Logout</span>
                   </button>
                 </div>
@@ -453,10 +462,11 @@ export default function Header({ topOffset = 0, hideBulbForced = false, flatBack
                 </Link>
               )}
               <button 
-                onClick={() => { logout(); setIsMobileMenuOpen(false); }} 
+                onClick={handleLogout} 
+                disabled={loggingOut}
                 className="flex items-center gap-3.5 py-3 px-4 mt-2 text-white/85 hover:text-white hover:bg-black/10 rounded-xl transition-colors text-left w-full cursor-pointer"
               >
-                <LogOut size={18} strokeWidth={2.5} />
+                {loggingOut ? <Loader2 size={18} strokeWidth={2.5} className="animate-spin" /> : <LogOut size={18} strokeWidth={2.5} />}
                 <span className="font-medium text-sm">Logout</span>
               </button>
             </>

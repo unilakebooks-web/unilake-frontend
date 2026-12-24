@@ -7,7 +7,7 @@ import Footer from "@/components/home/Footer";
 import ComicDetailContent from "@/components/comic/ComicDetailContent";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
-import { MoveLeft } from "lucide-react";
+import { Loader2, MoveLeft } from "lucide-react";
 import { usePublicFaqs } from "@/hooks/usePublicContent";
 import ComicPageFaqSection from "@/components/comic/ComicPageFaqSection";
 import ExploreMoreBooks from "@/components/comic/ExploreMoreBooks";
@@ -24,7 +24,7 @@ export default function ComicPage({ params }: ComicPageProps) {
   // Unwrap params using React.use() for Next.js App Router
   const { slug } = use(params);
   
-  const { data: comic, isLoading, isError, error, refetch } = usePublicComic(slug);
+  const { data: comic, isLoading, isError, isFetching, error, refetch } = usePublicComic(slug);
   // Only a 404 means the book is gone; a busy or unreachable server must not say so.
   const notFound = !isError || (error as { status?: number } | null)?.status === 404;
   const { data: faqs } = usePublicFaqs("COMIC");
@@ -64,8 +64,10 @@ export default function ComicPage({ params }: ComicPageProps) {
               <button
                 type="button"
                 onClick={() => refetch()}
+                disabled={isFetching}
                 className="mb-4 px-6 py-3 bg-[#3F3C95] text-white font-bold rounded-full hover:brightness-110 transition-all shadow-sm"
               >
+                {isFetching && <Loader2 className="inline-block w-4 h-4 mr-2 animate-spin align-text-bottom" />}
                 Try again
               </button>
             )}
