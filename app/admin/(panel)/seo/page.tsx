@@ -6,6 +6,7 @@ import { PAGE_SEO_SLUGS } from "@/app/types/seo";
 import { getErrorMessage } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AlertCircle, RefreshCw } from "lucide-react";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 export default function SeoAdminPage() {
   const { data: pages = [], isLoading, isError, error, refetch } = usePageSeos();
@@ -40,13 +41,14 @@ export default function SeoAdminPage() {
           <p className="text-sm text-red-600 mb-5">
             {getErrorMessage(error, "Unknown error")}
           </p>
-          <button
-            onClick={() => refetch()}
+          <RetryButton
+            onRetry={() => refetch()}
             className="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm flex items-center gap-2 cursor-pointer"
+            icon={RefreshCw}
+            iconClassName="w-4 h-4"
           >
-            <RefreshCw className="w-4 h-4" />
             Try Again
-          </button>
+          </RetryButton>
         </div>
       ) : (
         <div className="space-y-6">

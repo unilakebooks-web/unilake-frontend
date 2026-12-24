@@ -18,6 +18,7 @@ import { FaqModal } from "@/components/admin/faq/FaqModal";
 import { FaqDeleteDialog } from "@/components/admin/faq/FaqDeleteDialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AlertCircle } from "lucide-react";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 export default function FaqsAdminPage() {
   const [activeTab, setActiveTab] = useState<FaqPlacement>("HOME");
@@ -260,12 +261,12 @@ export default function FaqsAdminPage() {
           <AlertCircle className="w-10 h-10 text-red-500 mb-3" />
           <h3 className="font-bold text-lg mb-1">Failed to load FAQs</h3>
           <p className="text-sm text-red-600 mb-5">Please try again.</p>
-          <button
-            onClick={() => refetch()}
+          <RetryButton
+            onRetry={() => refetch()}
             className="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm cursor-pointer"
           >
             Try Again
-          </button>
+          </RetryButton>
         </div>
       ) : (
         <FaqTable

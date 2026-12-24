@@ -26,6 +26,7 @@ import {
   type ReminderFormValues,
 } from "./emailConfig";
 import { Field, card, inputClass } from "./EmailField";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 export function RemindersPanel() {
   const settings = useReminderSettings();
@@ -52,12 +53,15 @@ export function RemindersPanel() {
         <p className="text-sm text-red-600 mb-5">
           {getErrorMessage(settings.error, "Unknown error")}
         </p>
-        <Button
-          onClick={() => settings.refetch()}
+        <RetryButton
+          ui
+          onRetry={() => settings.refetch()}
           className="rounded-xl bg-red-600 hover:bg-red-700 text-white"
+          icon={RefreshCw}
+          iconClassName="w-4 h-4 mr-2"
         >
-          <RefreshCw className="w-4 h-4 mr-2" /> Try again
-        </Button>
+          Try again
+        </RetryButton>
       </div>
     );
   }
@@ -129,13 +133,12 @@ export function RemindersPanel() {
         ) : status.isError ? (
           <p className="text-sm text-red-600 mt-1">
             Could not load today&apos;s use.{" "}
-            <button
-              type="button"
-              onClick={() => status.refetch()}
+            <RetryButton
+              onRetry={() => status.refetch()}
               className="underline"
             >
               Try again
-            </button>
+            </RetryButton>
           </p>
         ) : (
           <p className="text-sm text-neutral-500 mt-1">

@@ -6,6 +6,7 @@ import { useComic } from "@/hooks/useComics";
 import { ComicDetailHub } from "@/components/admin/comic/detail/ComicDetailHub";
 import { AlertCircle, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 export default function ComicDetailPage({ params }: { params: Promise<{ comicId: string }> }) {
   const router = useRouter();
@@ -53,12 +54,13 @@ export default function ComicDetailPage({ params }: { params: Promise<{ comicId:
               : (error as any)?.message || "A network error occurred."}
           </p>
           {!is404 && (
-            <Button
-              onClick={() => refetch()}
+            <RetryButton
+              ui
+              onRetry={() => refetch()}
               className="rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold shadow-sm px-8"
             >
               Try Again
-            </Button>
+            </RetryButton>
           )}
         </div>
       </div>

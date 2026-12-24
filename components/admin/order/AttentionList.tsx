@@ -15,6 +15,7 @@ import type {
 import { formatPrice, getErrorMessage } from "@/lib/utils";
 import { OrderStatusBadge } from "./OrderStatusBadge";
 import { RetryPdfButton } from "./RetryPdfButton";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 const CATEGORIES: Record<AttentionKey, { title: string; help: string }> = {
   paidNotStarted: {
@@ -150,9 +151,9 @@ export function AttentionList() {
     return (
       <div className="bg-red-50 border border-red-200 rounded-3xl p-8 text-center text-red-800">
         <p className="mb-4">{getErrorMessage(error, "Failed to load the orders.")}</p>
-        <Button onClick={() => refetch()} className="rounded-xl bg-red-600 hover:bg-red-700 text-white">
+        <RetryButton ui onRetry={() => refetch()} className="rounded-xl bg-red-600 hover:bg-red-700 text-white">
           Try Again
-        </Button>
+        </RetryButton>
       </div>
     );
   }

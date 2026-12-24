@@ -3,7 +3,6 @@
 import { Suspense, useCallback, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AlertCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAdminOrders } from "@/hooks/useOrders";
 import {
@@ -18,6 +17,7 @@ import { OrderPagination } from "@/components/admin/order/OrderPagination";
 import { useOrdersNeedingAttention } from "@/hooks/useOrders";
 import { AttentionList } from "@/components/admin/order/AttentionList";
 import Link from "next/link";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 const PAGE_SIZE = 20;
 
@@ -133,12 +133,13 @@ function OrdersPageContent() {
           <p className="text-sm text-red-600 mb-5">
             {(error as { message?: string })?.message || "Network error"}
           </p>
-          <Button
-            onClick={() => refetch()}
+          <RetryButton
+            ui
+            onRetry={() => refetch()}
             className="rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold"
           >
             Try Again
-          </Button>
+          </RetryButton>
         </div>
       ) : data ? (
         <>

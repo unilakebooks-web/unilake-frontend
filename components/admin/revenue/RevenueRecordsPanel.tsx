@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
 import { OrderPagination } from "@/components/admin/order/OrderPagination";
 import { useRevenueRecords } from "@/hooks/useRevenueRecords";
 import { getErrorMessage } from "@/lib/utils";
@@ -11,6 +10,7 @@ import type { StatsRange } from "@/app/types/stats";
 import type { CustomRange } from "@/lib/statsRange";
 import { RecordTotals } from "./RecordTotals";
 import { BookRefundsTable, BookRevenueTable, PreviewTable } from "./RecordTables";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 const EMPTY_TEXT: Record<RevenueRecordKind, string> = {
   "book-revenue": "No paid book orders in this period.",
@@ -63,9 +63,9 @@ export function RevenueRecordsPanel({
       <div className="flex flex-col items-center text-center py-8">
         <p className="font-bold text-red-800 mb-1">Couldn&apos;t load this</p>
         <p className="text-sm text-red-600 mb-4 max-w-sm">{getErrorMessage(error, "Network error")}</p>
-        <Button onClick={() => refetch()} className="rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold">
+        <RetryButton ui onRetry={() => refetch()} className="rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold">
           Try Again
-        </Button>
+        </RetryButton>
       </div>
     );
   }

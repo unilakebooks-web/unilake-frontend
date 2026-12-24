@@ -2,7 +2,6 @@
 
 import { useCallback, useState } from "react";
 import { AlertCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/app/hooks/useAuth";
 import { useAdminUsers } from "@/hooks/useAdminUsers";
@@ -12,6 +11,7 @@ import { UserListFilters } from "@/components/admin/user/UserListFilters";
 import { UserListTable } from "@/components/admin/user/UserListTable";
 import { RoleChangeDialog } from "@/components/admin/user/RoleChangeDialog";
 import { OrderPagination } from "@/components/admin/order/OrderPagination";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 const PAGE_SIZE = 20;
 
@@ -74,12 +74,13 @@ export default function UsersPage() {
           <p className="text-sm text-red-600 mb-5">
             {(error as { message?: string })?.message || "Network error"}
           </p>
-          <Button
-            onClick={() => refetch()}
+          <RetryButton
+            ui
+            onRetry={() => refetch()}
             className="rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold"
           >
             Try Again
-          </Button>
+          </RetryButton>
         </div>
       ) : data ? (
         <>

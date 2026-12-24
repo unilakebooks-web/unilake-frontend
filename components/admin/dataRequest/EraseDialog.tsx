@@ -18,6 +18,7 @@ import {
 import { useErasurePreview, useRunDataRequest } from "@/hooks/useDataRequests";
 import { formatAdminDateTime, getErrorMessage } from "@/lib/utils";
 import type { DataRequest, ErasureBlocker, ErasurePreview } from "@/app/types/dataRequest";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 const CHANGE_LABELS: [keyof ErasurePreview["changes"], string][] = [
   ["account", "Account to empty"],
@@ -139,9 +140,9 @@ export function EraseDialog({
           ) : preview.error && !preview.data ? (
             <div role="alert" className="rounded-xl bg-red-50 border border-red-200 p-3 text-red-700 space-y-2">
               <p className="break-words">{getErrorMessage(preview.error, "Failed to load the preview")}</p>
-              <Button size="sm" variant="outline" onClick={() => preview.refetch()}>
+              <RetryButton ui size="sm" variant="outline" onRetry={() => preview.refetch()}>
                 Try again
-              </Button>
+              </RetryButton>
             </div>
           ) : preview.data ? (
             <>

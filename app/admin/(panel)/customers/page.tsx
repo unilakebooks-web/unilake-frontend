@@ -3,7 +3,6 @@
 import { useCallback, useState } from "react";
 import { AlertCircle } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAdminCustomers } from "@/hooks/useAdminCustomers";
 import { downloadCustomersCsv } from "@/app/actions/customer";
@@ -12,6 +11,7 @@ import { CustomerListPageHeader } from "@/components/admin/customer/CustomerList
 import { CustomerListFilters } from "@/components/admin/customer/CustomerListFilters";
 import { CustomerListTable } from "@/components/admin/customer/CustomerListTable";
 import { OrderPagination } from "@/components/admin/order/OrderPagination";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 const PAGE_SIZE = 20;
 
@@ -88,12 +88,13 @@ export default function CustomersPage() {
           <p className="text-sm text-red-600 mb-5">
             {(error as { message?: string })?.message || "Network error"}
           </p>
-          <Button
-            onClick={() => refetch()}
+          <RetryButton
+            ui
+            onRetry={() => refetch()}
             className="rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold"
           >
             Try Again
-          </Button>
+          </RetryButton>
         </div>
       ) : data ? (
         <>

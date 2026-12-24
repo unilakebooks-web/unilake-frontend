@@ -1,6 +1,7 @@
 import { AlertCircle } from "lucide-react";
 import { useAuth } from "@/app/hooks/useAuth";
 import { getErrorCode, getErrorMessage } from "@/lib/utils";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 interface MyDataErrorProps {
   error: unknown;
@@ -33,13 +34,12 @@ export function MyDataError({ error, fallback, onRetry }: MyDataErrorProps) {
         </button>
       ) : (
         onRetry && (
-          <button
-            type="button"
-            onClick={onRetry}
+          <RetryButton
+            onRetry={onRetry}
             className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl cursor-pointer"
           >
             Try Again
-          </button>
+          </RetryButton>
         )
       )}
     </div>

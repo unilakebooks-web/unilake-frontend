@@ -21,6 +21,7 @@ import { comicHref } from "@/lib/comicUrl";
 import ParentReviews from "@/components/reviews/ParentReviews";
 import { retryWhileBusy } from "@/app/lib/pollBackoff";
 import { getErrorMessage } from "@/lib/utils";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 function PreviewErrorState({
   title,
@@ -40,12 +41,12 @@ function PreviewErrorState({
       <h2 className="text-2xl font-bold text-[#3F3C95] mb-4">{title}</h2>
       <p className="text-gray-600 mb-8">{message}</p>
       {note && <p className="text-sm text-gray-500 mb-8 -mt-4">{note}</p>}
-      <button
-        onClick={onAction}
+      <RetryButton
+        onRetry={onAction}
         className="px-8 py-3 bg-[#3F3C95] text-white rounded-full font-medium hover:bg-[#3F3C95]/90 transition-colors"
       >
         {actionLabel}
-      </button>
+      </RetryButton>
     </div>
   );
 }
