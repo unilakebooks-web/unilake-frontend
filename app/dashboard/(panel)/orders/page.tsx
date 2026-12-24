@@ -6,15 +6,20 @@ import { useUserOrders } from "@/hooks/useOrders";
 import { OrderPageHeader } from "@/components/dashboard/order/OrderPageHeader";
 import { OrderList } from "@/components/dashboard/order/OrderList";
 import { PaidPreviewList } from "@/components/dashboard/order/PaidPreviewList";
+import { FreePreviewList } from "@/components/dashboard/order/FreePreviewList";
+import { useUserFreePreviews } from "@/hooks/useOrders";
 
 export default function OrdersPage() {
   const { data: orders, isLoading, error, refetch } = useUserOrders();
+  const { data: freePreviews } = useUserFreePreviews();
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto py-2 font-poppins">
       <OrderPageHeader count={orders?.length} />
 
       <PaidPreviewList />
+
+      <FreePreviewList />
 
       {isLoading ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -49,7 +54,7 @@ export default function OrdersPage() {
             Try Again
           </button>
         </div>
-      ) : (
+      ) : orders?.length === 0 && freePreviews?.length ? null : (
         <OrderList orders={orders || []} />
       )}
     </div>
