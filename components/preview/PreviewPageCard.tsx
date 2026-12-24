@@ -59,6 +59,8 @@ interface PreviewPageCardProps {
   canRegenerate?: boolean;
   /** A failed page of a paid preview that can be tried again before the book is bought. */
   canRetryExtraPage?: boolean;
+  /** After a photo change: the extra tries it gave this page minus the hidden variants of the earlier photo. */
+  triesAdjustment?: number;
 }
 
 /** Variant caps - must match MAX_VARIANTS_BEFORE/AFTER_PAYMENT in the backend's config/generation.ts. */
@@ -77,6 +79,7 @@ export default function PreviewPageCard({
   readOnly = false,
   canRegenerate = true,
   canRetryExtraPage = false,
+  triesAdjustment = 0,
 }: PreviewPageCardProps) {
   // Every variant is navigable, including ones still generating: a pending variant is
   // exactly what the user wants to see the status of after hitting regenerate.
@@ -111,7 +114,7 @@ export default function PreviewPageCard({
   const isLocked = isPaid ? false : !page.isPreviewPage && !page.isPaidPreview;
 
   const maxRegenerations = isPaid ? MAX_VARIANTS_AFTER_PAYMENT : MAX_VARIANTS_BEFORE_PAYMENT;
-  const triesLeft = maxRegenerations - variants.length;
+  const triesLeft = maxRegenerations - variants.length + triesAdjustment;
 
   const regenerateAllowed = canRegenerate && !readOnly;
   const showNavigation = !isLocked && !readOnly;

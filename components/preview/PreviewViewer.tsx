@@ -517,6 +517,7 @@ export default function PreviewViewer({
                 canRetryExtraPage={
                   !adminView && !isPaid && !page.isPreviewPage && !!snapshot.paidPreview?.canRetry
                 }
+                triesAdjustment={(snapshot.photoChanges?.extraTries ?? 0) - (page.earlierPhotoVariants ?? 0)}
               />
               <ChevronDown size={32} className="text-gray-300 mt-4" />
             </div>

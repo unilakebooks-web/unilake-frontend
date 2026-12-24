@@ -54,6 +54,8 @@ export interface SessionPage {
   /** Unlocked by the paid preview. Optional: an older backend sends none. */
   isPaidPreview?: boolean;
   hasFace: boolean;
+  /** Variants of this page made from an earlier photo (hidden, but they still count as tries). Optional: an older backend sends none. */
+  earlierPhotoVariants?: number;
   /**
    * The admin's uploaded page artwork - blank speech bubbles, no face swap.
    * Rendered blurred behind the paywall on locked pages. Null until the admin
@@ -135,7 +137,7 @@ export interface SessionSnapshot {
    * The photo changes a paid book has used, and the most it may use. Optional: an older backend sends none.
    * ⚠️ From the backend's session.service.ts.
    */
-  photoChanges?: { used: number; max: number };
+  photoChanges?: { used: number; max: number; extraTries?: number };
 }
 
 export interface CreateSessionResponse {
