@@ -28,7 +28,7 @@ const DEFAULT_PAGE: SitePage = {
     "<p>Delivery charges are included in the price of the book.</p>",
     "<h2>How long it takes</h2>",
     "<p>Each book is made for your child. We print and ship it after you click Send to Print.</p>",
-    "<p>Usually, it takes about 2 business days for the book to be printed and another 4 to 7 business days to be delivered, depending on your location.</p>",
+    "<p>Usually, your book reaches you in about 7 to 8 working days from the day you send it to print. This includes printing and delivery, and depends a little on your location.</p>",
     "<p>Delivery times are estimates and may vary because of courier delays, holidays, weather or other events outside our control.</p>",
     "<h2>Courier and tracking</h2>",
     "<p>Orders are shipped through Shiprocket and its courier partners. You will receive tracking details by SMS and email once your book is shipped, and you can also follow your order in your account dashboard.</p>",
