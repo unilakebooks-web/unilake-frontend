@@ -10,6 +10,7 @@ import { VideoSeekBar } from "@/components/shared/VideoSeekBar";
 import { useVideoPlayback } from "@/hooks/useVideoPlayback";
 import { useNearViewport } from "@/hooks/useNearViewport";
 import { playOrFallBackToMuted } from "@/lib/videoPlay";
+import { shapeOf, type Shape } from "@/components/reviews/ReviewVideo";
 
 const ITEMS_PER_PAGE = 3;
 
@@ -205,6 +206,14 @@ export default function HappyCustomers({ reviews }: HappyCustomersProps) {
   );
 }
 
+// The card is as tall as a phone video by default, which is how most reviews are filmed. A square or wide
+// video gets a card of its own shape once its file header has told what it is, instead of being cropped.
+const CARD_SHAPES: Record<Shape, string> = {
+  vertical: "max-w-[250px] aspect-[9/16]",
+  square: "max-w-[250px] aspect-square",
+  horizontal: "max-w-[320px] aspect-video",
+};
+
 function VideoCard({
   review,
   isPlaying,
@@ -225,9 +234,21 @@ function VideoCard({
   onSoundRefused: () => void;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [shape, setShape] = useState<Shape>("vertical");
 
   useVideoPlayback(videoRef, review.videoUrl);
   const isNear = useNearViewport(videoRef);
+
+  const readShape = () => {
+    const found = videoRef.current ? shapeOf(videoRef.current) : null;
+    if (found) setShape(found);
+  };
+
+  useEffect(() => {
+    // The header may already have arrived before this page was hydrated, and then no event follows.
+    const video = videoRef.current;
+    if (video && video.readyState >= 1) readShape();
+  }, [review.videoUrl]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -245,19 +266,18 @@ function VideoCard({
   }, [isPlaying]);
 
   return (
-    <div className="flex justify-center">
+    <div className="flex items-center justify-center">
       {/* The look of the How It Works video (rounded video, purple shape offset behind it), with a
           smaller corner radius to suit the smaller card. */}
       <div
-        className="
+        className={`
           relative
           w-full
-          max-w-[250px]
-          aspect-[9/16]
+          ${CARD_SHAPES[shape]}
           transition-transform
           duration-300
           hover:scale-[1.03]
-        "
+        `}
       >
         {/* Purple offset shadow */}
         <div className="absolute top-4 left-4 w-full h-full bg-[#914B8C] rounded-[24px] z-0" />
@@ -274,6 +294,7 @@ function VideoCard({
             playsInline
             preload={isNear ? "metadata" : "none"}
             className="w-full h-full object-cover"
+            onLoadedMetadata={readShape}
             onPause={onPaused}
             onEnded={onPaused}
             // A new file is loading: the browser pauses the old one without a pause event.
