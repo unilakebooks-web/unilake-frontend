@@ -28,6 +28,7 @@ import type {
   ComicDetail,
   ComicFactPlacement,
 } from "@/app/types/comic";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 interface ComicFactsManagerProps {
   comic: ComicDetail;
@@ -197,13 +198,14 @@ export function ComicFactsManager({ comic }: ComicFactsManagerProps) {
           <AlertCircle className="w-10 h-10 text-red-500 mb-3" />
           <h3 className="font-bold text-lg mb-1">Failed to load facts</h3>
           <p className="text-sm text-red-600 mb-5">{errorMessage(error)}</p>
-          <button
-            onClick={() => refetch()}
+          <RetryButton
+            onRetry={() => refetch()}
             className="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm flex items-center gap-2"
+            icon={RefreshCw}
+            iconClassName="w-4 h-4"
           >
-            <RefreshCw className="w-4 h-4" />
             Try Again
-          </button>
+          </RetryButton>
         </div>
       ) : visibleFacts.length === 0 ? (
         <div className="border-2 border-dashed border-neutral-200 rounded-2xl p-10 text-center">

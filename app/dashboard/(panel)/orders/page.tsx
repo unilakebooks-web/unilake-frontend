@@ -8,6 +8,7 @@ import { OrderList } from "@/components/dashboard/order/OrderList";
 import { PaidPreviewList } from "@/components/dashboard/order/PaidPreviewList";
 import { FreePreviewList } from "@/components/dashboard/order/FreePreviewList";
 import { useUserFreePreviews } from "@/hooks/useOrders";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 export default function OrdersPage() {
   const { data: orders, isLoading, error, refetch } = useUserOrders();
@@ -47,12 +48,12 @@ export default function OrdersPage() {
           <p className="text-sm text-red-600 mb-5">
             {(error as { message?: string })?.message || "Network error"}
           </p>
-          <button
-            onClick={() => refetch()}
+          <RetryButton
+            onRetry={() => refetch()}
             className="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm cursor-pointer"
           >
             Try Again
-          </button>
+          </RetryButton>
         </div>
       ) : orders?.length === 0 && freePreviews?.length ? null : (
         <OrderList orders={orders || []} />

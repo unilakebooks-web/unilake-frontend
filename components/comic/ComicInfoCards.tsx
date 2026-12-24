@@ -27,7 +27,7 @@ export default function ComicInfoCards() {
     },
     {
       id: 4,
-      text: "Ships in 7-8 business days",
+      text: "Delivered in 7-8 working days",
       icon: <Truck className="w-4 h-4 text-white" strokeWidth={2.5} />,
       iconBg: "bg-[#3F3C95]",
       border: "border-[#3F3C95]",

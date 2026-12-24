@@ -16,6 +16,7 @@ import { GoogleReviewDeleteDialog } from "@/components/admin/googleReview/Google
 import { SaveOrderButton } from "@/components/admin/announcement/SaveOrderButton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getErrorMessage } from "@/lib/utils";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 export default function GoogleReviewsAdminPage() {
   const [modalOpen, setModalOpen] = useState(false);
@@ -173,13 +174,14 @@ export default function GoogleReviewsAdminPage() {
           <p className="text-sm text-red-600 mb-5">
             {getErrorMessage(error, "Unknown error")}
           </p>
-          <button
-            onClick={() => refetch()}
+          <RetryButton
+            onRetry={() => refetch()}
             className="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm flex items-center gap-2 cursor-pointer"
+            icon={RefreshCw}
+            iconClassName="w-4 h-4"
           >
-            <RefreshCw className="w-4 h-4" />
             Try Again
-          </button>
+          </RetryButton>
         </div>
       ) : (
         <GoogleReviewTable

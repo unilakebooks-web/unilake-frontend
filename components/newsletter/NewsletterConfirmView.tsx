@@ -6,6 +6,7 @@ import { Loader2 } from "lucide-react";
 import { confirmNewsletter, fetchNewsletterConfirmInfo } from "@/app/actions/email";
 import { Button } from "@/components/ui/button";
 import { getErrorMessage } from "@/lib/utils";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 const GENERIC_ERROR = "Something went wrong. Please try again.";
 
@@ -138,13 +139,14 @@ export default function NewsletterConfirmView({ token }: { token: string }) {
               Something went wrong
             </h1>
             <p className="text-sm text-red-600 mt-3">{view.message}</p>
-            <Button
+            <RetryButton
+              ui
               variant="outline"
-              onClick={() => window.location.reload()}
+              onRetry={() => window.location.reload()}
               className="mt-4 rounded-xl"
             >
               Try again
-            </Button>
+            </RetryButton>
           </>
         )}
         <Link

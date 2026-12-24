@@ -16,6 +16,7 @@ import { TeamMemberModal } from "@/components/admin/teamMember/TeamMemberModal";
 import { TeamMemberDeleteDialog } from "@/components/admin/teamMember/TeamMemberDeleteDialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AlertCircle, RefreshCw } from "lucide-react";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 export default function TeamMembersPage() {
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
@@ -151,13 +152,14 @@ export default function TeamMembersPage() {
           <AlertCircle className="w-10 h-10 text-red-500 mb-3" />
           <h3 className="font-bold text-lg mb-1">Failed to load Team Members</h3>
           <p className="text-sm text-red-600 mb-5">{error?.message || "Unknown error"}</p>
-          <button
-            onClick={() => refetch()}
+          <RetryButton
+            onRetry={() => refetch()}
             className="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm flex items-center gap-2 cursor-pointer"
+            icon={RefreshCw}
+            iconClassName="w-4 h-4"
           >
-            <RefreshCw className="w-4 h-4" />
             Try Again
-          </button>
+          </RetryButton>
         </div>
       ) : (
         <TeamMemberTable

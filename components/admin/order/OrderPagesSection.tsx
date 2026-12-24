@@ -24,6 +24,7 @@ import type {
   RegenerateOrderPagesResult,
 } from "@/app/types/order";
 import { RegeneratePagesDialog } from "./RegeneratePagesDialog";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 // The section shows what the server sends and holds no thresholds of its own: whether a
 // page can be restarted, whether it needs "Restart anyway" and until when are all decided
@@ -391,16 +392,15 @@ function PagesBody({ order }: { order: AdminOrderDetail }) {
         >
           <TriangleAlert className="w-4 h-4 shrink-0 text-amber-600" />
           <p>Could not refresh the pages, so this list may be out of date.</p>
-          <button
-            type="button"
-            onClick={() => {
+          <RetryButton
+            onRetry={() => {
               watchAgain();
-              refetch();
+              return refetch();
             }}
             className="font-semibold underline"
           >
             Try again
-          </button>
+          </RetryButton>
         </div>
       )}
 

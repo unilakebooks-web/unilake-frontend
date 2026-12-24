@@ -58,6 +58,7 @@ import {
   useUpdateBroadcast,
 } from "@/hooks/useEmails";
 import type { BroadcastStatus } from "@/app/types/email";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 const MIN_AHEAD_MS = 10 * 60 * 1000;
 const MAX_AHEAD_MS = 30 * 24 * 60 * 60 * 1000;
@@ -148,9 +149,9 @@ export function CampaignEditor({
           {emailErrorMessage(detail.error, "Failed to load this broadcast")}
         </p>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={() => detail.refetch()} className="rounded-xl">
+          <RetryButton ui variant="outline" onRetry={() => detail.refetch()} className="rounded-xl">
             Try again
-          </Button>
+          </RetryButton>
           <Button variant="ghost" onClick={onClose} className="rounded-xl">
             Back to list
           </Button>

@@ -8,6 +8,7 @@ import { OrderDetailCards } from "@/components/dashboard/order/OrderDetailCards"
 import { OrderTrackingTimeline } from "@/components/dashboard/order/OrderTrackingTimeline";
 import { getOrderDeletion } from "@/components/dashboard/order/OrderDeletedNote";
 import { orderCancelledMessage } from "@/lib/orderCancelled";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 function BackLink() {
   return (
@@ -82,12 +83,12 @@ export default function OrderDetailPage({
                   "We couldn't load this order just now."}
           </p>
           {!isForbidden && !isNotFound && (
-            <button
-              onClick={() => refetch()}
+            <RetryButton
+              onRetry={() => refetch()}
               className="px-6 py-3 bg-[#914A8C] hover:bg-[#7a3e75] text-white font-bold rounded-xl transition-colors shadow-sm cursor-pointer"
             >
               Try Again
-            </button>
+            </RetryButton>
           )}
         </div>
       </div>

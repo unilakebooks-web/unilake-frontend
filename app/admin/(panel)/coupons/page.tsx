@@ -25,6 +25,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/utils";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 const PAGE_SIZE = 20;
 
@@ -175,12 +176,12 @@ export default function CouponsPage() {
           <AlertCircle className="w-10 h-10 text-red-500 mb-3" />
           <h3 className="font-bold text-lg mb-1">Failed to load Coupons</h3>
           <p className="text-sm text-red-600 mb-5">{getErrorMessage(error, "Network error")}</p>
-          <button
-            onClick={() => refetch()}
+          <RetryButton
+            onRetry={() => refetch()}
             className="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm cursor-pointer"
           >
             Try Again
-          </button>
+          </RetryButton>
         </div>
       ) : (
         <>

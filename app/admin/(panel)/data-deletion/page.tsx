@@ -1,13 +1,13 @@
 "use client";
 
 import { AlertCircle, RefreshCw } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getErrorMessage } from "@/lib/utils";
 import { useDataDeletion } from "@/hooks/useDataDeletion";
 import { CanaryCard } from "@/components/admin/dataDeletion/CanaryCard";
 import { GroupCard } from "@/components/admin/dataDeletion/GroupCard";
 import { card } from "@/components/admin/emails/EmailField";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 export default function DataDeletionAdminPage() {
   const overview = useDataDeletion();
@@ -31,9 +31,9 @@ export default function DataDeletionAdminPage() {
           <span>
             Could not refresh just now ({getErrorMessage(overview.error, "Unknown error")}). The figures below may be out of date.
           </span>
-          <Button size="sm" variant="outline" onClick={() => overview.refetch()}>
+          <RetryButton ui size="sm" variant="outline" onRetry={() => overview.refetch()}>
             Try again
-          </Button>
+          </RetryButton>
         </div>
       ) : null}
 
@@ -46,12 +46,15 @@ export default function DataDeletionAdminPage() {
           <p className="text-sm text-red-600 mb-5">
             {getErrorMessage(overview.error, "Unknown error")}
           </p>
-          <Button
-            onClick={() => overview.refetch()}
+          <RetryButton
+            ui
+            onRetry={() => overview.refetch()}
             className="rounded-xl bg-red-600 hover:bg-red-700 text-white"
+            icon={RefreshCw}
+            iconClassName="w-4 h-4 mr-2"
           >
-            <RefreshCw className="w-4 h-4 mr-2" /> Try again
-          </Button>
+            Try again
+          </RetryButton>
         </div>
       ) : overview.isLoading || !overview.data ? (
         <div className="space-y-4">

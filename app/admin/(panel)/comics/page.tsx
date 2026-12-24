@@ -4,7 +4,6 @@ import { useState, useMemo } from "react";
 import { useComics } from "@/hooks/useComics";
 import { ComicListItem } from "@/app/types/comic";
 import { AlertCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { ComicListPageHeader } from "@/components/admin/comic/ComicListPageHeader";
@@ -13,6 +12,7 @@ import { ComicListTable } from "@/components/admin/comic/ComicListTable";
 import { ComicPagination } from "@/components/admin/comic/ComicPagination";
 import { ComicDeleteDialog } from "@/components/admin/comic/ComicDeleteDialog";
 import type { ComicTagFilters } from "@/lib/comicTags";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 const PAGE_SIZE = 10;
 
@@ -64,12 +64,13 @@ export default function ComicsPage() {
           <AlertCircle className="w-10 h-10 text-red-500 mb-3" />
           <h3 className="font-bold text-lg mb-1">Failed to load Comics</h3>
           <p className="text-sm text-red-600 mb-5">{(error as any)?.message || "Network error"}</p>
-          <Button
-            onClick={() => refetch()}
+          <RetryButton
+            ui
+            onRetry={() => refetch()}
             className="rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold"
           >
             Try Again
-          </Button>
+          </RetryButton>
         </div>
       ) : (
         <>

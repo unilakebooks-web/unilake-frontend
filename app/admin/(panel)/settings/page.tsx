@@ -6,6 +6,7 @@ import { StoreStatusToggle } from "@/components/admin/setting/StoreStatusToggle"
 import { BuyOptionsEditor } from "@/components/admin/setting/BuyOptionsEditor";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AlertCircle, RefreshCw } from "lucide-react";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 export default function SettingsAdminPage() {
   const { data: setting, isLoading, isError, error, refetch } = useSiteSetting();
@@ -40,13 +41,14 @@ export default function SettingsAdminPage() {
           <p className="text-sm text-red-600 mb-5">
             {error?.message || "Unknown error"}
           </p>
-          <button
-            onClick={() => refetch()}
+          <RetryButton
+            onRetry={() => refetch()}
             className="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm flex items-center gap-2 cursor-pointer"
+            icon={RefreshCw}
+            iconClassName="w-4 h-4"
           >
-            <RefreshCw className="w-4 h-4" />
             Try Again
-          </button>
+          </RetryButton>
         </div>
       ) : (
         /* `setting` is null until the first save - an empty form, not an error.
