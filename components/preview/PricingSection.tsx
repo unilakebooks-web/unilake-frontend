@@ -6,8 +6,10 @@ import Image from "next/image";
 import softcoverPicture from "@/public/assets/home_page/new_softcover.png";
 import hardcoverPicture from "@/public/assets/home_page/hardcover.jpeg";
 
-import { Check, Loader2 } from "lucide-react";
+import { Check, Eye, Loader2 } from "lucide-react";
 import { formatPrice, resolveMrp } from "@/lib/utils";
+import { usePublicBuyOptions } from "@/hooks/useBuyOptions";
+import { BUY_OPTION_DEFAULTS, resolveBuyOption, type ResolvedBuyOption } from "@/lib/buyOptions";
 import type { CoverFormat } from "@/hooks/useCheckoutFlow";
 import type { PreviewCredit } from "@/app/types/paidPreview";
 import { applyPreviewCredit, PAID_PREVIEW_CURRENCY } from "@/lib/paidPreview";
@@ -70,6 +72,7 @@ const SIZES = {
     picture: "w-[104px] rounded-lg",
     right: "gap-1.5",
     name: "text-lg tracking-wide",
+    blurb: "text-[11px] text-gray-600 text-center leading-tight break-words",
     mrp: "text-sm mb-1",
     price: "text-2xl",
     choose: "text-xs",
@@ -101,6 +104,59 @@ interface PricingSectionProps {
   locked?: boolean;
   /** A preview fee already paid, taken off whichever cover is bought. */
   previewCredit?: PreviewCredit | null;
+  /**
+   * The paid preview as a third card, when there is one to offer. Its button leads into the paid preview
+   * flow on the page behind this window; nothing is paid or priced here.
+   */
+  preview?: PreviewCardOffer | null;
+}
+
+export interface PreviewCardOffer {
+  /** The button, from the paid preview settings. */
+  label: string;
+  onSelect: () => void;
+  /** The fee, for a preview that can be bought. Absent when the fee was already paid for another photo. */
+  fee?: string;
+  /** The paid preview settings' own heading and description: what the card says until the admin writes its own. */
+  heading?: string;
+  description?: string;
+}
+
+/**
+ * The third option: see more of the book first. A card in the style of the covers, with its own button that
+ * does what the "see more" button on the page does (it scrolls to the paid preview). The fee is only shown
+ * here, never charged: the payment is the existing one.
+ */
+function PreviewCard({ offer, content }: { offer: PreviewCardOffer; content: ResolvedBuyOption }) {
+  return (
+    <div className="mt-5 w-full max-w-[400px] rounded-[18px] border border-black bg-white px-3 py-3 text-black">
+      <div className="grid grid-cols-[auto_1fr] items-center gap-3">
+        <div className="relative aspect-[2/1] w-[104px] overflow-hidden rounded-lg border border-black/70 bg-[#914BBC]/10">
+          {content.imageUrl ? (
+            <Image src={content.imageUrl} alt={content.title} fill unoptimized sizes="104px" className="object-cover" />
+          ) : (
+            <span className="absolute inset-0 flex items-center justify-center text-[#914BBC]">
+              <Eye size={32} aria-hidden="true" />
+            </span>
+          )}
+        </div>
+        <div className="flex min-w-0 flex-col items-center gap-1.5 text-center">
+          <span className="text-lg font-bold leading-tight break-words">{content.title}</span>
+          <span className="text-[11px] text-gray-600 leading-tight break-words whitespace-pre-line">{content.text}</span>
+          <span className="text-2xl font-bold leading-none whitespace-nowrap">
+            {offer.fee ? formatPrice(offer.fee, PAID_PREVIEW_CURRENCY) : "Already paid"}
+          </span>
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={offer.onSelect}
+        className={`${poppins.className} mt-3 flex w-full items-center justify-center rounded-full border-2 border-[#1e1c4a] bg-[#FFD54A] px-4 py-2 text-sm font-extrabold text-[#3F3C95] hover:brightness-105`}
+      >
+        {offer.label}
+      </button>
+    </div>
+  );
 }
 
 export default function PricingSection({
@@ -113,9 +169,11 @@ export default function PricingSection({
   onCheckout,
   locked = false,
   previewCredit,
+  preview,
 }: PricingSectionProps) {
   const { isLoaded, softcoverRule, hardcoverRule, currencyCode } =
     useCoverPricing(comicId);
+  const { data: savedCards } = usePublicBuyOptions();
 
   if (!isLoaded) return null;
 
@@ -163,6 +221,8 @@ export default function PricingSection({
    */
   const renderOption = (format: CoverFormat, rule: typeof softcoverRule) => {
     const option = COVER_OPTIONS[format];
+    // The admin's picture and wording when saved, else the built-in ones.
+    const content = resolveBuyOption(savedCards, format, { title: option.name, text: option.tagline });
     const isSelected = selectedFormat === format;
     const isDisabled = !rule;
 
@@ -189,29 +249,31 @@ export default function PricingSection({
           </span>
         )}
 
-        {/* Left: tagline over the close-up picture. */}
+        {/* Left: the close-up picture. */}
         <div className="flex flex-col items-center">
-          <span className={`${s.tagline} leading-tight`}>{option.tagline}</span>
           <div className={`${s.picture} relative aspect-[2/1] border border-black/70 overflow-hidden bg-white`}>
             <Image
-              src={option.src}
-              alt={`${option.name} book`}
+              src={content.imageUrl ?? option.src}
+              alt={`${content.title} book`}
+              // The admin's picture is already reduced to a web size on upload and its host is not a fixed one.
+              unoptimized={!!content.imageUrl}
               fill
               // The box is 104px wide at most; this lets the optimizer serve a
               // sharp 2x copy.
               sizes="104px"
               // Blurred copy until the picture arrives, so the box is never blank;
               // eager so the request is not held back by the lazy-loading check.
-              placeholder="blur"
+              placeholder={content.imageUrl ? "empty" : "blur"}
               loading="eager"
               className="object-cover"
             />
           </div>
         </div>
 
-        {/* Right: name over price. */}
+        {/* Right: name, a short line about it, then price. */}
         <div className={`${s.right} flex flex-col items-center min-w-0`}>
-          <span className={`${s.name} font-bold leading-none`}>{option.name}</span>
+          <span className={`${s.name} font-bold leading-none break-words`}>{content.title}</span>
+          <span className={s.blurb}>{content.text}</span>
           {renderPrice(rule, format)}
         </div>
       </button>
@@ -307,6 +369,16 @@ export default function PricingSection({
           "CONTINUE TO CHECKOUT"
         )}
       </button>
+
+      {preview && (
+        <PreviewCard
+          offer={preview}
+          content={resolveBuyOption(savedCards, "PAID_PREVIEW", {
+            title: preview.heading || BUY_OPTION_DEFAULTS.PAID_PREVIEW.title,
+            text: preview.description || BUY_OPTION_DEFAULTS.PAID_PREVIEW.text,
+          })}
+        />
+      )}
 
       {/* No LoginModal here. Both Buy buttons open this section, and one modal
           per copy would mount two dialogs for a single login. PreviewViewer renders exactly one, driven by the shared

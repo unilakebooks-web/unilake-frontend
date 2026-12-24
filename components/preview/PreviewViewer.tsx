@@ -121,7 +121,12 @@ export default function PreviewViewer({
   const previewLabel = offered ? previewSettings?.buttonLabel : move ? MOVE_PREVIEW_LINK : null;
   const previewOffer =
     previewLabel && !isPaid && !adminView
-      ? { label: previewLabel, onSelect: () => scrollToId(PAID_PREVIEW_CARD_ID) }
+      ? {
+          label: previewLabel,
+          onSelect: () => scrollToId(PAID_PREVIEW_CARD_ID),
+          // The card in the Buy window: only a new purchase shows the fee.
+          ...(offered && { fee: previewSettings?.fee, heading: previewSettings?.heading, description: previewSettings?.description }),
+        }
       : null;
 
   // Only the pages the user has deliberately navigated. Everything else falls
