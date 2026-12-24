@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { chauPhilomeneOne, hankenGrotesk } from "@/app/fonts";
 import { useRotatingFact } from "@/hooks/useRotatingFact";
+import PreloaderReviews from "@/components/comic/PreloaderReviews";
 
 /**
  * How long the preloader holds the user before handing over to the preview.
@@ -93,6 +94,9 @@ export default function ComicPreloader({ childName, onComplete, facts = [] }: Co
              }}
           ></div>
        </div>
+
+       {/* A customer video and a Google review in turn, for the minute of waiting. Nothing when there are none. */}
+       <PreloaderReviews />
 
        {/* Explicit height, NOT flex-1.
 

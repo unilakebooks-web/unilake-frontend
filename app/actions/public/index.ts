@@ -42,6 +42,16 @@ export async function fetchPublicGoogleReviews(): Promise<GoogleReview[]> {
   }
 }
 
+/** The active reviews the admin picked for one book; [] on failure, like the other review lists. */
+export async function fetchPublicComicGoogleReviews(comicId: string): Promise<GoogleReview[]> {
+  try {
+    const { data } = await api.get<GoogleReview[]>(`/api/public/comics/${comicId}/google-reviews`);
+    return data || [];
+  } catch {
+    return [];
+  }
+}
+
 export async function fetchPublicTeamMembers(): Promise<TeamMember[]> {
   try {
     const { data } = await api.get<TeamMember[]>("/api/public/team-members");

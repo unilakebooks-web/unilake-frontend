@@ -519,6 +519,23 @@ export interface UserOrderRow {
   paidAfterDeletion?: boolean;
 }
 
+/**
+ * A free preview with no order yet, listed in My Orders so it can be turned into a paid preview or
+ * a book. Same shape as the backend's listUserFreePreviews.
+ */
+export interface UserFreePreview {
+  sessionId: string;
+  comic: OrderComicSummary;
+  /** Null until page 1 has generated - fall back to comic.coverThumbnailUrls. */
+  generatedCover: UserGeneratedCover | null;
+  childName: string | null;
+  /** The pages are made and can be opened; false while they are still being made. */
+  ready: boolean;
+  createdAt: string;
+  /** After this the preview is gone. */
+  expiresAt: string;
+}
+
 export interface UserOrderDetail {
   id: string;
   sessionId: string;

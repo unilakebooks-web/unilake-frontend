@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useFunnelStats } from "@/hooks/useFunnelStats";
+import { ComicPagesProgress } from "./ComicPagesProgress";
 import type { FunnelCounts, FunnelRow } from "@/app/types/funnel";
 import type { StatsRange } from "@/app/types/stats";
 import type { CustomRange } from "@/lib/statsRange";
@@ -141,6 +142,9 @@ export function BooksFunnel({
             and where visitors came from are not counted. Older unpaid books may
             show fewer steps once their files or details are deleted.
           </p>
+          {selected && (
+            <ComicPagesProgress comicId={selected.comicId} range={range} custom={custom} />
+          )}
         </>
       )}
     </OverviewPanel>
