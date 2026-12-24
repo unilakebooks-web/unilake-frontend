@@ -17,6 +17,8 @@ export function useCreateFont() {
       createFont(comicId, data),
     onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["comic", variables.comicId, "fonts"] });
+      // The Fonts tab lists the fonts that come with the comic itself
+      queryClient.invalidateQueries({ queryKey: ["comic", variables.comicId] });
     },
   });
 }
@@ -31,6 +33,7 @@ export function useUpdateFont() {
       queryClient.invalidateQueries({ queryKey: ["comic", variables.comicId, "fonts"] });
       // Might affect pages if a bubble references this font
       queryClient.invalidateQueries({ queryKey: ["comic", variables.comicId, "pages"] });
+      queryClient.invalidateQueries({ queryKey: ["comic", variables.comicId] });
       // A replaced file must not keep drawing from the old parsed font.
       queryClient.removeQueries({ queryKey: fontFileQueryKey(variables.fontId) });
     },
@@ -43,6 +46,7 @@ export function useDeleteFont() {
     mutationFn: ({ fontId, comicId }: { fontId: string; comicId: string }) => deleteFont(fontId),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["comic", variables.comicId, "fonts"] });
+      queryClient.invalidateQueries({ queryKey: ["comic", variables.comicId] });
       queryClient.removeQueries({ queryKey: fontFileQueryKey(variables.fontId) });
     },
   });

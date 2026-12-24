@@ -125,7 +125,7 @@ export function HeroSlideUploadModal({
 
   return (
     <Dialog open={open} onOpenChange={isBusy ? undefined : onOpenChange}>
-      <DialogContent className="sm:max-w-xl bg-white border border-[#914A8C]/20 shadow-2xl rounded-3xl p-6 overflow-hidden">
+      <DialogContent className="sm:max-w-xl bg-white border border-[#914A8C]/20 shadow-2xl rounded-3xl p-6 max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader className="space-y-2">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-2xl bg-[#914A8C]/10 text-[#914A8C] flex items-center justify-center shrink-0 border border-[#914A8C]/15">
