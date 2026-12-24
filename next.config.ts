@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { contentSecurityPolicyHeaders } from "./lib/contentSecurityPolicy";
 
 // Pages that must never appear in search results. A header rather than robots.txt: Google can only
 // obey a noindex it is allowed to fetch, and a path blocked in robots.txt can still be listed by its URL alone.
@@ -87,6 +88,10 @@ const RAZORPAY_LOGGING_HOST = "https://lumberjack.razorpay.com";
 // and is not available to the frontend, so the account-wide wildcard stands in for it.
 const UPLOAD_HOSTS = ["https://*.r2.cloudflarestorage.com"];
 
+// Set CSP_ENFORCE=on (a build setting, so the site is built again) to make the browser block what the policy below
+// does not allow. Anything else keeps it report only. Reports go to the API either way (see lib/contentSecurityPolicy.ts).
+const CSP_ENFORCE = process.env.CSP_ENFORCE === "on";
+
 // A full Content-Security-Policy in report-only mode: the browser lists in its console what the policy would block,
 // and blocks nothing. Collect those lines on a test run (checkout, photo upload, admin, blog, contact) and add the
 // missing hosts before the header is switched to enforcing. Scripts and styles allow inline code because a
@@ -95,7 +100,7 @@ const UPLOAD_HOSTS = ["https://*.r2.cloudflarestorage.com"];
 // entry: in production their scripts and reports use this site's own address (under /_vercel/ or a path the build
 // picks, (vercel.com/docs/analytics/package, read
 // 2026-12-17); only the development build loads them from va.vercel-scripts.com, which is left out on purpose.
-const CSP_REPORT_ONLY = [
+const CSP_POLICY = [
   "default-src 'self'",
   [
     "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
@@ -142,7 +147,10 @@ const nextConfig: NextConfig = {
       // Referrer-Policy.
       {
         source: "/:path*",
-        headers: [...PROTECTIVE_HEADERS, { key: "Content-Security-Policy-Report-Only", value: CSP_REPORT_ONLY }],
+        headers: contentSecurityPolicyHeaders(PROTECTIVE_HEADERS, CSP_POLICY, {
+          enforce: CSP_ENFORCE,
+          reportUrl: `${API_ORIGIN}/api/public/csp-report`,
+        }),
       },
       {
         source: "/share/:path*",
