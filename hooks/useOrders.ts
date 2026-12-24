@@ -20,6 +20,7 @@ import {
   retryAddressSync,
   markAddressSynced,
   fetchUserOrders,
+  fetchUserFreePreviews,
   fetchUserOrder,
   fetchOrderTracking,
   cancelOrder,
@@ -41,6 +42,15 @@ import type {
 
 // Customer-facing. Query keys are namespaced away from the admin ones below so
 // the two caches can never collide on the same order id.
+
+/** A failed call leaves My Orders as it is without the free previews. */
+export function useUserFreePreviews() {
+  return useQuery({
+    queryKey: ["user-free-previews"],
+    queryFn: fetchUserFreePreviews,
+    retry: false,
+  });
+}
 
 export function useUserOrders() {
   return useQuery({
