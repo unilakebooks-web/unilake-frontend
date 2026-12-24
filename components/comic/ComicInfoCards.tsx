@@ -20,7 +20,7 @@ export default function ComicInfoCards() {
     },
     {
       id: 3,
-      text: "Preview the full story before buying",
+      text: "Preview your book before buying",
       icon: <Eye className="w-4 h-4 text-white" strokeWidth={2.5} />,
       iconBg: "bg-[#C8942A]",
       border: "border-[#C8942A]",
