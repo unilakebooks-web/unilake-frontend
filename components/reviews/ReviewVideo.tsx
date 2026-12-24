@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useVideoPlayback } from "@/hooks/useVideoPlayback";
 import { useNearViewport } from "@/hooks/useNearViewport";
 
-type Shape = "vertical" | "square" | "horizontal";
+export type Shape = "vertical" | "square" | "horizontal";
 
 /**
  * The frame each kind of video is shown in. Horizontal videos fill the card as before. A vertical or square video gets
@@ -26,7 +26,7 @@ const FRAMES: Record<Shape, { wrapper: string; frame: string }> = {
 
 // A video narrower than 9:10 is shown in the vertical frame (4:5 and 3:4 included) and one wider than 10:9 in the
 // horizontal one; anything between is close enough to square.
-function shapeOf(video: HTMLVideoElement): Shape | null {
+export function shapeOf(video: HTMLVideoElement): Shape | null {
   if (!video.videoWidth || !video.videoHeight) return null;
   const ratio = video.videoWidth / video.videoHeight;
   if (ratio < 0.9) return "vertical";
