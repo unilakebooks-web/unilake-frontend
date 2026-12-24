@@ -55,3 +55,10 @@ export async function toggleGoogleReviewStatus(
 export async function deleteGoogleReview(id: string): Promise<void> {
   await api.delete(`/api/admin/google-reviews/${id}`);
 }
+
+// Every review's id, in the new order (the whole list, hidden reviews included).
+// Answers with the full list in the saved order.
+export async function reorderGoogleReviews(orderedIds: string[]): Promise<GoogleReview[]> {
+  const { data } = await api.patch<GoogleReview[]>("/api/admin/google-reviews/reorder", { orderedIds });
+  return data;
+}
