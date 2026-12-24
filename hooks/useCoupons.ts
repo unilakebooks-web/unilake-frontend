@@ -79,9 +79,9 @@ export function useToggleCouponStatus() {
   return useMutation({
     mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
       toggleCouponStatus(id, isActive),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["coupons"] });
-    },
+    // Returned so the mutation stays pending until the list has re-sorted, which blocks a second click on a row
+    // that has moved under the pointer.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["coupons"] }),
   });
 }
 

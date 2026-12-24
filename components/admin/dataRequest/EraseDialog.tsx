@@ -211,7 +211,7 @@ export function EraseDialog({
             className="rounded-xl bg-red-700 hover:bg-red-800 text-white"
           >
             {run.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
-            Delete data
+            {run.isPending ? "Deleting…" : "Delete data"}
           </Button>
         </DialogFooter>
       </DialogContent>

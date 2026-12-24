@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { Loader2, Printer } from "lucide-react";
@@ -14,11 +14,18 @@ export function SentToPrinterControl({ order }: { order: AdminOrderDetail }) {
   const mutation = useSetSentToPrinter(order.id);
   const [undoOpen, setUndoOpen] = useState(false);
   const [undoError, setUndoError] = useState<string | null>(null);
+  // A fast double click runs the handler twice before the pending state shows; this stops the second run.
+  const marking = useRef(false);
 
   const sentAt = order.timestamps.sentToPrinterAt;
 
   const handleMark = () => {
+    if (marking.current) return;
+    marking.current = true;
     mutation.mutate(true, {
+      onSettled: () => {
+        marking.current = false;
+      },
       onSuccess: (data) =>
         data.sentToPrinterAt
           ? toast.success("Marked as sent to printer.")
