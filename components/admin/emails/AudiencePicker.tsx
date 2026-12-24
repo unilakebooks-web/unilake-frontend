@@ -9,6 +9,7 @@ import type {
   CapacityWarning,
 } from "@/app/types/email";
 import type { AudienceKey } from "./campaignModel";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 const CHOICES: { key: AudienceKey; label: string; hint: string }[] = [
   {
@@ -131,9 +132,9 @@ export function AudiencePicker({
       {wentTo === null && segments.isError ? (
         <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-2xl p-3">
           Could not load the audience counts, so the numbers below are missing.{" "}
-          <button type="button" onClick={() => segments.refetch()} className="underline font-semibold">
+          <RetryButton onRetry={() => segments.refetch()} className="underline font-semibold">
             Try again
-          </button>
+          </RetryButton>
         </p>
       ) : null}
       {CHOICES.map(({ key, label, hint }) => {

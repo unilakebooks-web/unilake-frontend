@@ -9,6 +9,7 @@ import { ComicArrangeHeader } from "@/components/admin/comic/arrange/ComicArrang
 import { ComicArrangeList } from "@/components/admin/comic/arrange/ComicArrangeList";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getErrorCode, getErrorMessage } from "@/lib/utils";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 // Keep in step with COMIC_ORDER_BY in the backend's comic.service.ts: the website
 // order is sortOrder, then newest first, then id.
@@ -117,14 +118,14 @@ export default function ArrangeComicsPage() {
           <AlertCircle className="w-10 h-10 text-red-500 mb-3" />
           <h3 className="font-bold text-lg mb-1">Failed to load books</h3>
           <p className="text-sm text-red-600 mb-5">{error?.message || "Unknown error"}</p>
-          <button
-            type="button"
-            onClick={() => refetch()}
+          <RetryButton
+            onRetry={() => refetch()}
             className="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl flex items-center gap-2 cursor-pointer"
+            icon={RefreshCw}
+            iconClassName="w-4 h-4"
           >
-            <RefreshCw className="w-4 h-4" />
             Try Again
-          </button>
+          </RetryButton>
         </div>
       ) : published.length === 0 ? (
         <div className="bg-white/80 rounded-3xl border-2 border-dashed border-[#914A8C]/25 p-12 text-center text-neutral-500 font-medium">

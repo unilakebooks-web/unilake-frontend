@@ -8,6 +8,7 @@ import { SitePageTable } from "@/components/admin/sitePage/SitePageTable";
 import { getErrorMessage } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AlertCircle, RefreshCw } from "lucide-react";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 export default function SitePagesAdminPage() {
   const [togglingSlug, setTogglingSlug] = useState<SitePageSlug | null>(null);
@@ -72,13 +73,14 @@ export default function SitePagesAdminPage() {
           <p className="text-sm text-red-600 mb-5">
             {error?.message || "Unknown error"}
           </p>
-          <button
-            onClick={() => refetch()}
+          <RetryButton
+            onRetry={() => refetch()}
             className="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm flex items-center gap-2 cursor-pointer"
+            icon={RefreshCw}
+            iconClassName="w-4 h-4"
           >
-            <RefreshCw className="w-4 h-4" />
             Try Again
-          </button>
+          </RetryButton>
         </div>
       ) : (
         <SitePageTable

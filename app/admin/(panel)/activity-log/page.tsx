@@ -2,7 +2,6 @@
 
 import { useCallback, useState } from "react";
 import { AlertCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useStaffActivityLog } from "@/hooks/useStaffActivityLog";
 import type { StaffActivityFilters, StaffActivityStaff } from "@/app/types/staffActivityLog";
@@ -10,6 +9,7 @@ import { ActivityLogPageHeader } from "@/components/admin/activityLog/ActivityLo
 import { ActivityLogFilters } from "@/components/admin/activityLog/ActivityLogFilters";
 import { ActivityLogTable } from "@/components/admin/activityLog/ActivityLogTable";
 import { OrderPagination } from "@/components/admin/order/OrderPagination";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 const PAGE_SIZE = 50;
 
@@ -78,12 +78,13 @@ export default function ActivityLogPage() {
               <p className="text-sm text-red-600 mb-5">
                 {(error as { message?: string })?.message || "Network error"}
               </p>
-              <Button
-                onClick={() => refetch()}
+              <RetryButton
+                ui
+                onRetry={() => refetch()}
                 className="rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold"
               >
                 Try Again
-              </Button>
+              </RetryButton>
             </div>
           )}
           {data && (

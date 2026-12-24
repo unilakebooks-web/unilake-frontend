@@ -2,9 +2,9 @@
 
 import type { LucideIcon } from "lucide-react";
 import { AlertCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn, getErrorMessage } from "@/lib/utils";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 /**
  * The card every overview band sits in, plus its loading and error states.
@@ -79,12 +79,13 @@ export function OverviewPanel({
               {getErrorMessage(error, "Network error")}
             </p>
             {onRetry && (
-              <Button
-                onClick={onRetry}
+              <RetryButton
+                ui
+                onRetry={onRetry}
                 className="rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold"
               >
                 Try Again
-              </Button>
+              </RetryButton>
             )}
           </div>
         ) : (

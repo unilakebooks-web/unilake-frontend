@@ -13,6 +13,7 @@ import { CancelRefundSection } from "@/components/admin/order/CancelRefundSectio
 import { ShipmentSection } from "@/components/admin/order/ShipmentSection";
 import { OrderPagesSection } from "@/components/admin/order/OrderPagesSection";
 import { WebhookEventsLog } from "@/components/admin/order/WebhookEventsLog";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 export default function OrderDetailPage({
   params,
@@ -60,12 +61,13 @@ export default function OrderDetailPage({
               : (error as { message?: string })?.message || "A network error occurred."}
           </p>
           {!is404 && (
-            <Button
-              onClick={() => refetch()}
+            <RetryButton
+              ui
+              onRetry={() => refetch()}
               className="rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold shadow-sm px-8"
             >
               Try Again
-            </Button>
+            </RetryButton>
           )}
         </div>
       </div>

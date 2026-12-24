@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { OrderPagination } from "@/components/admin/order/OrderPagination";
 import { RefundPreviewDialog } from "@/components/admin/order/RefundPreviewFeeButton";
@@ -14,6 +13,7 @@ import { PaidPreviewMoney } from "./PaidPreviewMoney";
 import { TaxReportDownload } from "./TaxReportDownload";
 import { RetryRefundButton } from "./RetryRefundButton";
 import type { AdminPaidPreview } from "@/app/types/paidPreview";
+import { RetryButton } from "@/components/shared/RetryButton";
 
 /** The status in plain words, with the date or invoice that explains it. */
 function statusText(row: AdminPaidPreview): string {
@@ -120,9 +120,9 @@ export function PaidPreviewList() {
       ) : !data ? (
         <div className="text-sm text-red-700">
           <p className="mb-3">Failed to load the list: {getErrorMessage(error, "Unknown error")}</p>
-          <Button type="button" size="sm" variant="outline" onClick={() => refetch()}>
+          <RetryButton ui size="sm" variant="outline" onRetry={() => refetch()}>
             Try Again
-          </Button>
+          </RetryButton>
         </div>
       ) : data.entries.length === 0 ? (
         <p className="text-sm text-neutral-500">
