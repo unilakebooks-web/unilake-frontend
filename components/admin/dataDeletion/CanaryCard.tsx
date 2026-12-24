@@ -52,7 +52,7 @@ export function CanaryCard({ canary }: { canary: DeletionOverview["canary"] }) {
         className="mt-3 rounded-xl h-10 bg-[#914A8C] hover:bg-[#7d3f79] text-white"
       >
         {run.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
-        Run storage check
+        {run.isPending ? "Checking…" : "Run storage check"}
       </Button>
     </section>
   );

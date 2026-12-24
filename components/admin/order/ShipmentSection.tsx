@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useOrderLabel, useRefreshTracking, useRetryShiprocket } from "@/hooks/useOrders";
 import { RetryPdfButton } from "./RetryPdfButton";
+import { courierErrorMessage } from "./courierError";
 import type { AdminOrderDetail, RefreshTrackingResponse } from "@/app/types/order";
 import { GenerateAwbForm } from "./GenerateAwbForm";
 
@@ -72,8 +73,7 @@ export function ShipmentSection({ order }: { order: AdminOrderDetail }) {
           : "Shiprocket retry succeeded, the order is ready to ship."
       );
     } catch (err) {
-      const { message } = (err ?? {}) as { message?: string };
-      toast.error(message ?? "Retry failed.");
+      toast.error(courierErrorMessage(err, "Retry failed."));
     }
   };
 
@@ -82,8 +82,7 @@ export function ShipmentSection({ order }: { order: AdminOrderDetail }) {
       const result = await label.mutateAsync();
       window.open(result.labelUrl, "_blank", "noopener,noreferrer");
     } catch (err) {
-      const { message } = (err ?? {}) as { message?: string };
-      toast.error(message ?? "Could not generate the label.");
+      toast.error(courierErrorMessage(err, "Could not generate the label."));
     }
   };
 
@@ -104,8 +103,7 @@ export function ShipmentSection({ order }: { order: AdminOrderDetail }) {
         changed ? "Tracking refreshed, records updated." : "Tracking refreshed, nothing changed."
       );
     } catch (err) {
-      const { message } = (err ?? {}) as { message?: string };
-      toast.error(message ?? "Could not refresh tracking.");
+      toast.error(courierErrorMessage(err, "Could not refresh tracking."));
     }
   };
 

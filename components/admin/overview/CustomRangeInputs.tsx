@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
-import { customRangeProblem, istDay, type CustomRange } from "@/lib/statsRange";
+import { customRangeProblem, formatCustomRange, istDay, type CustomRange } from "@/lib/statsRange";
 import { cn } from "@/lib/utils";
 
 /**
@@ -64,7 +64,9 @@ export function CustomRangeInputs({
           problem ? "text-red-600 font-semibold" : "text-neutral-500"
         )}
       >
-        {problem ?? "Dates are Indian time (IST), both days included"}
+        {problem
+          ? `${problem}. The page still shows ${formatCustomRange(value)}.`
+          : "Dates are Indian time (IST), both days included"}
       </p>
     </div>
   );

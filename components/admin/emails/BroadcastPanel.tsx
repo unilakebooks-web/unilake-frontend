@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Copy, Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -61,6 +61,8 @@ export function BroadcastPanel() {
   const [open, setOpen] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  // A fast double click runs the handler twice before the busy state shows; this stops the second run.
+  const copying = useRef(false);
 
   if (open !== null) {
     return (
@@ -75,6 +77,8 @@ export function BroadcastPanel() {
   }
 
   const onDuplicate = async (id: string) => {
+    if (copying.current) return;
+    copying.current = true;
     setBusyId(id);
     try {
       const copy = await duplicate.mutateAsync(id);
@@ -83,6 +87,7 @@ export function BroadcastPanel() {
     } catch (err: unknown) {
       toast.error(emailErrorMessage(err, "Could not copy."));
     } finally {
+      copying.current = false;
       setBusyId(null);
     }
   };

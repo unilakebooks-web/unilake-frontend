@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   CalendarClock,
   Copy,
@@ -118,6 +118,11 @@ export function CampaignEditor({
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  // A fast double click runs the handler twice before the pending state shows; these stop the second run.
+  const sending = useRef(false);
+  const copying = useRef(false);
+  const cancelling = useRef(false);
   const [shown, setShown] = useState<string[]>([]);
   const [serverError, setServerError] = useState<string | null>(null);
   const [testNote, setTestNote] = useState<{ ok: boolean; text: string } | null>(null);
@@ -205,7 +210,8 @@ export function CampaignEditor({
   };
 
   const onSend = async () => {
-    if (id === null || count === undefined) return;
+    if (id === null || count === undefined || sending.current) return;
+    sending.current = true;
     try {
       await start.mutateAsync({ id, count });
       setConfirmOpen(false);
@@ -213,6 +219,8 @@ export function CampaignEditor({
     } catch (err: unknown) {
       setConfirmOpen(false);
       toast.error(emailErrorMessage(err, "Could not start sending."));
+    } finally {
+      sending.current = false;
     }
   };
 
@@ -235,27 +243,35 @@ export function CampaignEditor({
   };
 
   const onCancel = async () => {
-    if (id === null) return;
+    if (id === null || cancelling.current) return;
+    cancelling.current = true;
     try {
       await cancel.mutateAsync(id);
+      setCancelOpen(false);
       toast.success(
         status === "SCHEDULED"
           ? "Schedule cancelled. Nothing will be sent."
           : "Broadcast cancelled. Nothing more will be sent.",
       );
     } catch (err: unknown) {
+      setCancelOpen(false);
       toast.error(emailErrorMessage(err, "Could not cancel."));
+    } finally {
+      cancelling.current = false;
     }
   };
 
   const onDuplicate = async () => {
-    if (id === null) return;
+    if (id === null || copying.current) return;
+    copying.current = true;
     try {
       const copy = await duplicate.mutateAsync(id);
       toast.success("Copied to a new draft");
       onOpen(copy.id);
     } catch (err: unknown) {
       toast.error(emailErrorMessage(err, "Could not copy."));
+    } finally {
+      copying.current = false;
     }
   };
 
@@ -315,7 +331,7 @@ export function CampaignEditor({
             people it goes to are fixed at that moment, so anyone who unsubscribes before then is left out.
           </p>
           <Button
-            onClick={onCancel}
+            onClick={() => setCancelOpen(true)}
             disabled={cancel.isPending}
             variant="outline"
             className="mt-3 rounded-xl text-red-700 border-red-200"
@@ -428,7 +444,7 @@ export function CampaignEditor({
             ) : null}
             {status === "SENDING" ? (
               <Button
-                onClick={onCancel}
+                onClick={() => setCancelOpen(true)}
                 disabled={cancel.isPending}
                 variant="outline"
                 className="mt-3 rounded-xl text-red-700 border-red-200"
@@ -631,6 +647,32 @@ export function CampaignEditor({
                 <CalendarClock className="w-4 h-4 mr-2" />
               )}
               Schedule for {count ?? "…"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{status === "SCHEDULED" ? "Cancel this schedule?" : "Cancel sending?"}</DialogTitle>
+            <DialogDescription>
+              {status === "SCHEDULED"
+                ? "Nothing will be sent. To send it later, copy it with Duplicate and schedule the copy."
+                : "No more emails will go out. Emails already sent cannot be taken back, and this cannot be restarted."}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setCancelOpen(false)} className="rounded-xl">
+              {status === "SCHEDULED" ? "Keep it" : "Keep sending"}
+            </Button>
+            <Button
+              onClick={onCancel}
+              disabled={cancel.isPending}
+              className="rounded-xl bg-red-600 hover:bg-red-700 text-white"
+            >
+              {cancel.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <XCircle className="w-4 h-4 mr-2" />}
+              {status === "SCHEDULED" ? "Cancel schedule" : "Cancel sending"}
             </Button>
           </DialogFooter>
         </DialogContent>
