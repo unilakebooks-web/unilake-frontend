@@ -28,7 +28,7 @@
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.0",
     "axios": "^1.22.0",
-    "better-auth": "^1.6.23",
+    "better-auth": "^1.7.32",
     "class-variance-authority": "^0.7.1",
     "cloudflare": "^7.0.0",
     "clsx": "^2.1.1",
