@@ -66,10 +66,13 @@ export function useUpdateComicStatus() {
   return useMutation({
     mutationFn: ({ id, status }: { id: string; status: ComicStatus }) =>
       updateComicStatus(id, status),
-    onSuccess: (data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["comics"] });
-      queryClient.invalidateQueries({ queryKey: ["comic", variables.id] });
-    },
+    // Returned so the mutation stays pending until the lists have the new status: the row menu shows its
+    // spinner and the toast waits, instead of showing the old badge for a moment after the toast.
+    onSuccess: (data, variables) =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["comics"] }),
+        queryClient.invalidateQueries({ queryKey: ["comic", variables.id] }),
+      ]),
   });
 }
 

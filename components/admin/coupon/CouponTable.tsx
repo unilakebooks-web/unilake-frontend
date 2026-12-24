@@ -404,7 +404,7 @@ export function CouponTable({
                 <Switch
                   checked={coupon.isActive}
                   onCheckedChange={() => onToggle(coupon)}
-                  disabled={togglingId === coupon.id}
+                  disabled={togglingId !== null}
                   className="data-[state=checked]:bg-[#914A8C]"
                   aria-label={toggleLabel(coupon)}
                 />
@@ -495,7 +495,7 @@ export function CouponTable({
                   <Switch
                     checked={coupon.isActive}
                     onCheckedChange={() => onToggle(coupon)}
-                    disabled={togglingId === coupon.id}
+                    disabled={togglingId !== null}
                     className="data-[state=checked]:bg-[#914A8C]"
                     aria-label={toggleLabel(coupon)}
                   />
