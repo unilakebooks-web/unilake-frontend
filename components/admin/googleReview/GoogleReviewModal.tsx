@@ -30,6 +30,7 @@ import type {
   GoogleReview,
   UpdateGoogleReviewPayload,
 } from "@/app/types/googleReview";
+import { useComics } from "@/hooks/useComics";
 import { StarRatingInput } from "./StarRatingInput";
 
 interface GoogleReviewModalProps {
@@ -57,11 +58,19 @@ export function GoogleReviewModal({
 
   const createReview = useCreateGoogleReview();
   const updateReview = useUpdateGoogleReview();
+  const { data: comics = [], isLoading: comicsLoading } = useComics();
 
   const [customerName, setCustomerName] = useState(review?.customerName ?? "");
   const [rating, setRating] = useState(review?.rating ?? DEFAULT_RATING);
   const [reviewText, setReviewText] = useState(review?.reviewText ?? "");
   const [imageAlt, setImageAlt] = useState(review?.imageAlt ?? "");
+  // The books this review also shows under (ids).
+  const [comicIds, setComicIds] = useState<string[]>(review?.comicIds ?? []);
+
+  const toggleComic = (id: string) =>
+    setComicIds((current) =>
+      current.includes(id) ? current.filter((c) => c !== id) : [...current, id]
+    );
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   // Starts as the existing R2 URL when editing. Swapped for a local blob: URL
@@ -154,6 +163,8 @@ export function GoogleReviewModal({
           ...(imageKey ? { imageKey } : {}),
           // Always sent in edit mode: a replaced photo must not keep the old photo's description unseen.
           imageAlt: imageAlt.trim(),
+          // Always sent in edit mode: the list on screen is the whole list of books.
+          comicIds,
         };
         await updateReview.mutateAsync({ id: review.id, payload });
         toast.success("Review updated");
@@ -164,6 +175,7 @@ export function GoogleReviewModal({
           reviewText: trimmedText,
           imageKey: imageKey as string, // guarded above
           ...(imageAlt.trim() ? { imageAlt: imageAlt.trim() } : {}),
+          ...(comicIds.length > 0 ? { comicIds } : {}),
         });
         toast.success("Review added");
       }
@@ -332,6 +344,44 @@ export function GoogleReviewModal({
               disabled={isBusy}
               className="rounded-xl bg-white resize-none"
             />
+          </div>
+
+          {/* Books */}
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-neutral-900">
+              Also show on these books
+            </label>
+            <p className="text-xs text-neutral-500">
+              Optional. The review always shows in the lists on the other pages. Ticked books also show it on their own page.
+            </p>
+            <div className="max-h-40 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-2 space-y-1">
+              {comicsLoading ? (
+                <p className="text-xs text-neutral-500 p-2">Loading books...</p>
+              ) : comics.length === 0 ? (
+                <p className="text-xs text-neutral-500 p-2">No books yet.</p>
+              ) : (
+                comics.map((comic) => (
+                  <label
+                    key={comic.id}
+                    className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-neutral-50 cursor-pointer text-sm text-neutral-800"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={comicIds.includes(comic.id)}
+                      onChange={() => toggleComic(comic.id)}
+                      disabled={isBusy}
+                      className="w-4 h-4 accent-[#914A8C] cursor-pointer"
+                    />
+                    <span className="min-w-0 truncate">{comic.title}</span>
+                    {comic.status !== "PUBLISHED" && (
+                      <span className="text-[10px] font-bold uppercase tracking-wide text-neutral-400 shrink-0">
+                        Not live
+                      </span>
+                    )}
+                  </label>
+                ))
+              )}
+            </div>
           </div>
 
           <DialogFooter>

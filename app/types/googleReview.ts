@@ -9,6 +9,8 @@ export type GoogleReview = {
   /** Description of the photo for screen readers and search; null until the admin writes one. */
   imageAlt: string | null;
   isActive: boolean;
+  /** Ids of the books this review is picked for. Only on the admin list. */
+  comicIds?: string[];
   createdAt: string;
   updatedAt: string;
 };
@@ -21,6 +23,8 @@ export type CreateGoogleReviewPayload = {
   imageKey: string;
   /** Optional description of the photo, up to 200 characters. */
   imageAlt?: string | null;
+  /** The books this review is shown under. On an update, omitted keeps the current books and [] clears them. */
+  comicIds?: string[];
 };
 
 /**

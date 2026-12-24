@@ -12,6 +12,7 @@ import { usePublicFaqs } from "@/hooks/usePublicContent";
 import ComicPageFaqSection from "@/components/comic/ComicPageFaqSection";
 import ExploreMoreBooks from "@/components/comic/ExploreMoreBooks";
 import ParentReviews from "@/components/reviews/ParentReviews";
+import BookReviews from "@/components/reviews/BookReviews";
 
 interface ComicPageProps {
   params: Promise<{
@@ -79,6 +80,7 @@ export default function ComicPage({ params }: ComicPageProps) {
         ) : (
           <>
             <ComicDetailContent comic={comic} />
+            <BookReviews comicId={comic.id} />
             <ComicPageFaqSection faqs={faqs || []} />
             <ExploreMoreBooks comicId={comic.id} />
             <ParentReviews />

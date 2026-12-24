@@ -3,6 +3,7 @@ import {
   createGoogleReview,
   deleteGoogleReview,
   fetchGoogleReviews,
+  reorderGoogleReviews,
   toggleGoogleReviewStatus,
   updateGoogleReview,
 } from "@/app/actions/googleReview";
@@ -64,5 +65,18 @@ export function useDeleteGoogleReview() {
   return useMutation({
     mutationFn: deleteGoogleReview,
     onSuccess: invalidate,
+  });
+}
+
+export function useReorderGoogleReviews() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: reorderGoogleReviews,
+    // The answer is the full list in the saved order: put it straight in the
+    // cache so the screen does not flash while a refetch runs.
+    onSuccess: (reviews) => {
+      queryClient.setQueryData(ADMIN_KEY, reviews);
+      queryClient.invalidateQueries({ queryKey: ["public-google-reviews"] });
+    },
   });
 }
