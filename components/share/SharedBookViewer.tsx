@@ -7,14 +7,29 @@ import type { SharedBook } from "@/app/types/share";
 import { API_BASE } from "@/components/share/shareUrl";
 import { firstName } from "@/lib/shareTitle";
 import { comicHref } from "@/lib/comicUrl";
+import { useReaderPageView } from "@/hooks/useReaderPageView";
 
 // The view-only viewer of a shared book (feature 14). Makes no request of its own except the page images: no
 // auth, no polling, no hooks that call the API. Plain <img> on purpose: next/image would let Vercel cache the
 // pictures of a book whose share was stopped.
+// The one exception: a page that was on screen for a moment is counted, anonymously (hooks/useReaderPageView.ts).
 const RETRY_DELAY_MS = 1500;
 
-function SharedPageImage({ src, alt, eager }: { src: string; alt: string; eager: boolean }) {
+function SharedPageImage({
+  src,
+  alt,
+  eager,
+  comicId,
+  pageNumber,
+}: {
+  src: string;
+  alt: string;
+  eager: boolean;
+  comicId: string;
+  pageNumber: number;
+}) {
   const retried = useRef(false);
+  const viewRef = useReaderPageView(comicId, pageNumber);
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
@@ -29,6 +44,9 @@ function SharedPageImage({ src, alt, eager }: { src: string; alt: string; eager:
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
+      // Counted once the picture has been on screen for a moment. Not tied to `loaded`: a picture that finished
+      // before the page became interactive never reports its load, and its page would then never be counted.
+      ref={viewRef}
       src={src}
       alt={alt}
       loading={eager ? "eager" : "lazy"}
@@ -91,6 +109,8 @@ export default function SharedBookViewer({ token, book }: { token: string; book:
                 src={`${API_BASE}/api/public/shares/${token}/pages/${p.pageNumber}/image`}
                 alt={`Page ${p.pageNumber} of ${comic.title}`}
                 eager={i === 0}
+                comicId={comic.id}
+                pageNumber={p.pageNumber}
               />
             ))}
             {lockedCount > 0 ? (
