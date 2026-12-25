@@ -55,7 +55,7 @@ export function DeleteDataCard() {
               and country
             </li>
             <li>
-              The bills and receipts we issued to you (Bill of Supply, Receipt Voucher, Tax Invoice),
+              The bills and receipts we issued to you (receipts, bills of supply, tax invoices, refund vouchers and credit notes),
               with the name and address printed on them, for 8 years, as the tax law requires
             </li>
             <li>A record of coupons you used</li>

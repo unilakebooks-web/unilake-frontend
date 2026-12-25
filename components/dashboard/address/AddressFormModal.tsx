@@ -256,7 +256,7 @@ export function AddressFormModal({
                         )}
                       </FormControl>
                       <FormMessage className="text-xs text-red-500" />
-                      {country === "IN" && <StateNotInListHint value={field.value} />}
+                      {country === "IN" && !form.formState.errors.state && <StateNotInListHint value={field.value} />}
                       <PincodeSuggestions
                         options={autofill.suggestions.state}
                         onSelect={(value) => autofill.applySuggestion("state", value)}

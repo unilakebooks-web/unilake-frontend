@@ -89,10 +89,10 @@ export function OrderDocumentsCard({ orderId, creditNoteDue = false }: { orderId
                 <span className="text-sm font-bold text-neutral-900">{BILLING_DOC_LABEL[doc.docType]}</span>
                 <BillingStatusBadge doc={doc} />
               </div>
-              <p className="font-mono text-xs text-neutral-600 break-all">{doc.serial}</p>
+              <p className="font-mono text-xs text-neutral-600 whitespace-nowrap">{doc.serial}</p>
               <p className="text-xs text-neutral-500">
                 {format(dayFromIst(doc.issueDateIst), "d MMM yyyy")} · {formatMoney(doc.grandTotal, "INR")}
-                {doc.linkedSerial && <span className="break-all"> · refers to {doc.linkedSerial}</span>}
+                {doc.linkedSerial && <span> · refers to <span className="whitespace-nowrap">{doc.linkedSerial}</span></span>}
               </p>
               {doc.cancellation && (
                 <p className="text-xs text-red-700 break-words">Reason: {doc.cancellation.reason}</p>

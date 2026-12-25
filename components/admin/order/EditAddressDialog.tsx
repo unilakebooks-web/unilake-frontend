@@ -108,7 +108,7 @@ export function EditAddressDialog({
     <Dialog open={open} onOpenChange={isPending ? undefined : onOpenChange}>
       <DialogContent
         showCloseButton={!isPending}
-        className="sm:max-w-lg max-h-[90vh] overflow-y-auto bg-white border border-[#914A8C]/20 shadow-xl rounded-2xl p-6"
+        className="sm:max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden bg-white border border-[#914A8C]/20 shadow-xl rounded-2xl p-6"
       >
         <DialogHeader className="space-y-3">
           <div className="flex items-center gap-3">
@@ -153,7 +153,9 @@ export function EditAddressDialog({
                   {...form.register(field.name)}
                 />
               )}
-              {field.name === "state" && shipping.country === "IN" && <StateNotInListHint value={stateValue} />}
+              {field.name === "state" && shipping.country === "IN" && !form.formState.errors.state && (
+                <StateNotInListHint value={stateValue} />
+              )}
               {form.formState.errors[field.name] && (
                 <p className="text-[11px] font-semibold text-red-600">
                   {form.formState.errors[field.name]?.message}

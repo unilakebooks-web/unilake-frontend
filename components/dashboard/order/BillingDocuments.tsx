@@ -29,8 +29,9 @@ function DocumentRow({ doc }: { doc: CustomerBillingDocument }) {
     <li className="flex items-center justify-between gap-3">
       <div className="min-w-0">
         <p className="text-sm font-bold text-gray-900">{BILLING_DOC_LABEL[doc.docType]}</p>
-        <p className="text-xs text-gray-500 break-all">
-          {doc.serial} · {format(dayFromIst(doc.issueDateIst), "d MMM yyyy")}
+        <p className="text-xs text-gray-500">
+          <span className="whitespace-nowrap">{doc.serial}</span> ·{" "}
+          <span className="whitespace-nowrap">{format(dayFromIst(doc.issueDateIst), "d MMM yyyy")}</span>
         </p>
       </div>
       <button
@@ -38,7 +39,7 @@ function DocumentRow({ doc }: { doc: CustomerBillingDocument }) {
         onClick={download}
         disabled={isDownloading}
         aria-label={`Download ${BILLING_DOC_LABEL[doc.docType]} ${doc.serial}`}
-        className="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-[#914A8C] hover:text-[#7a3e75] disabled:opacity-70 cursor-pointer"
+        className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-bold text-[#914A8C] hover:text-[#7a3e75] disabled:opacity-70 cursor-pointer sm:min-h-0"
       >
         {isDownloading ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
         Download

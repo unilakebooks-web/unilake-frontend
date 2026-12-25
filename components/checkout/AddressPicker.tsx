@@ -627,7 +627,7 @@ export default function AddressPicker({ sessionId, snapshot, onAddressApplied }:
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
                   name="city"
@@ -659,7 +659,7 @@ export default function AddressPicker({ sessionId, snapshot, onAddressApplied }:
                         )}
                       </FormControl>
                       <FormMessage />
-                      {country === "IN" && <StateNotInListHint value={field.value} />}
+                      {country === "IN" && !form.formState.errors.state && <StateNotInListHint value={field.value} />}
                       <PincodeSuggestions
                         options={autofill.suggestions.state}
                         onSelect={(value) => autofill.applySuggestion("state", value)}

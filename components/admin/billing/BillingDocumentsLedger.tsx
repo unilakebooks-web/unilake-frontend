@@ -44,7 +44,7 @@ function DocumentLinks({ doc }: { doc: AdminBillingDocument }) {
           View order
         </Link>
       )}
-      {doc.linkedSerial && <span className="block text-xs text-neutral-500 break-all">Refers to {doc.linkedSerial}</span>}
+      {doc.linkedSerial && <span className="block text-xs text-neutral-500">Refers to <span className="whitespace-nowrap">{doc.linkedSerial}</span></span>}
     </>
   );
 }
@@ -177,7 +177,7 @@ export function BillingDocumentsLedger() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="font-semibold text-neutral-900">{BILLING_DOC_LABEL[doc.docType]}</div>
-                    <div className="font-mono text-xs text-neutral-600 break-all">{doc.serial}</div>
+                    <div className="font-mono text-xs text-neutral-600 whitespace-nowrap">{doc.serial}</div>
                   </div>
                   <BillingStatusBadge doc={doc} />
                 </div>

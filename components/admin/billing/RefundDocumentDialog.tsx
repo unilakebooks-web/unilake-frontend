@@ -118,7 +118,7 @@ export function RefundDocumentDialog({
               className="h-10 rounded-xl bg-white"
             />
             <p className={amountProblem ? "text-xs font-semibold text-red-600" : "text-xs text-neutral-500"}>
-              {amountProblem ?? "Leave empty to refund the whole document."}
+              {amountProblem ?? "Leave empty for the whole amount."}
             </p>
           </div>
           <div className="space-y-1.5">

@@ -264,7 +264,7 @@ export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSet
             : "Used when the book is not bought in time. Clear the GSTIN, or set the rate to 0, to send a plain receipt with no tax lines. The rate is included in the fee. A change applies to new purchases only: earlier purchases keep what they were promised."
         }
       >
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
           <Field label="GSTIN" error={errors.gstin?.message}>
             <Input {...register("gstin")} readOnly={taxFixed} className={taxFixed ? fixedInputClass : inputClass} />
           </Field>

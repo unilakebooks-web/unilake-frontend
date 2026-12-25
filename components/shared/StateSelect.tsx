@@ -38,7 +38,7 @@ export function StateSelect({
   "aria-describedby": describedBy,
   className,
   triggerRef,
-  placeholder = "Select state",
+  placeholder = "Choose your state",
 }: StateSelectProps) {
   const match = gstStateByName(value);
   return (
@@ -58,7 +58,11 @@ export function StateSelect({
       >
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
-      <SelectContent alignItemWithTrigger={false} className="max-h-72">
+      {/* As wide as the longest name (never wider than the screen), so a narrow field does not cut it. */}
+      <SelectContent
+        alignItemWithTrigger={false}
+        className="max-h-72 w-auto min-w-(--anchor-width) max-w-[calc(100vw-1.5rem)]"
+      >
         {GST_STATES.map((state) => (
           <SelectItem key={state.code} value={state.name}>
             {state.name}
