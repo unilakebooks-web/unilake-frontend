@@ -13,6 +13,9 @@ import { buildPageMetadata } from "@/lib/seo";
 import { MAX_RATING, type GoogleReview } from "@/app/types/googleReview";
 import type { CustomerReview } from "@/app/types/customerReview";
 import ReviewVideo from "@/components/reviews/ReviewVideo";
+import StarRow from "@/components/reviews/StarRow";
+import { GOOGLE_LISTING_URL } from "@/lib/googleListing";
+import { GOOGLE_REVIEW_MIN_STARS, aboveStarFloor } from "@/lib/googleReviewFloor";
 
 const REVIEWS_DESCRIPTION =
   "Read what parents say about UniLake personalised comic books, with video reviews and Google reviews from families whose child became the hero of their own story.";
@@ -43,6 +46,11 @@ export default async function ReviewsPage() {
     googleReviews = [];
   }
 
+  // The summary counts every active review; the cards below show only those from the minimum stars up.
+  const shownGoogleReviews = aboveStarFloor(googleReviews);
+  const googleAverage =
+    googleReviews.length > 0 ? googleReviews.reduce((sum, r) => sum + r.rating, 0) / googleReviews.length : null;
+
   return (
     <main className="min-h-screen bg-[#F8E7D2] flex flex-col">
       <HomeHeaderSection />
@@ -71,7 +79,42 @@ export default async function ReviewsPage() {
           Back to Home
         </Link>
 
-        {customerReviews.length === 0 && googleReviews.length === 0 ? (
+        <div className="mb-10 flex flex-col items-center gap-4 rounded-3xl border border-[#E5E7EB] bg-white px-6 py-6 text-center shadow-sm">
+          {googleAverage !== null && (
+            <div className="flex flex-col items-center gap-2">
+              <StarRow rating={Math.round(googleAverage)} className="w-7 h-7" />
+              <p className={`${hankenGrotesk.className} text-lg font-extrabold text-[#000000]`}>
+                Rated {googleAverage.toFixed(1)} on Google ({googleReviews.length}{" "}
+                {googleReviews.length === 1 ? "review" : "reviews"})
+              </p>
+              {shownGoogleReviews.length < googleReviews.length && (
+                <p className={`${hankenGrotesk.className} text-sm text-[#555555]`}>
+                  Showing {GOOGLE_REVIEW_MIN_STARS} and 5 star reviews
+                </p>
+              )}
+            </div>
+          )}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <a
+              href={GOOGLE_LISTING_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center rounded-full border-2 border-[#8E4A92] px-6 py-2.5 font-bold text-[#8E4A92] shadow-sm transition-colors hover:bg-[#8E4A92] hover:text-white"
+            >
+              See us on Google
+            </a>
+            <a
+              href={GOOGLE_LISTING_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center rounded-full bg-[#3F3C95] px-6 py-2.5 font-bold text-white shadow-sm transition-colors hover:brightness-110"
+            >
+              Write a review on Google
+            </a>
+          </div>
+        </div>
+
+        {customerReviews.length === 0 && shownGoogleReviews.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 bg-white rounded-3xl shadow-sm border border-[#E5E7EB]">
             <p className="text-[#555555] font-medium text-lg text-center px-6">
               Reviews are coming soon. Please check back shortly.
@@ -114,7 +157,7 @@ export default async function ReviewsPage() {
               </section>
             )}
 
-            {googleReviews.length > 0 && (
+            {shownGoogleReviews.length > 0 && (
               <section className="pb-24">
                 <h2
                   className={`${chauPhilomeneOne.className} text-2xl md:text-3xl text-[#914A8C] mb-8`}
@@ -122,7 +165,7 @@ export default async function ReviewsPage() {
                   Reviews on Google
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                  {googleReviews.map((review) => (
+                  {shownGoogleReviews.map((review) => (
                     <article
                       key={review.id}
                       className="bg-white rounded-3xl shadow-sm border border-[#E5E7EB] p-6"
