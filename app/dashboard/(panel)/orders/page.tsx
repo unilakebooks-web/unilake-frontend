@@ -6,6 +6,7 @@ import { useUserOrders } from "@/hooks/useOrders";
 import { OrderPageHeader } from "@/components/dashboard/order/OrderPageHeader";
 import { OrderList } from "@/components/dashboard/order/OrderList";
 import { PaidPreviewList } from "@/components/dashboard/order/PaidPreviewList";
+import { MyBillingDocumentsError } from "@/components/dashboard/order/BillingDocuments";
 import { FreePreviewList } from "@/components/dashboard/order/FreePreviewList";
 import { useUserFreePreviews } from "@/hooks/useOrders";
 import { RetryButton } from "@/components/shared/RetryButton";
@@ -17,6 +18,8 @@ export default function OrdersPage() {
   return (
     <div className="space-y-6 max-w-4xl mx-auto py-2 font-poppins">
       <OrderPageHeader count={orders?.length} />
+
+      <MyBillingDocumentsError orders={orders ?? []} />
 
       <PaidPreviewList />
 

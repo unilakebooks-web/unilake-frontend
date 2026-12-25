@@ -16,14 +16,28 @@ import { loadRazorpayScript } from "@/app/lib/razorpay";
 import { keepSessionUntil } from "@/app/lib/session-storage";
 import { frutiger, poppins } from "@/app/fonts";
 import { usePaidPreviewOffer } from "@/hooks/usePaidPreview";
+import { useAddresses } from "@/hooks/useAddresses";
 import { useOrdersPaused } from "@/hooks/useSiteSettings";
 import { ORDERS_PAUSED_MESSAGE } from "@/lib/storeStatus";
-import { PAID_PREVIEW_CURRENCY } from "@/lib/paidPreview";
+import { PAID_PREVIEW_CURRENCY, recallPreviewState, rememberPreviewState } from "@/lib/paidPreview";
+import { gstStateByName } from "@/lib/gstStates";
 import { waitForPreviewPayment } from "@/lib/waitForPreviewPayment";
-import { formatPrice, getErrorCode, getErrorMessage } from "@/lib/utils";
+import { formatDisplayDate, formatPrice, getErrorCode, getErrorMessage } from "@/lib/utils";
 import LoginModal from "../checkout/LoginModal";
-import type { PreviewCredit } from "@/app/types/paidPreview";
+import { StateSelect } from "../shared/StateSelect";
+import type { PreviewCredit, PublicPaidPreviewSettings } from "@/app/types/paidPreview";
 import type { SessionSnapshot } from "@/app/types/session";
+
+/** The question the server asks when it needs the buyer's state and the page did not send one. */
+const STATE_REQUIRED_MESSAGE = "Choose your state to continue.";
+
+function isStateRequiredError(error: unknown): boolean {
+  // The server sends no code of its own for this question, so the words are compared, ignoring case and spaces.
+  return (
+    getErrorCode(error) === "VALIDATION_ERROR" &&
+    getErrorMessage(error, "").trim().toLowerCase() === STATE_REQUIRED_MESSAGE.toLowerCase()
+  );
+}
 
 /** Marks the return from sign-in, so the payment window opens without a second press. */
 const BUY_PARAM = "buy";
@@ -45,7 +59,7 @@ function CreditNote({
         <strong>{title}</strong> Get{" "}
         {formatPrice(credit.softcoverAdjustment, PAID_PREVIEW_CURRENCY)} off the softcover or{" "}
         {formatPrice(credit.hardcoverAdjustment, PAID_PREVIEW_CURRENCY)} off the hardcover, valid
-        until {format(new Date(credit.expiresAt), "d MMM yyyy")}.
+        until {formatDisplayDate(credit.expiresAt)}.
         {children}
       </span>
     </div>
@@ -71,6 +85,17 @@ export default function PaidPreviewPanel({ snapshot }: { snapshot: SessionSnapsh
   const [showLogin, setShowLogin] = useState(false);
   const [notCompleted, setNotCompleted] = useState(false);
   const [isMoving, setIsMoving] = useState(false);
+
+  // The buyer's state decides the tax on the receipt, so it is asked before the payment window opens. What the
+  // customer picked is kept for this tab (signing in leaves the page); a state taken from their saved address is
+  // only a suggestion, so after signing in the payment never starts on a state they did not pick themselves.
+  const [stateName, setStateName] = useState(() =>
+    typeof window === "undefined" ? "" : (gstStateByName(recallPreviewState(sessionId))?.name ?? "")
+  );
+  const [stateChosen, setStateChosen] = useState(stateName !== "");
+  const [stateMissing, setStateMissing] = useState(false);
+  const stateTriggerRef = useRef<HTMLButtonElement>(null);
+  const { data: addresses } = useAddresses(isAuthenticated);
 
   const purchase = snapshot.paidPreview ?? null;
   const credit = snapshot.previewCredit ?? null;
@@ -138,10 +163,44 @@ export default function PaidPreviewPanel({ snapshot }: { snapshot: SessionSnapsh
     };
   }, [waiting, isAuthenticated, sessionId, refresh]);
 
+  // Older backends do not say; they are asked, and one with the new bills off ignores the answer.
+  const askState = settings?.gstBillingEnabled !== false;
+  // Until the customer picks one, the field suggests the state of the default saved address (in India).
+  const savedAddress = addresses?.find((address) => address.isDefault && address.country === "IN");
+  const shownState = stateName || (gstStateByName(savedAddress?.state)?.name ?? "");
+  const stateCode = gstStateByName(shownState)?.code;
+
+  const chooseState = (state: string) => {
+    const name = gstStateByName(state)?.name ?? state;
+    setStateName(name);
+    setStateChosen(true);
+    setStateMissing(false);
+    rememberPreviewState(sessionId, name);
+  };
+
+  // Points the customer at the state field: the hint, the field in view and the list ready to open.
+  const askForState = () => {
+    setStateMissing(true);
+    stateTriggerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    stateTriggerRef.current?.focus();
+  };
+
+  // Set when the server asked for a state the page did not know to ask for: once the field is drawn, it is brought into view.
+  const askWhenShownRef = useRef(false);
+  useEffect(() => {
+    if (!askState || !askWhenShownRef.current) return;
+    askWhenShownRef.current = false;
+    askForState();
+  }, [askState]);
+
   const startPayment = async () => {
     if (isStarting || authLoading || !settings) return;
     if (ordersPaused) {
       toast.error(ORDERS_PAUSED_MESSAGE);
+      return;
+    }
+    if (askState && !stateCode) {
+      askForState();
       return;
     }
     if (!isAuthenticated) {
@@ -153,7 +212,7 @@ export default function PaidPreviewPanel({ snapshot }: { snapshot: SessionSnapsh
     try {
       await loadRazorpayScript();
       if (!snapshot.userId) await attachUser(sessionId);
-      const checkout = await checkoutPaidPreview(sessionId);
+      const checkout = await checkoutPaidPreview(sessionId, askState ? stateCode : undefined);
 
       const razorpay = new window.Razorpay({
         key: checkout.razorpayKeyId,
@@ -191,6 +250,17 @@ export default function PaidPreviewPanel({ snapshot }: { snapshot: SessionSnapsh
       console.error("Preview checkout failed:", error);
       if (getErrorCode(error) === "FORBIDDEN") {
         setShowLogin(true);
+      } else if (!askState && isStateRequiredError(error)) {
+        // The page was told the new bills are off, but they have been switched on since: read the settings again,
+        // and the state field appears without reloading the page.
+        const settingsKey = ["public-paid-preview-settings"];
+        await queryClient.invalidateQueries({ queryKey: settingsKey });
+        if (queryClient.getQueryData<PublicPaidPreviewSettings>(settingsKey)?.gstBillingEnabled === false) {
+          toast.error(getErrorMessage(error, "Failed to start payment. Please try again."));
+        } else {
+          askWhenShownRef.current = true;
+          setStateMissing(true);
+        }
       } else {
         toast.error(getErrorMessage(error, "Failed to start payment. Please try again."));
         void refresh();
@@ -208,6 +278,11 @@ export default function PaidPreviewPanel({ snapshot }: { snapshot: SessionSnapsh
     resumedRef.current = true;
     url.searchParams.delete(BUY_PARAM);
     window.history.replaceState(null, "", url);
+    // Without a state the customer picked themselves, the card opens at the state field instead of paying.
+    if (askState && !stateChosen) {
+      queueMicrotask(askForState);
+      return;
+    }
     // After this effect, as a press of the button would be.
     queueMicrotask(() => void startPayment());
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -231,7 +306,7 @@ export default function PaidPreviewPanel({ snapshot }: { snapshot: SessionSnapsh
     const paidFor = credit.paidFor;
     const title = paidFor
       ? `You paid the preview fee${
-          paidFor.paidAt ? ` on ${format(new Date(paidFor.paidAt), "d MMM yyyy")}` : ""
+          paidFor.paidAt ? ` on ${formatDisplayDate(paidFor.paidAt)}` : ""
         } for another copy of ${snapshot.comic.title}${
           paidFor.childName ? `, made for ${paidFor.childName}` : ""
         }.${paidFor.movedAway ? " Its extra pages are shown there now." : ""}`
@@ -321,11 +396,32 @@ export default function PaidPreviewPanel({ snapshot }: { snapshot: SessionSnapsh
             <p className="mt-3 text-sm md:text-base text-gray-600 whitespace-pre-line break-words">
               {settings.description}
             </p>
+            {askState && (
+              <div className="mt-5 mx-auto w-full max-w-[420px] text-left">
+                <label htmlFor="paid-preview-state" className="text-sm font-semibold text-gray-800">
+                  Your state (for your receipt)
+                </label>
+                <StateSelect
+                  id="paid-preview-state"
+                  value={shownState}
+                  onChange={chooseState}
+                  triggerRef={stateTriggerRef}
+                  aria-invalid={stateMissing && !stateCode}
+                  placeholder="Choose your state"
+                  className="mt-1 h-11 w-full rounded-xl border-gray-300 bg-white text-base"
+                />
+                {stateMissing && !stateCode && (
+                  <p role="alert" className="mt-1 text-xs font-medium text-amber-800">
+                    Choose your state to continue.
+                  </p>
+                )}
+              </div>
+            )}
             <button
               type="button"
               onClick={startPayment}
               disabled={isStarting || authLoading}
-              className={`${poppins.className} mt-5 mx-auto flex w-full max-w-[420px] items-center justify-center gap-2 rounded-full border-2 border-[#1e1c4a] bg-[#FFD54A] px-5 py-3 text-base font-extrabold uppercase tracking-wide text-[#3F3C95] transition-all hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70`}
+              className={`${poppins.className} ${askState ? "mt-4" : "mt-5"} mx-auto flex w-full max-w-[420px] items-center justify-center gap-2 rounded-full border-2 border-[#1e1c4a] bg-[#FFD54A] px-5 py-3 text-base font-extrabold uppercase tracking-wide text-[#3F3C95] transition-all hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70`}
             >
               {isStarting && <Loader2 className="animate-spin" size={20} />}
               {isStarting ? "Starting Payment..." : settings.buttonLabel}

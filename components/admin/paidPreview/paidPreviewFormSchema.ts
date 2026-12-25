@@ -45,6 +45,13 @@ export const paidPreviewFormSchema = z
       .refine((v) => /^\d+$/.test(v) && Number(v) >= 50 && Number(v) <= 90, {
         message: "Enter a whole number from 50 to 90",
       }),
+    // Empty only when the backend does not know the setting (the field is then not shown).
+    validDays: z
+      .string()
+      .trim()
+      .refine((v) => v === "" || (/^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= 90), {
+        message: "Enter a whole number from 1 to 90",
+      }),
     heading: text("Heading", 200),
     description: text("Description", 1000),
     buttonLabel: text("Button label", 80),
@@ -89,6 +96,7 @@ export function toFormValues(settings: PaidPreviewSettings): PaidPreviewFormValu
     softcoverAdjustment: String(Number(settings.softcoverAdjustment)),
     hardcoverAdjustment: String(Number(settings.hardcoverAdjustment)),
     previewPercent: String(settings.previewPercent),
+    validDays: settings.validDays !== undefined ? String(settings.validDays) : "",
     heading: settings.heading,
     description: settings.description,
     buttonLabel: settings.buttonLabel,
@@ -99,15 +107,23 @@ export function toFormValues(settings: PaidPreviewSettings): PaidPreviewFormValu
   };
 }
 
-export function toPayload(values: PaidPreviewFormValues): PaidPreviewSettingsInput {
-  return {
+/** `taxFixed`: the three tax settings are not sent, so a stored value that fails the checks cannot block the save. */
+export function toPayload(values: PaidPreviewFormValues, taxFixed = false): PaidPreviewSettingsInput {
+  const payload: PaidPreviewSettingsInput = {
     ...values,
     fee: Number(values.fee),
     softcoverAdjustment: Number(values.softcoverAdjustment),
     hardcoverAdjustment: Number(values.hardcoverAdjustment),
     previewPercent: Number(values.previewPercent),
+    validDays: values.validDays ? Number(values.validDays) : undefined,
     gstin: values.gstin || null,
     sacCode: values.sacCode || null,
     gstRatePercent: values.gstRatePercent ? Number(values.gstRatePercent) : null,
   };
+  if (taxFixed) {
+    delete payload.gstin;
+    delete payload.sacCode;
+    delete payload.gstRatePercent;
+  }
+  return payload;
 }

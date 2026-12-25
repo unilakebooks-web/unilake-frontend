@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Loader2, MapPin } from "lucide-react";
@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { StateNotInListHint, StateSelect } from "@/components/shared/StateSelect";
 import { useEditOrderAddress } from "@/hooks/useOrders";
 import { getErrorMessage } from "@/lib/utils";
 import type { AdminOrderDetail, AddressSyncStatus } from "@/app/types/order";
@@ -60,6 +61,8 @@ export function EditAddressDialog({
   const { mutateAsync, isPending } = useEditOrderAddress(order.id);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { shipping } = order;
+  // A bill in the new numbering is frozen when it is issued, so an address change does not reach it.
+  const hasFrozenBill = order.bill?.creditNoteDue !== undefined;
   // The newest change this form was filled in from; the dialog mounts when opened, so this
   // is fixed for as long as the form is. A save on top of a newer change is refused.
   const [baseSeq] = useState(() => order.addressHistory?.[0]?.seq ?? 0);
@@ -76,6 +79,9 @@ export function EditAddressDialog({
       phone: shipping.phone ?? "",
     },
   });
+
+  // The state shown in the picker of an Indian order.
+  const stateValue = useWatch({ control: form.control, name: "state" });
 
   const submit = form.handleSubmit(async (values) => {
     setErrorMessage(null);
@@ -102,7 +108,7 @@ export function EditAddressDialog({
     <Dialog open={open} onOpenChange={isPending ? undefined : onOpenChange}>
       <DialogContent
         showCloseButton={!isPending}
-        className="sm:max-w-lg max-h-[90vh] overflow-y-auto bg-white border border-[#914A8C]/20 shadow-xl rounded-2xl p-6"
+        className="sm:max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden bg-white border border-[#914A8C]/20 shadow-xl rounded-2xl p-6"
       >
         <DialogHeader className="space-y-3">
           <div className="flex items-center gap-3">
@@ -114,8 +120,11 @@ export function EditAddressDialog({
                 Change the delivery address
               </DialogTitle>
               <DialogDescription className="text-xs text-neutral-500 font-medium">
-                The old address stays in the history. The new one is sent to Shiprocket, and
-                the Bill of Supply shows it from now on. The country cannot be changed.
+                The old address stays in the history. The new one is sent to Shiprocket.{" "}
+                {hasFrozenBill
+                  ? "This order already has a Bill of Supply. It is not changed by this edit. If the delivery state was wrong, the tax on the bill stays as printed: ask for a Credit Note and a new bill."
+                  : "The Bill of Supply shows it from now on."}{" "}
+                The country cannot be changed.
               </DialogDescription>
             </div>
           </div>
@@ -127,13 +136,26 @@ export function EditAddressDialog({
               <Label htmlFor={`address-${field.name}`} className="text-xs font-semibold text-neutral-700">
                 {field.label}
               </Label>
-              <Input
-                id={`address-${field.name}`}
-                inputMode={field.inputMode}
-                disabled={isPending}
-                className="h-10 rounded-xl bg-white border-neutral-200"
-                {...form.register(field.name)}
-              />
+              {field.name === "state" && shipping.country === "IN" ? (
+                <StateSelect
+                  id="address-state"
+                  value={stateValue}
+                  onChange={(state) => form.setValue("state", state, { shouldDirty: true, shouldValidate: true })}
+                  disabled={isPending}
+                  className="h-10 w-full rounded-xl bg-white border-neutral-200"
+                />
+              ) : (
+                <Input
+                  id={`address-${field.name}`}
+                  inputMode={field.inputMode}
+                  disabled={isPending}
+                  className="h-10 rounded-xl bg-white border-neutral-200"
+                  {...form.register(field.name)}
+                />
+              )}
+              {field.name === "state" && shipping.country === "IN" && !form.formState.errors.state && (
+                <StateNotInListHint value={stateValue} />
+              )}
               {form.formState.errors[field.name] && (
                 <p className="text-[11px] font-semibold text-red-600">
                   {form.formState.errors[field.name]?.message}

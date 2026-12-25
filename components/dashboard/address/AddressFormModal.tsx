@@ -37,6 +37,7 @@ import { useCountryHydration } from "@/hooks/useCountryHydration";
 import { useCountryStore } from "@/stores/useCountryStore";
 import { usePincodeAutofill } from "@/hooks/usePincodeAutofill";
 import { PincodeNotFoundHint, PincodeSuggestions } from "@/components/shared/PincodeSuggestions";
+import { StateNotInListHint, StateSelect } from "@/components/shared/StateSelect";
 import { Loader2 } from "lucide-react";
 
 interface AddressFormModalProps {
@@ -243,9 +244,19 @@ export function AddressFormModal({
                     <FormItem>
                       <FormLabel className="text-gray-700 font-semibold text-sm">State / Province *</FormLabel>
                       <FormControl>
-                        <Input className="h-11 rounded-xl bg-gray-50 border-gray-200 focus-visible:ring-[#914A8C]" {...field} />
+                        {country === "IN" ? (
+                          <StateSelect
+                            value={field.value}
+                            onChange={field.onChange}
+                            disabled={isSubmitting}
+                            className="h-11 w-full rounded-xl bg-gray-50 border-gray-200"
+                          />
+                        ) : (
+                          <Input className="h-11 rounded-xl bg-gray-50 border-gray-200 focus-visible:ring-[#914A8C]" {...field} />
+                        )}
                       </FormControl>
                       <FormMessage className="text-xs text-red-500" />
+                      {country === "IN" && !form.formState.errors.state && <StateNotInListHint value={field.value} />}
                       <PincodeSuggestions
                         options={autofill.suggestions.state}
                         onSelect={(value) => autofill.applySuggestion("state", value)}

@@ -59,3 +59,23 @@ export function fillPreviewText(
     (_, key: keyof typeof values) => values[key]
   );
 }
+
+// The state the customer picked on the paid preview card is kept for this tab, so that signing in (which leaves the
+// page and comes back) does not lose it. Storage can be blocked: then it is simply not kept.
+const PREVIEW_STATE_KEY_PREFIX = "unilake_preview_state_";
+
+export function rememberPreviewState(sessionId: string, state: string): void {
+  try {
+    sessionStorage.setItem(PREVIEW_STATE_KEY_PREFIX + sessionId, state);
+  } catch {
+    // Not kept.
+  }
+}
+
+export function recallPreviewState(sessionId: string): string {
+  try {
+    return sessionStorage.getItem(PREVIEW_STATE_KEY_PREFIX + sessionId) ?? "";
+  } catch {
+    return "";
+  }
+}

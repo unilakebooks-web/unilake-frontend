@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useSavePaidPreviewSettings } from "@/hooks/usePaidPreview";
-import { getErrorMessage } from "@/lib/utils";
+import { formatMoney, getErrorMessage } from "@/lib/utils";
 import type { PaidPreviewSettings } from "@/app/types/paidPreview";
 import {
   paidPreviewFormSchema,
@@ -85,6 +85,7 @@ const FIELD_WORDS: Record<string, string> = {
   softcoverAdjustment: "Softcover adjustment",
   hardcoverAdjustment: "Hardcover adjustment",
   previewPercent: "Preview percent",
+  validDays: "Valid for (days)",
 };
 
 /** "Validation failed - description: ..." as a sentence a person can read. */
@@ -99,9 +100,19 @@ function readableSaveError(message: string): string {
 }
 
 const inputClass = "h-11 rounded-xl bg-white";
+const fixedInputClass = "h-11 rounded-xl bg-neutral-100 text-neutral-600";
+
+/** The rule, and how much the offer gives beyond the fee already paid (the fee is part of what is taken off). */
+function offerHint(fee: string, adjustment: string): string {
+  const extra = Number(adjustment) - Number(fee);
+  if (!(Number(fee) > 0) || !Number.isFinite(extra) || extra < 0) return "Not less than the fee.";
+  return `Not less than the fee. Extra discount beyond the fee: ${formatMoney(extra.toFixed(2), "INR")}.`;
+}
 
 export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSettings }) {
   const save = useSavePaidPreviewSettings();
+  // The new bills use their own SAC, rate and GSTIN: the three boxes stay as they were saved and cannot be edited.
+  const taxFixed = settings.taxFixedByBilling === true;
 
   const {
     register,
@@ -112,7 +123,15 @@ export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSet
     trigger,
     formState: { errors, isDirty },
   } = useForm<PaidPreviewFormValues>({
-    resolver: zodResolver(paidPreviewFormSchema),
+    // The three tax boxes cannot be edited then, so they are not checked: an old saved value must not block the rest.
+    resolver: async (values, context, options) => {
+      const result = await zodResolver(paidPreviewFormSchema)(
+        taxFixed ? { ...values, gstin: "", sacCode: "", gstRatePercent: "" } : values,
+        context,
+        options
+      );
+      return taxFixed && Object.keys(result.errors).length === 0 ? { values, errors: {} } : result;
+    },
     defaultValues: toFormValues(settings),
   });
 
@@ -122,6 +141,10 @@ export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSet
   }, [settings, reset]);
 
   const enabled = useWatch({ control, name: "enabled" });
+  const [fee, softcoverAdjustment, hardcoverAdjustment] = useWatch({
+    control,
+    name: ["fee", "softcoverAdjustment", "hardcoverAdjustment"],
+  });
   const gstRate = useWatch({ control, name: "gstRatePercent" });
 
   // Saved values that no longer pass the checks show their message at once, so they can be fixed.
@@ -131,7 +154,7 @@ export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSet
 
   const onSubmit = async (values: PaidPreviewFormValues) => {
     try {
-      await save.mutateAsync(toPayload(values));
+      await save.mutateAsync(toPayload(values, taxFixed));
       reset(values);
       toast.success("Paid preview settings saved");
     } catch (err) {
@@ -176,18 +199,28 @@ export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSet
           </Field>
           <Field
             label="Taken off the softcover"
-            hint="Not less than the fee."
+            hint={offerHint(fee, softcoverAdjustment)}
             error={errors.softcoverAdjustment?.message}
           >
             <Input {...register("softcoverAdjustment")} inputMode="decimal" className={inputClass} />
           </Field>
           <Field
             label="Taken off the hardcover"
-            hint="Not less than the fee."
+            hint={offerHint(fee, hardcoverAdjustment)}
             error={errors.hardcoverAdjustment?.message}
           >
             <Input {...register("hardcoverAdjustment")} inputMode="decimal" className={inputClass} />
           </Field>
+          {/* Shown only when the backend knows the setting. */}
+          {settings.validDays !== undefined && (
+            <Field
+              label="Valid for (days)"
+              hint="How long an unused fee can be used on a book, from the day it is paid. 1 to 90. New purchases only: a fee already paid keeps the days it was promised."
+              error={errors.validDays?.message}
+            >
+              <Input {...register("validDays")} inputMode="numeric" className={inputClass} />
+            </Field>
+          )}
         </div>
       </Section>
 
@@ -225,21 +258,39 @@ export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSet
 
       <Section
         title="Tax invoice"
-        description="Used when the book is not bought in time. Clear the GSTIN, or set the rate to 0, to send a plain receipt with no tax lines. The rate is included in the fee."
+        description={
+          taxFixed
+            ? "Used when the book is not bought in time. While the new billing is on, tax invoices always use SAC 998391 at 18% GST and the seller's GSTIN. The boxes below are not used and cannot be changed now."
+            : "Used when the book is not bought in time. Clear the GSTIN, or set the rate to 0, to send a plain receipt with no tax lines. The rate is included in the fee. A change applies to new purchases only: earlier purchases keep what they were promised."
+        }
       >
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
           <Field label="GSTIN" error={errors.gstin?.message}>
-            <Input {...register("gstin")} className={inputClass} />
+            <Input {...register("gstin")} readOnly={taxFixed} className={taxFixed ? fixedInputClass : inputClass} />
           </Field>
           <Field label="SAC code" error={errors.sacCode?.message}>
-            <Input {...register("sacCode")} inputMode="numeric" className={inputClass} />
+            <Input
+              {...register("sacCode")}
+              inputMode="numeric"
+              readOnly={taxFixed}
+              className={taxFixed ? fixedInputClass : inputClass}
+            />
           </Field>
           <Field
             label="GST rate (percent)"
             error={errors.gstRatePercent?.message}
-            hint={Number(gstRate) > UNUSUAL_GST_RATE ? "This rate is unusually high. Check it with your accountant." : undefined}
+            hint={
+              !taxFixed && Number(gstRate) > UNUSUAL_GST_RATE
+                ? "This rate is unusually high. Check it with your accountant."
+                : undefined
+            }
           >
-            <Input {...register("gstRatePercent")} inputMode="decimal" className={inputClass} />
+            <Input
+              {...register("gstRatePercent")}
+              inputMode="decimal"
+              readOnly={taxFixed}
+              className={taxFixed ? fixedInputClass : inputClass}
+            />
           </Field>
         </div>
       </Section>

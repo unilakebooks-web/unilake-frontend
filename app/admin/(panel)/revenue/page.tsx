@@ -7,6 +7,7 @@ import type { RevenueRecordKind } from "@/app/types/revenueRecords";
 import { RangeSelector } from "@/components/admin/overview/RangeSelector";
 import { CustomRangeInputs } from "@/components/admin/overview/CustomRangeInputs";
 import { RevenueRecordsPanel } from "@/components/admin/revenue/RevenueRecordsPanel";
+import { GstSummaryPanel } from "@/components/admin/revenue/GstSummaryPanel";
 import { defaultCustomRange, formatCustomRange, type CustomRange } from "@/lib/statsRange";
 import { cn } from "@/lib/utils";
 
@@ -28,7 +29,8 @@ const RANGE_SUBTITLE: Record<StatsRange, string> = {
  * the figures of the Overview, for the same dates.
  */
 export default function RevenuePage() {
-  const [kind, setKind] = useState<RevenueRecordKind>("book-revenue");
+  // "gst" is the monthly GST summary, which has its own month picker instead of the date range.
+  const [kind, setKind] = useState<RevenueRecordKind | "gst">("book-revenue");
   const [range, setRange] = useState<StatsRange>("30d");
   const [custom, setCustom] = useState<CustomRange | null>(null);
 
@@ -42,29 +44,31 @@ export default function RevenuePage() {
           <div className="min-w-0">
             <h1 className="text-2xl font-black text-[#914A8C] uppercase tracking-wide">Revenue</h1>
             <p className="text-sm font-semibold text-neutral-500 truncate">
-              {custom ? formatCustomRange(custom) : RANGE_SUBTITLE[range]}
+              {kind === "gst" ? "GST summary by month" : custom ? formatCustomRange(custom) : RANGE_SUBTITLE[range]}
             </p>
           </div>
         </div>
-        <RangeSelector
-          value={range}
-          onChange={(next) => {
-            setRange(next);
-            setCustom(null);
-          }}
-          isCustom={custom !== null}
-          onCustom={() => setCustom((current) => current ?? defaultCustomRange())}
-        />
+        {kind !== "gst" && (
+          <RangeSelector
+            value={range}
+            onChange={(next) => {
+              setRange(next);
+              setCustom(null);
+            }}
+            isCustom={custom !== null}
+            onCustom={() => setCustom((current) => current ?? defaultCustomRange())}
+          />
+        )}
       </div>
 
-      {custom && <CustomRangeInputs value={custom} onChange={setCustom} />}
+      {kind !== "gst" && custom && <CustomRangeInputs value={custom} onChange={setCustom} />}
 
       <div
         role="tablist"
         aria-label="Revenue and refunds"
         className="flex flex-wrap gap-1 bg-white/70 backdrop-blur-sm p-1 rounded-2xl border border-[#914A8C]/15 shadow-sm w-fit max-w-full"
       >
-        {TABS.map((tab) => {
+        {[{ kind: "gst" as const, label: "GST summary" }, ...TABS].map((tab) => {
           const active = tab.kind === kind;
           return (
             <button
@@ -87,7 +91,11 @@ export default function RevenuePage() {
       </div>
 
       {/* Keyed by tab so the page and the narrowed figure start again on each tab. */}
-      <RevenueRecordsPanel key={kind} kind={kind} range={range} custom={custom ?? undefined} />
+      {kind === "gst" ? (
+        <GstSummaryPanel />
+      ) : (
+        <RevenueRecordsPanel key={kind} kind={kind} range={range} custom={custom ?? undefined} />
+      )}
     </div>
   );
 }

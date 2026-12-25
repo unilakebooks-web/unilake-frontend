@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { format } from "date-fns";
-import { BookOpen, MapPin, Sparkles } from "lucide-react";
+import { BookOpen, FileText, MapPin, Sparkles } from "lucide-react";
 import type { UserOrderDetail } from "@/app/types/order";
 import { formatPrice } from "@/lib/utils";
 import { OrderStatusPill } from "./OrderStatusPill";
 import { OrderCoverImage } from "./OrderCoverImage";
+import { BillingDocumentList, BillingDocumentsError } from "./BillingDocuments";
+import { useMyBillingDocuments } from "@/hooks/useBillingDocuments";
 import { OrderDeletedNote, getOrderDeletion } from "./OrderDeletedNote";
+import { orderCanHaveBills } from "@/lib/billingDocuments";
 
 function Card({
   title,
@@ -31,6 +34,8 @@ function Card({
 
 export function OrderDetailCards({ order }: { order: UserOrderDetail }) {
   const { shipping, comic } = order;
+  const { data: bills, isError: billsFailed, refetch: refetchBills } = useMyBillingDocuments();
+  const documents = bills?.orders.find((group) => group.orderId === order.id)?.documents ?? [];
 
   const addressLines = [
     shipping.line1,
@@ -165,6 +170,18 @@ export function OrderDetailCards({ order }: { order: UserOrderDetail }) {
           </div>
         </div>
       </Card>
+
+      {documents.length > 0 && (
+        <Card title="Your bills" icon={<FileText className="w-4 h-4" />}>
+          <BillingDocumentList documents={documents} />
+        </Card>
+      )}
+
+      {billsFailed && !bills && orderCanHaveBills(order) && (
+        <Card title="Your bills" icon={<FileText className="w-4 h-4" />}>
+          <BillingDocumentsError onRetry={() => refetchBills()} />
+        </Card>
+      )}
 
       <Card title="Delivery address" icon={<MapPin className="w-4 h-4" />}>
         {shipping.name || addressLines.length ? (
