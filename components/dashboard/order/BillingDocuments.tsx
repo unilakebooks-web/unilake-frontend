@@ -6,10 +6,12 @@ import { toast } from "sonner";
 import { Download, FileText, Loader2 } from "lucide-react";
 import { downloadMyBillingDocument } from "@/app/actions/billing";
 import { useMyBillingDocuments } from "@/hooks/useBillingDocuments";
-import { BILLING_DOC_LABEL, dayFromIst } from "@/lib/billingDocuments";
+import { useUserPaidPreviews } from "@/hooks/usePaidPreview";
+import { BILLING_DOC_LABEL, dayFromIst, orderCanHaveBills } from "@/lib/billingDocuments";
 import { getErrorMessage } from "@/lib/utils";
 import { RetryButton } from "@/components/shared/RetryButton";
 import type { CustomerBillingDocument } from "@/app/types/billing";
+import type { UserOrderRow } from "@/app/types/order";
 
 function DocumentRow({ doc }: { doc: CustomerBillingDocument }) {
   const [isDownloading, setIsDownloading] = useState(false);
@@ -55,12 +57,24 @@ export function BillingDocumentsError({ onRetry }: { onRetry: () => unknown }) {
       <p>Your bills could not be loaded.</p>
       <RetryButton
         onRetry={onRetry}
-        className="font-bold text-[#914A8C] hover:text-[#7a3e75] underline cursor-pointer"
+        className="inline-flex min-h-11 items-center font-bold text-[#914A8C] hover:text-[#7a3e75] underline cursor-pointer sm:min-h-0"
       >
         Try again
       </RetryButton>
     </div>
   );
+}
+
+/**
+ * The one message at the top of My Orders when the bills could not be read. Only for a customer who has an order
+ * that was paid or a paid preview: for unpaid and cancelled orders alone there are no bills to miss.
+ */
+export function MyBillingDocumentsError({ orders }: { orders: UserOrderRow[] }) {
+  const { data, isError, refetch } = useMyBillingDocuments();
+  const { data: previews } = useUserPaidPreviews();
+  if (!isError || data) return null;
+  if (!orders.some(orderCanHaveBills) && !previews?.length) return null;
+  return <BillingDocumentsError onRetry={() => refetch()} />;
 }
 
 /** A list of documents with a download button each. Draws nothing for an empty list. */
@@ -75,10 +89,9 @@ export function BillingDocumentList({ documents }: { documents: CustomerBillingD
   );
 }
 
-/** The bills of one order, under its card or on its page. Draws nothing when it has none; says so when they cannot be read. */
+/** The bills of one order, under its card. Draws nothing when it has none or they could not be read (the page says so once). */
 export function OrderBillingDocuments({ orderId }: { orderId: string }) {
-  const { data, isError, refetch } = useMyBillingDocuments();
-  if (isError && !data) return <BillingDocumentsError onRetry={() => refetch()} />;
+  const { data } = useMyBillingDocuments();
   const documents = data?.orders.find((group) => group.orderId === orderId)?.documents ?? [];
   if (documents.length === 0) return null;
   return (

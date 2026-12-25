@@ -1,5 +1,6 @@
 // Display rules for the billing documents: no React. The server decides what is issued.
 import type { BillingDocType } from "@/app/types/billing";
+import type { PublicOrderStatus } from "@/app/types/order";
 
 /** The name each document carries on its face. */
 export const BILLING_DOC_LABEL: Record<BillingDocType, string> = {
@@ -25,4 +26,13 @@ export function dayFromIst(day: string): Date {
 /** The financial year a serial belongs to as the year it starts in: 2026 is 2026-27. */
 export function financialYearLabel(startYear: number): string {
   return `${startYear}-${String((startYear + 1) % 100).padStart(2, "0")}`;
+}
+
+/**
+ * Whether an order can have bills: one still awaiting payment never does, and a cancelled one only if it was paid
+ * first (it then carries its refund).
+ */
+export function orderCanHaveBills(order: { publicStatus: PublicOrderStatus; cancellation?: unknown }): boolean {
+  const code = order.publicStatus.code;
+  return code !== "AWAITING_PAYMENT" && (code !== "CANCELLED" || !!order.cancellation);
 }

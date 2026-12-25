@@ -10,6 +10,7 @@ import { OrderCoverImage } from "./OrderCoverImage";
 import { BillingDocumentList, BillingDocumentsError } from "./BillingDocuments";
 import { useMyBillingDocuments } from "@/hooks/useBillingDocuments";
 import { OrderDeletedNote, getOrderDeletion } from "./OrderDeletedNote";
+import { orderCanHaveBills } from "@/lib/billingDocuments";
 
 function Card({
   title,
@@ -176,7 +177,7 @@ export function OrderDetailCards({ order }: { order: UserOrderDetail }) {
         </Card>
       )}
 
-      {billsFailed && !bills && (
+      {billsFailed && !bills && orderCanHaveBills(order) && (
         <Card title="Your bills" icon={<FileText className="w-4 h-4" />}>
           <BillingDocumentsError onRetry={() => refetchBills()} />
         </Card>

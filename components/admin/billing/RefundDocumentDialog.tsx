@@ -50,10 +50,14 @@ export function RefundDocumentDialog({
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
   const [refundRef, setRefundRef] = useState("");
+  const [moneyRefunded, setMoneyRefunded] = useState(false);
   const { mutateAsync, isPending } = useIssueRefundDocument();
 
+  // The button for a Receipt Voucher is only offered while no bill or tax invoice has used the advance, so the
+  // Refund Voucher ends a paid preview that is still open: the whole advance, and the money is refunded by hand first.
+  const wholeAdvance = original.docType === "RV";
   const total = Number(original.grandTotal);
-  const typedAmount = amount.trim();
+  const typedAmount = wholeAdvance ? "" : amount.trim();
   const reasonText = reason.trim();
   const refText = refundRef.trim();
   const amountProblem =
@@ -69,7 +73,11 @@ export function RefundDocumentDialog({
   const refProblem =
     refText === "" ? null : refText.length > REF_MAX || !REF_PATTERN.test(refText) ? "Use only letters, numbers and _ . / -" : null;
   const valid =
-    !amountProblem && !refProblem && reasonText.length >= REASON_MIN && reasonText.length <= REASON_MAX;
+    !amountProblem &&
+    !refProblem &&
+    reasonText.length >= REASON_MIN &&
+    reasonText.length <= REASON_MAX &&
+    (!wholeAdvance || moneyRefunded);
 
   const confirm = async () => {
     if (!valid) return;
@@ -97,9 +105,10 @@ export function RefundDocumentDialog({
           <DialogTitle className="text-xl font-bold text-neutral-900">Issue a {target.label}?</DialogTitle>
           <DialogDescription className="text-sm text-neutral-600">
             Against {BILLING_DOC_LABEL[original.docType]} <strong className="break-all">{original.serial}</strong> (
-            {formatMoney(original.grandTotal, "INR")}). This only writes the document. It does not send any money:
-            refund the customer at Razorpay or by bank first or after, as you do today. Only one {target.label} can
-            be issued for a document, so a part refund is also the last.
+            {formatMoney(original.grandTotal, "INR")}).{" "}
+            {wholeAdvance
+              ? `Only the whole advance can be refunded. Only one ${target.label} can be issued for a document.`
+              : `This only writes the document. It does not send any money: refund the customer at Razorpay or by bank first or after, as you do today. Only one ${target.label} can be issued for a document, so a part refund is also the last.`}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
@@ -109,16 +118,18 @@ export function RefundDocumentDialog({
             </label>
             <Input
               id="refund-amount"
-              value={amount}
+              value={wholeAdvance ? original.grandTotal : amount}
               onChange={(e) => setAmount(e.target.value)}
               inputMode="decimal"
               placeholder={original.grandTotal}
+              readOnly={wholeAdvance}
               disabled={isPending}
               aria-invalid={!!amountProblem}
               className="h-10 rounded-xl bg-white"
             />
             <p className={amountProblem ? "text-xs font-semibold text-red-600" : "text-xs text-neutral-500"}>
-              {amountProblem ?? "Leave empty for the whole amount."}
+              {amountProblem ??
+                (wholeAdvance ? "The whole advance is refunded." : "Leave empty for the whole amount.")}
             </p>
           </div>
           <div className="space-y-1.5">
@@ -156,6 +167,24 @@ export function RefundDocumentDialog({
             </p>
           </div>
         </div>
+        {wholeAdvance && (
+          <div role="alert" className="space-y-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+            <p className="font-semibold">
+              This ends the customer&apos;s paid preview and cannot be undone. Refund the money at Razorpay yourself
+              first; this document does not send any money.
+            </p>
+            <label className="flex items-start gap-2 text-neutral-900">
+              <input
+                type="checkbox"
+                checked={moneyRefunded}
+                disabled={isPending}
+                onChange={(e) => setMoneyRefunded(e.target.checked)}
+                className="mt-1"
+              />
+              I have refunded the money
+            </label>
+          </div>
+        )}
         {/* The safe choice comes first and stands out, on a phone as on a desktop. */}
         <DialogFooter className="flex-col gap-2 pt-3 sm:flex-row">
           <Button
