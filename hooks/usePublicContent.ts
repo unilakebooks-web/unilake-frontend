@@ -7,7 +7,9 @@ import {
   fetchPublicCustomerReviews,
   fetchPublicComicGoogleReviews,
 } from "@/app/actions/public";
+import { fetchPublicComicBookReviews } from "@/app/actions/bookReview";
 import { FaqPlacement } from "@/app/types/faq";
+import { aboveStarFloor } from "@/lib/googleReviewFloor";
 
 export function usePublicFaqs(placement: FaqPlacement) {
   return useQuery({
@@ -20,6 +22,7 @@ export function usePublicGoogleReviews() {
   return useQuery({
     queryKey: ["public-google-reviews"],
     queryFn: fetchPublicGoogleReviews,
+    select: aboveStarFloor,
   });
 }
 
@@ -36,6 +39,16 @@ export function usePublicComicGoogleReviews(comicId: string, enabled = true) {
   return useQuery({
     queryKey: ["public-comic-google-reviews", comicId],
     queryFn: () => fetchPublicComicGoogleReviews(comicId),
+    select: aboveStarFloor,
+    enabled: enabled && !!comicId,
+  });
+}
+
+/** The approved buyer reviews of one book. Pass false to wait (nothing is requested). */
+export function usePublicComicBookReviews(comicId: string, enabled = true) {
+  return useQuery({
+    queryKey: ["public-book-reviews", comicId],
+    queryFn: () => fetchPublicComicBookReviews(comicId),
     enabled: enabled && !!comicId,
   });
 }

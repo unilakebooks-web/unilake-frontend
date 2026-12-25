@@ -149,6 +149,8 @@ export default function HappyCustomers({ reviews }: HappyCustomersProps) {
           </div>
 
           {/* ===== Previous / Next Navigation ===== */}
+          {/* Three videos or fewer fit on one page, so there is nowhere to go and no arrows. */}
+          {totalPages > 1 && (
           <div className="flex items-center justify-center gap-4 mt-12">
             {/* Previous Button */}
             <button
@@ -199,6 +201,7 @@ export default function HappyCustomers({ reviews }: HappyCustomersProps) {
               </svg>
             </button>
           </div>
+          )}
 
         </div>
       </section>

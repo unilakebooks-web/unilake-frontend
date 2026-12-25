@@ -133,6 +133,8 @@ export default function PreloaderReviews() {
   useEffect(() => {
     // One card has nothing to rotate to, and a playing video must not be taken away from the visitor.
     if (slides.length <= 1 || videoActive) return;
+    // A visitor who asked their device for less motion gets the first card and no rotation.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = setTimeout(() => setIndex((i) => i + 1), ROTATE_MS);
     return () => clearTimeout(id);
   }, [index, slides.length, videoActive]);
@@ -145,9 +147,8 @@ export default function PreloaderReviews() {
   return (
     // A fixed height so a taller card never pushes the page below it around while the cards change.
     <div
-      className="w-full max-w-lg min-h-[400px] flex items-center justify-center px-6 pt-8 pb-4 mb-6 animate-in fade-in duration-500"
+      className="w-full max-w-lg min-h-[400px] flex items-center justify-center px-6 pt-8 pb-4 mb-6 animate-in fade-in duration-500 motion-reduce:animate-none"
       key={slide.id}
-      aria-live="polite"
     >
       {slide.kind === "review" ? (
         <div className="w-full max-w-[340px]">

@@ -10,6 +10,7 @@ const PRIVATE_PATHS = [
   "/share/:path*",
   "/unsubscribe",
   "/newsletter/confirm",
+  "/review/:path*",
   "/login",
   "/dashboard/:path*",
   "/admin/:path*",
@@ -154,6 +155,11 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/share/:path*",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+      },
+      // The review link of an email carries a private token, like a share link.
+      {
+        source: "/review/:path*",
         headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
       },
       // Self-hosted fonts (their file names carry a content hash) and the site's own static files change rarely and
