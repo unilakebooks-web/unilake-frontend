@@ -42,6 +42,11 @@ export interface PublicPaidPreviewSettings {
   description: string;
   buttonLabel: string;
   termsText: string;
+  /**
+   * Whether the new GST bills are on, which is when the buyer's state must be asked for. Older backends leave it
+   * out; the state is then asked for, which a backend with the new bills off simply ignores.
+   */
+  gstBillingEnabled?: boolean;
 }
 
 export interface PaidPreviewCheckoutResponse {
@@ -60,6 +65,8 @@ export interface PaidPreviewSettings {
   softcoverAdjustment: string;
   hardcoverAdjustment: string;
   previewPercent: number;
+  /** How many days an unused preview fee stays valid (1 to 90). Older backends omit it. */
+  validDays?: number;
   heading: string;
   description: string;
   buttonLabel: string;
@@ -75,6 +82,8 @@ export interface PaidPreviewSettingsInput {
   softcoverAdjustment: number;
   hardcoverAdjustment: number;
   previewPercent: number;
+  /** Left out when the backend does not know the setting. */
+  validDays?: number;
   heading: string;
   description: string;
   buttonLabel: string;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Loader2, MapPin } from "lucide-react";
@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { StateSelect } from "@/components/shared/StateSelect";
 import { useEditOrderAddress } from "@/hooks/useOrders";
 import { getErrorMessage } from "@/lib/utils";
 import type { AdminOrderDetail, AddressSyncStatus } from "@/app/types/order";
@@ -77,6 +78,9 @@ export function EditAddressDialog({
     },
   });
 
+  // The state shown in the picker of an Indian order.
+  const stateValue = useWatch({ control: form.control, name: "state" });
+
   const submit = form.handleSubmit(async (values) => {
     setErrorMessage(null);
     try {
@@ -127,13 +131,23 @@ export function EditAddressDialog({
               <Label htmlFor={`address-${field.name}`} className="text-xs font-semibold text-neutral-700">
                 {field.label}
               </Label>
-              <Input
-                id={`address-${field.name}`}
-                inputMode={field.inputMode}
-                disabled={isPending}
-                className="h-10 rounded-xl bg-white border-neutral-200"
-                {...form.register(field.name)}
-              />
+              {field.name === "state" && shipping.country === "IN" ? (
+                <StateSelect
+                  id="address-state"
+                  value={stateValue}
+                  onChange={(state) => form.setValue("state", state, { shouldDirty: true, shouldValidate: true })}
+                  disabled={isPending}
+                  className="h-10 w-full rounded-xl bg-white border-neutral-200"
+                />
+              ) : (
+                <Input
+                  id={`address-${field.name}`}
+                  inputMode={field.inputMode}
+                  disabled={isPending}
+                  className="h-10 rounded-xl bg-white border-neutral-200"
+                  {...form.register(field.name)}
+                />
+              )}
               {form.formState.errors[field.name] && (
                 <p className="text-[11px] font-semibold text-red-600">
                   {form.formState.errors[field.name]?.message}

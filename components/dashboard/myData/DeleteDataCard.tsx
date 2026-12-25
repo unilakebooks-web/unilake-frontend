@@ -44,7 +44,7 @@ export function DeleteDataCard() {
             <li>Your account name, email and sign-in</li>
             <li>Saved addresses and shared book links</li>
             <li>Children&apos;s names, ages, photos and book pages</li>
-            <li>Your name, street address, phone number and email on past orders and bills</li>
+            <li>Your name, street address, phone number and email on past orders</li>
           </ul>
         </div>
         <div>
@@ -53,6 +53,10 @@ export function DeleteDataCard() {
             <li>
               For each order: amounts, dates, bill number, coupon, payment ids, state, city, pin code
               and country
+            </li>
+            <li>
+              The bills and receipts we issued to you (Bill of Supply, Receipt Voucher, Tax Invoice),
+              with the name and address printed on them, for 8 years, as the tax law requires
             </li>
             <li>A record of coupons you used</li>
             <li>The list of addresses that asked us to stop emails</li>

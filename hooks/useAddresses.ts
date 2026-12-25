@@ -8,10 +8,11 @@ import {
 } from "@/app/actions/address";
 import type { CreateAddressInput, UpdateAddressInput } from "@/app/types/address";
 
-export function useAddresses() {
+export function useAddresses(enabled = true) {
   return useQuery({
     queryKey: ["addresses"],
     queryFn: fetchAddresses,
+    enabled,
   });
 }
 

@@ -7,9 +7,12 @@ import { toast } from "sonner";
 import { BookOpen, FileText, Loader2 } from "lucide-react";
 import { downloadPaidPreviewInvoice } from "@/app/actions/paidPreview";
 import { useUserPaidPreviews } from "@/hooks/usePaidPreview";
+import { useMyBillingDocuments } from "@/hooks/useBillingDocuments";
+import { BillingDocumentList } from "./BillingDocuments";
 import { PAID_PREVIEW_CURRENCY } from "@/lib/paidPreview";
 import { formatPrice } from "@/lib/utils";
 import type { UserPaidPreview } from "@/app/types/paidPreview";
+import type { CustomerBillingDocument } from "@/app/types/billing";
 
 const STATUS_TEXT: Record<UserPaidPreview["status"], string> = {
   PAID: "The fee comes off the price when you buy the book",
@@ -18,7 +21,13 @@ const STATUS_TEXT: Record<UserPaidPreview["status"], string> = {
   REFUNDED: "Fee refunded",
 };
 
-function PaidPreviewRow({ preview }: { preview: UserPaidPreview }) {
+function PaidPreviewRow({
+  preview,
+  documents,
+}: {
+  preview: UserPaidPreview;
+  documents: CustomerBillingDocument[];
+}) {
   const [isDownloading, setIsDownloading] = useState(false);
   // A lapsed or refunded preview has no book left to open.
   const canOpen = preview.status === "PAID" || preview.status === "APPLIED";
@@ -58,7 +67,10 @@ function PaidPreviewRow({ preview }: { preview: UserPaidPreview }) {
           View your book
         </Link>
       )}
-      {preview.status === "LAPSED" && preview.invoiceNumber && (
+      {/* A fee that lapsed without a new Tax Invoice (before the new bills started) has the older invoice only. */}
+      {preview.status === "LAPSED" &&
+        preview.invoiceNumber &&
+        !documents.some((doc) => doc.docType === "INV") && (
         <button
           type="button"
           onClick={() => download(preview.invoiceNumber!)}
@@ -69,6 +81,11 @@ function PaidPreviewRow({ preview }: { preview: UserPaidPreview }) {
           Download invoice
         </button>
       )}
+      {documents.length > 0 && (
+        <div className="w-full border-t border-gray-100 pt-3">
+          <BillingDocumentList documents={documents} />
+        </div>
+      )}
     </li>
   );
 }
@@ -76,6 +93,7 @@ function PaidPreviewRow({ preview }: { preview: UserPaidPreview }) {
 /** The customer's paid previews. Draws nothing when there are none. */
 export function PaidPreviewList() {
   const { data: previews } = useUserPaidPreviews();
+  const { data: bills } = useMyBillingDocuments();
   if (!previews?.length) return null;
 
   return (
@@ -83,7 +101,13 @@ export function PaidPreviewList() {
       <h2 className="text-lg font-bold text-gray-900">Paid previews</h2>
       <ul className="space-y-3">
         {previews.map((preview) => (
-          <PaidPreviewRow key={preview.id} preview={preview} />
+          <PaidPreviewRow
+            key={preview.id}
+            preview={preview}
+            documents={
+              bills?.paidPreviews.find((group) => group.paidPreviewId === preview.id)?.documents ?? []
+            }
+          />
         ))}
       </ul>
     </section>

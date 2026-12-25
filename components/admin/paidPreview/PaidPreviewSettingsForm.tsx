@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useSavePaidPreviewSettings } from "@/hooks/usePaidPreview";
-import { getErrorMessage } from "@/lib/utils";
+import { formatMoney, getErrorMessage } from "@/lib/utils";
 import type { PaidPreviewSettings } from "@/app/types/paidPreview";
 import {
   paidPreviewFormSchema,
@@ -85,6 +85,7 @@ const FIELD_WORDS: Record<string, string> = {
   softcoverAdjustment: "Softcover adjustment",
   hardcoverAdjustment: "Hardcover adjustment",
   previewPercent: "Preview percent",
+  validDays: "Valid for (days)",
 };
 
 /** "Validation failed - description: ..." as a sentence a person can read. */
@@ -99,6 +100,13 @@ function readableSaveError(message: string): string {
 }
 
 const inputClass = "h-11 rounded-xl bg-white";
+
+/** The rule, and how much the offer gives beyond the fee already paid (the fee is part of what is taken off). */
+function offerHint(fee: string, adjustment: string): string {
+  const extra = Number(adjustment) - Number(fee);
+  if (!(Number(fee) > 0) || !Number.isFinite(extra) || extra < 0) return "Not less than the fee.";
+  return `Not less than the fee. Extra discount beyond the fee: ${formatMoney(extra.toFixed(2), "INR")}.`;
+}
 
 export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSettings }) {
   const save = useSavePaidPreviewSettings();
@@ -122,6 +130,10 @@ export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSet
   }, [settings, reset]);
 
   const enabled = useWatch({ control, name: "enabled" });
+  const [fee, softcoverAdjustment, hardcoverAdjustment] = useWatch({
+    control,
+    name: ["fee", "softcoverAdjustment", "hardcoverAdjustment"],
+  });
   const gstRate = useWatch({ control, name: "gstRatePercent" });
 
   // Saved values that no longer pass the checks show their message at once, so they can be fixed.
@@ -176,18 +188,28 @@ export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSet
           </Field>
           <Field
             label="Taken off the softcover"
-            hint="Not less than the fee."
+            hint={offerHint(fee, softcoverAdjustment)}
             error={errors.softcoverAdjustment?.message}
           >
             <Input {...register("softcoverAdjustment")} inputMode="decimal" className={inputClass} />
           </Field>
           <Field
             label="Taken off the hardcover"
-            hint="Not less than the fee."
+            hint={offerHint(fee, hardcoverAdjustment)}
             error={errors.hardcoverAdjustment?.message}
           >
             <Input {...register("hardcoverAdjustment")} inputMode="decimal" className={inputClass} />
           </Field>
+          {/* Shown only when the backend knows the setting. */}
+          {settings.validDays !== undefined && (
+            <Field
+              label="Valid for (days)"
+              hint="How long an unused fee can be used on a book, from the day it is paid. 1 to 90. New purchases only: a fee already paid keeps the days it was promised."
+              error={errors.validDays?.message}
+            >
+              <Input {...register("validDays")} inputMode="numeric" className={inputClass} />
+            </Field>
+          )}
         </div>
       </Section>
 
@@ -225,7 +247,7 @@ export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSet
 
       <Section
         title="Tax invoice"
-        description="Used when the book is not bought in time. Clear the GSTIN, or set the rate to 0, to send a plain receipt with no tax lines. The rate is included in the fee."
+        description="Used when the book is not bought in time. Clear the GSTIN, or set the rate to 0, to send a plain receipt with no tax lines. The rate is included in the fee. A change applies to new purchases only: earlier purchases keep what they were promised."
       >
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
           <Field label="GSTIN" error={errors.gstin?.message}>

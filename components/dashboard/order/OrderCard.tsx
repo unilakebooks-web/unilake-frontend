@@ -8,6 +8,7 @@ import type { PublicOrderStatusCode, UserOrderRow } from "@/app/types/order";
 import { formatPrice } from "@/lib/utils";
 import { OrderStatusPill } from "./OrderStatusPill";
 import { OrderCoverImage } from "./OrderCoverImage";
+import { OrderBillingDocuments } from "./BillingDocuments";
 import { OrderDeletedNote, getOrderDeletion } from "./OrderDeletedNote";
 import { orderCancelledMessage } from "@/lib/orderCancelled";
 
@@ -125,6 +126,8 @@ export function OrderCard({ order }: { order: UserOrderRow }) {
         {order.shipmentIssue && (
           <p className="text-sm font-medium text-amber-800">{order.shipmentIssue.label}</p>
         )}
+
+        <OrderBillingDocuments orderId={order.id} />
 
         {action?.message && (
           <p className={`text-sm font-medium ${action.messageClass ?? "text-gray-600"}`}>

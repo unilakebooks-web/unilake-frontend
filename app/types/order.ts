@@ -264,11 +264,11 @@ export interface AdminOrderDetail {
    * paid before billing existed. The download is only offered when set.
    */
   bill: {
-    /** e.g. "BOS-26-00001" (printed with a leading "#"). */
+    /** e.g. "BOS-26-00001", or "BOS-26-27-00001" once the new GST bills are on (printed with a leading "#"). */
     billNumber: string;
     /** The payment time - the bill's Date of Issue. */
     billIssuedAt: string;
-    /** e.g. "BOS-26-00001_Aarav_Hardcover_The_Magic_Treehouse_3f6a1c2e.pdf": the bill number, then the name of the book's print PDF. */
+    /** e.g. "BOS-26-00001_Aarav_Hardcover_The_Magic_Treehouse_3f6a1c2e.pdf": the bill number, then the name of the book's print PDF. A new-style bill names its file as the backend sends it. */
     fileName?: string;
   } | null;
 

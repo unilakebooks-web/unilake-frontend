@@ -14,9 +14,14 @@ export async function fetchPublicPaidPreviewSettings(): Promise<PublicPaidPrevie
   return data;
 }
 
-export async function checkoutPaidPreview(sessionId: string): Promise<PaidPreviewCheckoutResponse> {
+/** `stateCode` is the buyer's two digit GST state code, needed while the new GST bills are on. */
+export async function checkoutPaidPreview(
+  sessionId: string,
+  stateCode?: string
+): Promise<PaidPreviewCheckoutResponse> {
   const { data } = await api.post<PaidPreviewCheckoutResponse>(
-    `/api/public/sessions/${sessionId}/paid-preview/checkout`
+    `/api/public/sessions/${sessionId}/paid-preview/checkout`,
+    stateCode ? { stateCode } : undefined
   );
   return data;
 }

@@ -23,7 +23,7 @@ export function PaidPreviewExample({ control }: { control: Control<PaidPreviewFo
       percent: String(values.previewPercent ?? ""),
       softcoverOff: String(values.softcoverAdjustment ?? ""),
       hardcoverOff: String(values.hardcoverAdjustment ?? ""),
-      days: String(validDays ?? 30),
+      days: String(values.validDays || validDays || 30),
     });
 
   return (

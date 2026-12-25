@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { gstStateByName } from "@/lib/gstStates";
 
 /**
  * Form validation for a saved address. Shared by the checkout address picker
@@ -29,6 +30,15 @@ export const addressFormSchema = z.object({
       code: "custom",
       path: ["zip"],
       message: "Enter a valid 6-digit pincode",
+    });
+  }
+  // An Indian state is picked from the list of states (a known short name or old spelling still counts), because the
+  // state decides the tax on the bill.
+  if (values.country === "IN" && values.state.trim() !== "" && !gstStateByName(values.state)) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["state"],
+      message: "Choose your state",
     });
   }
   // Indian numbers are 10 digits, with or without +91, 91, 0091 or 0 in front.

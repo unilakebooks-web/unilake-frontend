@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { gstStateByName } from "@/lib/gstStates";
 
 // ⚠️ Mirrors the backend's editOrderAddressBodySchema (validators/order.schema.ts), which holds
 // Shiprocket's own rules (found by trying each field on a real test order), plus the rules the
@@ -35,6 +36,10 @@ export function buildAddressEditSchema(opts: { country: string | null }) {
     .superRefine((values, ctx) => {
       if (opts.country === "IN" && !/^[1-9]\d{5}$/.test(values.zip)) {
         ctx.addIssue({ code: "custom", path: ["zip"], message: "An Indian pincode has 6 digits" });
+      }
+      // Frontend only: an Indian state comes from the list of states, because it decides the tax on the bill.
+      if (opts.country === "IN" && values.state !== "" && !gstStateByName(values.state)) {
+        ctx.addIssue({ code: "custom", path: ["state"], message: "Choose a state from the list" });
       }
       if (values.phone.startsWith("0")) {
         ctx.addIssue({ code: "custom", path: ["phone"], message: "The phone number cannot start with 0" });
