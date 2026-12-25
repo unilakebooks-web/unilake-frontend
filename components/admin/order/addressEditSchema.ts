@@ -26,7 +26,7 @@ export function buildAddressEditSchema(opts: { country: string | null }) {
       line1: z.string().trim().min(1, "Address line 1 is required").max(190, AT_MOST(190)).regex(ENGLISH_TEXT, ENGLISH_ONLY),
       line2: z.string().trim().max(190, AT_MOST(190)).regex(ENGLISH_TEXT, ENGLISH_ONLY),
       city: z.string().trim().min(1, "City is required").max(40, AT_MOST(40)),
-      state: z.string().trim().min(1, "State is required").max(30, AT_MOST(30)),
+      state: z.string().trim().min(1, "State is required").max(34, AT_MOST(34)),
       zip: z
         .string()
         .trim()
@@ -38,6 +38,10 @@ export function buildAddressEditSchema(opts: { country: string | null }) {
         ctx.addIssue({ code: "custom", path: ["zip"], message: "An Indian pincode has 6 digits" });
       }
       // Frontend only: an Indian state comes from the list of states, because it decides the tax on the bill.
+      // The picker spells one union territory in 34 characters; the server saves it in the short form Shiprocket takes.
+      if (opts.country !== "IN" && values.state.length > 30) {
+        ctx.addIssue({ code: "custom", path: ["state"], message: AT_MOST(30) });
+      }
       if (opts.country === "IN" && values.state !== "" && !gstStateByName(values.state)) {
         ctx.addIssue({ code: "custom", path: ["state"], message: "Choose a state from the list" });
       }
