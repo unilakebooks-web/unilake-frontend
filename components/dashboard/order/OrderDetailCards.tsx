@@ -7,7 +7,7 @@ import type { UserOrderDetail } from "@/app/types/order";
 import { formatPrice } from "@/lib/utils";
 import { OrderStatusPill } from "./OrderStatusPill";
 import { OrderCoverImage } from "./OrderCoverImage";
-import { BillingDocumentList } from "./BillingDocuments";
+import { BillingDocumentList, BillingDocumentsError } from "./BillingDocuments";
 import { useMyBillingDocuments } from "@/hooks/useBillingDocuments";
 import { OrderDeletedNote, getOrderDeletion } from "./OrderDeletedNote";
 
@@ -33,7 +33,7 @@ function Card({
 
 export function OrderDetailCards({ order }: { order: UserOrderDetail }) {
   const { shipping, comic } = order;
-  const { data: bills } = useMyBillingDocuments();
+  const { data: bills, isError: billsFailed, refetch: refetchBills } = useMyBillingDocuments();
   const documents = bills?.orders.find((group) => group.orderId === order.id)?.documents ?? [];
 
   const addressLines = [
@@ -173,6 +173,12 @@ export function OrderDetailCards({ order }: { order: UserOrderDetail }) {
       {documents.length > 0 && (
         <Card title="Your bills" icon={<FileText className="w-4 h-4" />}>
           <BillingDocumentList documents={documents} />
+        </Card>
+      )}
+
+      {billsFailed && !bills && (
+        <Card title="Your bills" icon={<FileText className="w-4 h-4" />}>
+          <BillingDocumentsError onRetry={() => refetchBills()} />
         </Card>
       )}
 

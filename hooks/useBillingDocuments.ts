@@ -10,8 +10,8 @@ import {
 import type { AdminBillingDocumentFilters } from "@/app/types/billing";
 
 /**
- * The customer's own documents. A failed call leaves `data` undefined, so My Orders looks as it does without
- * the new bills.
+ * The customer's own documents. A failed call leaves `data` undefined and `isError` set: the screens then say
+ * the bills could not be loaded, with a way to try again.
  */
 export function useMyBillingDocuments(enabled = true) {
   return useQuery({

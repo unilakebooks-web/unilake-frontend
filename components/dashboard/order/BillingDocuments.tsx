@@ -8,6 +8,7 @@ import { downloadMyBillingDocument } from "@/app/actions/billing";
 import { useMyBillingDocuments } from "@/hooks/useBillingDocuments";
 import { BILLING_DOC_LABEL, dayFromIst } from "@/lib/billingDocuments";
 import { getErrorMessage } from "@/lib/utils";
+import { RetryButton } from "@/components/shared/RetryButton";
 import type { CustomerBillingDocument } from "@/app/types/billing";
 
 function DocumentRow({ doc }: { doc: CustomerBillingDocument }) {
@@ -46,6 +47,21 @@ function DocumentRow({ doc }: { doc: CustomerBillingDocument }) {
   );
 }
 
+/** Said in place of the bills when they could not be read, with a way to try again. */
+export function BillingDocumentsError({ onRetry }: { onRetry: () => unknown }) {
+  return (
+    <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-red-700">
+      <p>Your bills could not be loaded.</p>
+      <RetryButton
+        onRetry={onRetry}
+        className="font-bold text-[#914A8C] hover:text-[#7a3e75] underline cursor-pointer"
+      >
+        Try again
+      </RetryButton>
+    </div>
+  );
+}
+
 /** A list of documents with a download button each. Draws nothing for an empty list. */
 export function BillingDocumentList({ documents }: { documents: CustomerBillingDocument[] }) {
   if (documents.length === 0) return null;
@@ -58,9 +74,10 @@ export function BillingDocumentList({ documents }: { documents: CustomerBillingD
   );
 }
 
-/** The bills of one order, under its card or on its page. Draws nothing when it has none. */
+/** The bills of one order, under its card or on its page. Draws nothing when it has none; says so when they cannot be read. */
 export function OrderBillingDocuments({ orderId }: { orderId: string }) {
-  const { data } = useMyBillingDocuments();
+  const { data, isError, refetch } = useMyBillingDocuments();
+  if (isError && !data) return <BillingDocumentsError onRetry={() => refetch()} />;
   const documents = data?.orders.find((group) => group.orderId === orderId)?.documents ?? [];
   if (documents.length === 0) return null;
   return (

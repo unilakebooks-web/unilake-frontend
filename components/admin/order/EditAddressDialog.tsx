@@ -61,6 +61,8 @@ export function EditAddressDialog({
   const { mutateAsync, isPending } = useEditOrderAddress(order.id);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const { shipping } = order;
+  // A bill in the new numbering is frozen when it is issued, so an address change does not reach it.
+  const hasFrozenBill = order.bill?.creditNoteDue !== undefined;
   // The newest change this form was filled in from; the dialog mounts when opened, so this
   // is fixed for as long as the form is. A save on top of a newer change is refused.
   const [baseSeq] = useState(() => order.addressHistory?.[0]?.seq ?? 0);
@@ -118,8 +120,11 @@ export function EditAddressDialog({
                 Change the delivery address
               </DialogTitle>
               <DialogDescription className="text-xs text-neutral-500 font-medium">
-                The old address stays in the history. The new one is sent to Shiprocket, and
-                the Bill of Supply shows it from now on. The country cannot be changed.
+                The old address stays in the history. The new one is sent to Shiprocket.{" "}
+                {hasFrozenBill
+                  ? "This order already has a Bill of Supply. It is not changed by this edit. If the delivery state was wrong, the tax on the bill stays as printed: ask for a Credit Note and a new bill."
+                  : "The Bill of Supply shows it from now on."}{" "}
+                The country cannot be changed.
               </DialogDescription>
             </div>
           </div>

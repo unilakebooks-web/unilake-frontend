@@ -111,6 +111,8 @@ function offerHint(fee: string, adjustment: string): string {
 
 export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSettings }) {
   const save = useSavePaidPreviewSettings();
+  // The new bills use their own SAC, rate and GSTIN: the three boxes stay as they were saved and cannot be edited.
+  const taxFixed = settings.taxFixedByBilling === true;
 
   const {
     register,
@@ -121,7 +123,15 @@ export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSet
     trigger,
     formState: { errors, isDirty },
   } = useForm<PaidPreviewFormValues>({
-    resolver: zodResolver(paidPreviewFormSchema),
+    // The three tax boxes cannot be edited then, so they are not checked: an old saved value must not block the rest.
+    resolver: async (values, context, options) => {
+      const result = await zodResolver(paidPreviewFormSchema)(
+        taxFixed ? { ...values, gstin: "", sacCode: "", gstRatePercent: "" } : values,
+        context,
+        options
+      );
+      return taxFixed && Object.keys(result.errors).length === 0 ? { values, errors: {} } : result;
+    },
     defaultValues: toFormValues(settings),
   });
 
@@ -136,8 +146,6 @@ export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSet
     name: ["fee", "softcoverAdjustment", "hardcoverAdjustment"],
   });
   const gstRate = useWatch({ control, name: "gstRatePercent" });
-  // The new bills use their own SAC, rate and GSTIN: the three boxes stay as they were saved and cannot be edited.
-  const taxFixed = settings.taxFixedByBilling === true;
 
   // Saved values that no longer pass the checks show their message at once, so they can be fixed.
   useEffect(() => {
@@ -146,7 +154,7 @@ export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSet
 
   const onSubmit = async (values: PaidPreviewFormValues) => {
     try {
-      await save.mutateAsync(toPayload(values));
+      await save.mutateAsync(toPayload(values, taxFixed));
       reset(values);
       toast.success("Paid preview settings saved");
     } catch (err) {

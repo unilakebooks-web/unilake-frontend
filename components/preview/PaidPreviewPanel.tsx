@@ -32,7 +32,11 @@ import type { SessionSnapshot } from "@/app/types/session";
 const STATE_REQUIRED_MESSAGE = "Choose your state to continue.";
 
 function isStateRequiredError(error: unknown): boolean {
-  return getErrorCode(error) === "VALIDATION_ERROR" && getErrorMessage(error, "") === STATE_REQUIRED_MESSAGE;
+  // The server sends no code of its own for this question, so the words are compared, ignoring case and spaces.
+  return (
+    getErrorCode(error) === "VALIDATION_ERROR" &&
+    getErrorMessage(error, "").trim().toLowerCase() === STATE_REQUIRED_MESSAGE.toLowerCase()
+  );
 }
 
 /** Marks the return from sign-in, so the payment window opens without a second press. */

@@ -107,8 +107,9 @@ export function toFormValues(settings: PaidPreviewSettings): PaidPreviewFormValu
   };
 }
 
-export function toPayload(values: PaidPreviewFormValues): PaidPreviewSettingsInput {
-  return {
+/** `taxFixed`: the three tax settings are not sent, so a stored value that fails the checks cannot block the save. */
+export function toPayload(values: PaidPreviewFormValues, taxFixed = false): PaidPreviewSettingsInput {
+  const payload: PaidPreviewSettingsInput = {
     ...values,
     fee: Number(values.fee),
     softcoverAdjustment: Number(values.softcoverAdjustment),
@@ -119,4 +120,10 @@ export function toPayload(values: PaidPreviewFormValues): PaidPreviewSettingsInp
     sacCode: values.sacCode || null,
     gstRatePercent: values.gstRatePercent ? Number(values.gstRatePercent) : null,
   };
+  if (taxFixed) {
+    delete payload.gstin;
+    delete payload.sacCode;
+    delete payload.gstRatePercent;
+  }
+  return payload;
 }

@@ -7,7 +7,7 @@ import { BookOpen, FileText, Loader2 } from "lucide-react";
 import { downloadPaidPreviewInvoice } from "@/app/actions/paidPreview";
 import { useUserPaidPreviews } from "@/hooks/usePaidPreview";
 import { useMyBillingDocuments } from "@/hooks/useBillingDocuments";
-import { BillingDocumentList } from "./BillingDocuments";
+import { BillingDocumentList, BillingDocumentsError } from "./BillingDocuments";
 import { PAID_PREVIEW_CURRENCY } from "@/lib/paidPreview";
 import { formatDisplayDate, formatPrice } from "@/lib/utils";
 import type { UserPaidPreview } from "@/app/types/paidPreview";
@@ -92,12 +92,13 @@ function PaidPreviewRow({
 /** The customer's paid previews. Draws nothing when there are none. */
 export function PaidPreviewList() {
   const { data: previews } = useUserPaidPreviews();
-  const { data: bills } = useMyBillingDocuments();
+  const { data: bills, isError: billsFailed, refetch: refetchBills } = useMyBillingDocuments();
   if (!previews?.length) return null;
 
   return (
     <section className="space-y-3">
       <h2 className="text-lg font-bold text-gray-900">Paid previews</h2>
+      {billsFailed && !bills && <BillingDocumentsError onRetry={() => refetchBills()} />}
       <ul className="space-y-3">
         {previews.map((preview) => (
           <PaidPreviewRow

@@ -90,9 +90,10 @@ export interface PaidPreviewSettingsInput {
   description: string;
   buttonLabel: string;
   termsText: string;
-  gstin: string | null;
-  sacCode: string | null;
-  gstRatePercent: number | null;
+  /** The three tax settings are left out while the new bills are on; the server then keeps what it has. */
+  gstin?: string | null;
+  sacCode?: string | null;
+  gstRatePercent?: number | null;
 }
 
 /** One of the signed-in customer's paid previews, as listed in My Orders. */
