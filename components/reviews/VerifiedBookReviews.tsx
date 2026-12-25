@@ -95,6 +95,7 @@ export default function VerifiedBookReviews({ comicId }: { comicId: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const isNear = useNearViewport(ref);
   const { data } = usePublicComicBookReviews(comicId, isNear);
+  // A failed fetch simply shows no section: this block is a nice to have and must never break the book page.
   const reviews = data?.reviews ?? [];
 
   const rowRef = useRef<HTMLDivElement>(null);

@@ -13,7 +13,6 @@ import { buildPageMetadata } from "@/lib/seo";
 import { MAX_RATING, type GoogleReview } from "@/app/types/googleReview";
 import type { CustomerReview } from "@/app/types/customerReview";
 import ReviewVideo from "@/components/reviews/ReviewVideo";
-import StarRow from "@/components/reviews/StarRow";
 import { GOOGLE_LISTING_URL } from "@/lib/googleListing";
 import { GOOGLE_REVIEW_MIN_STARS, aboveStarFloor } from "@/lib/googleReviewFloor";
 
@@ -46,10 +45,8 @@ export default async function ReviewsPage() {
     googleReviews = [];
   }
 
-  // The summary counts every active review; the cards below show only those from the minimum stars up.
+  // The cards below show only the reviews from the minimum stars up.
   const shownGoogleReviews = aboveStarFloor(googleReviews);
-  const googleAverage =
-    googleReviews.length > 0 ? googleReviews.reduce((sum, r) => sum + r.rating, 0) / googleReviews.length : null;
 
   return (
     <main className="min-h-screen bg-[#F8E7D2] flex flex-col">
@@ -80,20 +77,16 @@ export default async function ReviewsPage() {
         </Link>
 
         <div className="mb-10 flex flex-col items-center gap-4 rounded-3xl border border-[#E5E7EB] bg-white px-6 py-6 text-center shadow-sm">
-          {googleAverage !== null && (
-            <div className="flex flex-col items-center gap-2">
-              <StarRow rating={Math.round(googleAverage)} className="w-7 h-7" />
-              <p className={`${hankenGrotesk.className} text-lg font-extrabold text-[#000000]`}>
-                Rated {googleAverage.toFixed(1)} on Google ({googleReviews.length}{" "}
-                {googleReviews.length === 1 ? "review" : "reviews"})
+          <div className="flex flex-col items-center gap-2">
+            <p className={`${hankenGrotesk.className} text-lg font-extrabold text-[#000000]`}>
+              Read what parents say and add yours on our Google listing
+            </p>
+            {shownGoogleReviews.length < googleReviews.length && (
+              <p className={`${hankenGrotesk.className} text-sm text-[#555555]`}>
+                Showing {GOOGLE_REVIEW_MIN_STARS} and 5 star reviews
               </p>
-              {shownGoogleReviews.length < googleReviews.length && (
-                <p className={`${hankenGrotesk.className} text-sm text-[#555555]`}>
-                  Showing {GOOGLE_REVIEW_MIN_STARS} and 5 star reviews
-                </p>
-              )}
-            </div>
-          )}
+            )}
+          </div>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <a
               href={GOOGLE_LISTING_URL}
