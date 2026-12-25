@@ -23,7 +23,7 @@ export default function BookReviews({ comicId }: { comicId: string }) {
             <h2
               className={`${chauPhilomeneOne.className} text-3xl md:text-4xl text-center text-[#914A8C] mb-12`}
             >
-              What parents say about this book
+              Loved by parents
             </h2>
             <div className="flex flex-wrap justify-center gap-y-14 gap-x-10 lg:gap-x-12">
               {reviews.map((review) => (
