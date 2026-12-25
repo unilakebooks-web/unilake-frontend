@@ -141,10 +141,10 @@ export default function VerifiedBookReviews({ comicId }: { comicId: string }) {
             id="verified-reviews-heading"
             className={`${chauPhilomeneOne.className} text-3xl md:text-4xl text-center text-[#914A8C]`}
           >
-            What parents say
+            Verified buyer reviews
           </h2>
           <p className={`${hankenGrotesk.className} text-center text-[#555555] font-medium mt-2 mb-10`}>
-            Reviews from verified buyers
+            From parents who bought this book
           </p>
 
           <div
