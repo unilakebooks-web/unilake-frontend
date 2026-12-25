@@ -16,7 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { StateSelect } from "@/components/shared/StateSelect";
+import { StateNotInListHint, StateSelect } from "@/components/shared/StateSelect";
 import { useEditOrderAddress } from "@/hooks/useOrders";
 import { getErrorMessage } from "@/lib/utils";
 import type { AdminOrderDetail, AddressSyncStatus } from "@/app/types/order";
@@ -148,6 +148,7 @@ export function EditAddressDialog({
                   {...form.register(field.name)}
                 />
               )}
+              {field.name === "state" && shipping.country === "IN" && <StateNotInListHint value={stateValue} />}
               {form.formState.errors[field.name] && (
                 <p className="text-[11px] font-semibold text-red-600">
                   {form.formState.errors[field.name]?.message}

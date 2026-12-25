@@ -37,7 +37,7 @@ import { useCountryHydration } from "@/hooks/useCountryHydration";
 import { useCountryStore } from "@/stores/useCountryStore";
 import { usePincodeAutofill } from "@/hooks/usePincodeAutofill";
 import { PincodeNotFoundHint, PincodeSuggestions } from "@/components/shared/PincodeSuggestions";
-import { StateSelect } from "@/components/shared/StateSelect";
+import { StateNotInListHint, StateSelect } from "@/components/shared/StateSelect";
 import { Loader2 } from "lucide-react";
 
 interface AddressFormModalProps {
@@ -256,6 +256,7 @@ export function AddressFormModal({
                         )}
                       </FormControl>
                       <FormMessage className="text-xs text-red-500" />
+                      {country === "IN" && <StateNotInListHint value={field.value} />}
                       <PincodeSuggestions
                         options={autofill.suggestions.state}
                         onSelect={(value) => autofill.applySuggestion("state", value)}

@@ -68,3 +68,16 @@ export function StateSelect({
     </Select>
   );
 }
+
+/**
+ * The note under a state field whose text no list entry matches (an address saved before the list, such as
+ * "Bangalore"): the picker shows empty for it, and this says why and what to do.
+ */
+export function StateNotInListHint({ value }: { value: string }) {
+  if (value.trim() === "" || gstStateByName(value)) return null;
+  return (
+    <p className="text-xs font-medium text-amber-800 break-words">
+      Choose your state from the list. This address was saved with &ldquo;{value}&rdquo;, which is not on it.
+    </p>
+  );
+}

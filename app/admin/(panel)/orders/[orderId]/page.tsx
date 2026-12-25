@@ -84,7 +84,7 @@ export default function OrderDetailPage({
       <ShipmentSection order={order} />
       <OrderPagesSection order={order} />
       <OrderInfoCards order={order} />
-      <OrderDocumentsCard orderId={order.id} />
+      <OrderDocumentsCard orderId={order.id} creditNoteDue={order.bill?.creditNoteDue} />
       <WebhookEventsLog events={order.webhookEvents} />
     </div>
   );

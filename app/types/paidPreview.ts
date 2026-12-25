@@ -74,6 +74,8 @@ export interface PaidPreviewSettings {
   gstin: string | null;
   sacCode: string | null;
   gstRatePercent: string | null;
+  /** True while the new GST bills are on: the tax invoice then ignores the three tax settings. Older backends omit it. */
+  taxFixedByBilling?: boolean;
 }
 
 export interface PaidPreviewSettingsInput {

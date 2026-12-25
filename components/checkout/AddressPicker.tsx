@@ -44,7 +44,7 @@ import { AddressDeleteDialog } from "@/components/dashboard/address/AddressDelet
 import { getErrorCode, getErrorMessage } from "@/lib/utils";
 import { usePincodeAutofill } from "@/hooks/usePincodeAutofill";
 import { PincodeNotFoundHint, PincodeSuggestions } from "@/components/shared/PincodeSuggestions";
-import { StateSelect } from "@/components/shared/StateSelect";
+import { StateNotInListHint, StateSelect } from "@/components/shared/StateSelect";
 
 /** Once payment has started only an address in the order's country can be used (the price depends on the country). */
 const sameCountryOnlyMessage = (countryName: string | null) =>
@@ -659,6 +659,7 @@ export default function AddressPicker({ sessionId, snapshot, onAddressApplied }:
                         )}
                       </FormControl>
                       <FormMessage />
+                      {country === "IN" && <StateNotInListHint value={field.value} />}
                       <PincodeSuggestions
                         options={autofill.suggestions.state}
                         onSelect={(value) => autofill.applySuggestion("state", value)}

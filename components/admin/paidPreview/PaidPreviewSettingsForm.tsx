@@ -100,6 +100,7 @@ function readableSaveError(message: string): string {
 }
 
 const inputClass = "h-11 rounded-xl bg-white";
+const fixedInputClass = "h-11 rounded-xl bg-neutral-100 text-neutral-600";
 
 /** The rule, and how much the offer gives beyond the fee already paid (the fee is part of what is taken off). */
 function offerHint(fee: string, adjustment: string): string {
@@ -135,6 +136,8 @@ export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSet
     name: ["fee", "softcoverAdjustment", "hardcoverAdjustment"],
   });
   const gstRate = useWatch({ control, name: "gstRatePercent" });
+  // The new bills use their own SAC, rate and GSTIN: the three boxes stay as they were saved and cannot be edited.
+  const taxFixed = settings.taxFixedByBilling === true;
 
   // Saved values that no longer pass the checks show their message at once, so they can be fixed.
   useEffect(() => {
@@ -247,21 +250,39 @@ export function PaidPreviewSettingsForm({ settings }: { settings: PaidPreviewSet
 
       <Section
         title="Tax invoice"
-        description="Used when the book is not bought in time. Clear the GSTIN, or set the rate to 0, to send a plain receipt with no tax lines. The rate is included in the fee. A change applies to new purchases only: earlier purchases keep what they were promised."
+        description={
+          taxFixed
+            ? "Used when the book is not bought in time. While the new billing is on, tax invoices always use SAC 998391 at 18% GST and the seller's GSTIN. The boxes below are not used and cannot be changed now."
+            : "Used when the book is not bought in time. Clear the GSTIN, or set the rate to 0, to send a plain receipt with no tax lines. The rate is included in the fee. A change applies to new purchases only: earlier purchases keep what they were promised."
+        }
       >
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
           <Field label="GSTIN" error={errors.gstin?.message}>
-            <Input {...register("gstin")} className={inputClass} />
+            <Input {...register("gstin")} readOnly={taxFixed} className={taxFixed ? fixedInputClass : inputClass} />
           </Field>
           <Field label="SAC code" error={errors.sacCode?.message}>
-            <Input {...register("sacCode")} inputMode="numeric" className={inputClass} />
+            <Input
+              {...register("sacCode")}
+              inputMode="numeric"
+              readOnly={taxFixed}
+              className={taxFixed ? fixedInputClass : inputClass}
+            />
           </Field>
           <Field
             label="GST rate (percent)"
             error={errors.gstRatePercent?.message}
-            hint={Number(gstRate) > UNUSUAL_GST_RATE ? "This rate is unusually high. Check it with your accountant." : undefined}
+            hint={
+              !taxFixed && Number(gstRate) > UNUSUAL_GST_RATE
+                ? "This rate is unusually high. Check it with your accountant."
+                : undefined
+            }
           >
-            <Input {...register("gstRatePercent")} inputMode="decimal" className={inputClass} />
+            <Input
+              {...register("gstRatePercent")}
+              inputMode="decimal"
+              readOnly={taxFixed}
+              className={taxFixed ? fixedInputClass : inputClass}
+            />
           </Field>
         </div>
       </Section>

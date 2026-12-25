@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { format } from "date-fns";
 import { toast } from "sonner";
 import { BookOpen, FileText, Loader2 } from "lucide-react";
 import { downloadPaidPreviewInvoice } from "@/app/actions/paidPreview";
@@ -10,7 +9,7 @@ import { useUserPaidPreviews } from "@/hooks/usePaidPreview";
 import { useMyBillingDocuments } from "@/hooks/useBillingDocuments";
 import { BillingDocumentList } from "./BillingDocuments";
 import { PAID_PREVIEW_CURRENCY } from "@/lib/paidPreview";
-import { formatPrice } from "@/lib/utils";
+import { formatDisplayDate, formatPrice } from "@/lib/utils";
 import type { UserPaidPreview } from "@/app/types/paidPreview";
 import type { CustomerBillingDocument } from "@/app/types/billing";
 
@@ -49,13 +48,13 @@ function PaidPreviewRow({
         <h3 className="break-words font-bold text-gray-900 leading-tight">{preview.comicTitle}</h3>
         <p className="text-sm text-gray-500 mt-1">
           {formatPrice(preview.fee, PAID_PREVIEW_CURRENCY)}
-          {preview.paidAt && ` · paid ${format(new Date(preview.paidAt), "d MMM yyyy")}`}
+          {preview.paidAt && ` · paid ${formatDisplayDate(preview.paidAt)}`}
         </p>
         <p className="text-sm font-medium text-gray-600 mt-1">
           {STATUS_TEXT[preview.status]}
           {preview.status === "PAID" &&
             preview.expiresAt &&
-            `, until ${format(new Date(preview.expiresAt), "d MMM yyyy")}`}
+            `, until ${formatDisplayDate(preview.expiresAt)}`}
         </p>
       </div>
       {canOpen && (

@@ -22,11 +22,18 @@ import { ORDERS_PAUSED_MESSAGE } from "@/lib/storeStatus";
 import { PAID_PREVIEW_CURRENCY, recallPreviewState, rememberPreviewState } from "@/lib/paidPreview";
 import { gstStateByName } from "@/lib/gstStates";
 import { waitForPreviewPayment } from "@/lib/waitForPreviewPayment";
-import { formatPrice, getErrorCode, getErrorMessage } from "@/lib/utils";
+import { formatDisplayDate, formatPrice, getErrorCode, getErrorMessage } from "@/lib/utils";
 import LoginModal from "../checkout/LoginModal";
 import { StateSelect } from "../shared/StateSelect";
-import type { PreviewCredit } from "@/app/types/paidPreview";
+import type { PreviewCredit, PublicPaidPreviewSettings } from "@/app/types/paidPreview";
 import type { SessionSnapshot } from "@/app/types/session";
+
+/** The question the server asks when it needs the buyer's state and the page did not send one. */
+const STATE_REQUIRED_MESSAGE = "Choose your state to continue.";
+
+function isStateRequiredError(error: unknown): boolean {
+  return getErrorCode(error) === "VALIDATION_ERROR" && getErrorMessage(error, "") === STATE_REQUIRED_MESSAGE;
+}
 
 /** Marks the return from sign-in, so the payment window opens without a second press. */
 const BUY_PARAM = "buy";
@@ -48,7 +55,7 @@ function CreditNote({
         <strong>{title}</strong> Get{" "}
         {formatPrice(credit.softcoverAdjustment, PAID_PREVIEW_CURRENCY)} off the softcover or{" "}
         {formatPrice(credit.hardcoverAdjustment, PAID_PREVIEW_CURRENCY)} off the hardcover, valid
-        until {format(new Date(credit.expiresAt), "d MMM yyyy")}.
+        until {formatDisplayDate(credit.expiresAt)}.
         {children}
       </span>
     </div>
@@ -174,6 +181,14 @@ export default function PaidPreviewPanel({ snapshot }: { snapshot: SessionSnapsh
     stateTriggerRef.current?.focus();
   };
 
+  // Set when the server asked for a state the page did not know to ask for: once the field is drawn, it is brought into view.
+  const askWhenShownRef = useRef(false);
+  useEffect(() => {
+    if (!askState || !askWhenShownRef.current) return;
+    askWhenShownRef.current = false;
+    askForState();
+  }, [askState]);
+
   const startPayment = async () => {
     if (isStarting || authLoading || !settings) return;
     if (ordersPaused) {
@@ -231,6 +246,17 @@ export default function PaidPreviewPanel({ snapshot }: { snapshot: SessionSnapsh
       console.error("Preview checkout failed:", error);
       if (getErrorCode(error) === "FORBIDDEN") {
         setShowLogin(true);
+      } else if (!askState && isStateRequiredError(error)) {
+        // The page was told the new bills are off, but they have been switched on since: read the settings again,
+        // and the state field appears without reloading the page.
+        const settingsKey = ["public-paid-preview-settings"];
+        await queryClient.invalidateQueries({ queryKey: settingsKey });
+        if (queryClient.getQueryData<PublicPaidPreviewSettings>(settingsKey)?.gstBillingEnabled === false) {
+          toast.error(getErrorMessage(error, "Failed to start payment. Please try again."));
+        } else {
+          askWhenShownRef.current = true;
+          setStateMissing(true);
+        }
       } else {
         toast.error(getErrorMessage(error, "Failed to start payment. Please try again."));
         void refresh();
@@ -276,7 +302,7 @@ export default function PaidPreviewPanel({ snapshot }: { snapshot: SessionSnapsh
     const paidFor = credit.paidFor;
     const title = paidFor
       ? `You paid the preview fee${
-          paidFor.paidAt ? ` on ${format(new Date(paidFor.paidAt), "d MMM yyyy")}` : ""
+          paidFor.paidAt ? ` on ${formatDisplayDate(paidFor.paidAt)}` : ""
         } for another copy of ${snapshot.comic.title}${
           paidFor.childName ? `, made for ${paidFor.childName}` : ""
         }.${paidFor.movedAway ? " Its extra pages are shown there now." : ""}`

@@ -14,6 +14,7 @@ import {
   dayFromIst,
   financialYearLabel,
 } from "@/lib/billingDocuments";
+import { istDay } from "@/lib/statsRange";
 import { formatMoney, getErrorMessage } from "@/lib/utils";
 import { BillingDocumentActions, BillingStatusBadge } from "./BillingDocumentActions";
 import type { AdminBillingDocument, BillingDocStatus, BillingDocType } from "@/app/types/billing";
@@ -25,9 +26,9 @@ const selectClass = "h-10 rounded-xl border border-neutral-200 bg-white px-3 tex
 
 /** Financial years from the first one to the one after today's, newest first. */
 function financialYearOptions(): number[] {
-  const now = new Date();
-  // India's year starts on 1 April; the browser's own month is close enough for a list of choices.
-  const current = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+  // India's year starts on 1 April, read on the India date whatever the browser's time zone.
+  const [istYear, istMonth] = istDay().split("-").map(Number);
+  const current = istMonth >= 4 ? istYear : istYear - 1;
   const years: number[] = [];
   for (let year = Math.max(current + 1, FIRST_FINANCIAL_YEAR); year >= FIRST_FINANCIAL_YEAR; year--) {
     years.push(year);
@@ -223,7 +224,8 @@ export function BillingDocumentsLedger() {
                       <div className="font-semibold text-neutral-900 break-words">{doc.customerName}</div>
                       <div className="text-xs text-neutral-500 break-words">{doc.contact}</div>
                       <div className="text-xs text-neutral-700">
-                        {doc.stateName} ({doc.stateCode})
+                        {doc.stateName}
+                        {doc.stateCode && ` (${doc.stateCode})`}
                       </div>
                     </td>
                     <td className="px-2 py-3 whitespace-nowrap">{formatMoney(doc.grandTotal, "INR")}</td>
