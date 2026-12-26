@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, Play, Volume2, VolumeX } from "lucide-react"
 import { toImageUrl } from "@/lib/imageUrl";
 import { VideoSeekBar } from "@/components/shared/VideoSeekBar";
 import { useVideoPlayback } from "@/hooks/useVideoPlayback";
+import { useSwipe } from "@/hooks/useSwipe";
 import { isSoundRefused, playOrFallBackToMuted } from "@/lib/videoPlay";
 
 interface ComicThumbnailCarouselProps {
@@ -198,6 +199,9 @@ export default function ComicThumbnailCarousel({
     setCurrentIndex(safeIndex === slides.length - 1 ? 0 : safeIndex + 1);
   };
 
+  // A finger swipe on the cover does what the arrows do.
+  const swipe = useSwipe(handlePrevious, handleNext);
+
   // A real user gesture, so unmuting here is always honoured by the browser.
   const handleToggleMute = () => {
     const video = videoRef.current;
@@ -230,7 +234,7 @@ export default function ComicThumbnailCarousel({
     <div className="flex flex-col items-center w-full max-w-[480px]">
       {/* Carousel Container - its height follows the cover box below, so the
           arrows (top-1/2) stay vertically centred on whatever shape it has. */}
-      <div className="relative w-full flex items-center justify-center mb-6 px-4">
+      <div className="relative w-full flex items-center justify-center mb-6 px-4" {...swipe}>
 
         {/* Book Cover Container with slight tilt. A 1:1 square on every
             slide, video included, so the box never changes size. */}

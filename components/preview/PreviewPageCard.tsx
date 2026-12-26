@@ -13,6 +13,7 @@ import { PublicComicDetailPage } from "@/app/types/comic";
 import { toImageUrl } from "@/lib/imageUrl";
 import { useReaderPageView } from "@/hooks/useReaderPageView";
 import { pageLabel } from "@/lib/pageLabel";
+import { useSwipe } from "@/hooks/useSwipe";
 
 /**
  * Widest a page card is ever drawn, in px. The cap that applies to landscape
@@ -201,6 +202,12 @@ export default function PreviewPageCard({
     }
   };
 
+  // A swipe on the page does what the side arrows do, where they would.
+  const swipe = useSwipe(
+    () => showNavigation && canGoPrev && step(-1),
+    () => showNavigation && canGoNext && step(1)
+  );
+
   // The session snapshot carries dimensions for EVERY page; comicDetail only
   // covers preview pages, which is why a locked card used to fall through to a
   // 1024-square box and render the wrong shape. Snapshot first, comicDetail
@@ -232,7 +239,7 @@ export default function PreviewPageCard({
           maxWidth: `min(${PAGE_MAX_WIDTH_PX}px, calc(${aspectRatio} * ${PAGE_MAX_HEIGHT_VH}vh))`,
         }}
       >
-        <div className="relative w-full">
+        <div className="relative w-full" {...swipe}>
           <div
             className="relative w-full rounded-lg overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.2)] bg-slate-100 ring-1 ring-black/5"
             style={
