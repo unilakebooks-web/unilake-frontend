@@ -5,6 +5,8 @@ import { usePaidPreviewOffer } from "@/hooks/usePaidPreview";
 import { EXTRA_PAGES_ID, PAID_PREVIEW_CARD_ID, scrollToId } from "@/lib/paidPreview";
 import type { SessionSnapshot } from "@/app/types/session";
 
+const STRIP_BUTTON_CLASS = `${poppins.className} shrink-0 rounded-full border-2 border-[#1e1c4a] bg-[#FFD54A] px-4 py-1.5 text-sm font-extrabold text-[#3F3C95] hover:brightness-105`;
+
 export function StripBox({
   text,
   action,
@@ -22,7 +24,7 @@ export function StripBox({
       <button
         type="button"
         onClick={onClick}
-        className={`${poppins.className} shrink-0 rounded-full border-2 border-[#1e1c4a] bg-[#FFD54A] px-4 py-1.5 text-sm font-extrabold text-[#3F3C95] hover:brightness-105`}
+        className={STRIP_BUTTON_CLASS}
       >
         {action}
       </button>
@@ -39,7 +41,19 @@ export default function PaidPreviewStrip({ snapshot }: { snapshot: SessionSnapsh
   const toCard = () => scrollToId(PAID_PREVIEW_CARD_ID);
 
   if (offered && settings) {
-    return <StripBox text={settings.heading} action={settings.buttonLabel} onClick={toCard} />;
+    // A phone shows the button alone: with the line beside it, the top of the page pushed the first page too far down.
+    return (
+      <>
+        <div className="mt-3 flex justify-center md:hidden">
+          <button type="button" onClick={toCard} className={STRIP_BUTTON_CLASS}>
+            {settings.buttonLabel}
+          </button>
+        </div>
+        <div className="hidden md:block">
+          <StripBox text={settings.heading} action={settings.buttonLabel} onClick={toCard} />
+        </div>
+      </>
+    );
   }
   if (move) {
     return (

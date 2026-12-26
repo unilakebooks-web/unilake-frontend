@@ -90,6 +90,31 @@ export default function PreviewViewer({
 }: PreviewViewerProps) {
   const { data: comicDetail } = usePublicComic(snapshot.comicId);
 
+  // On a phone the description shows a line and a half until "Read More" is tapped, so the first page is reached
+  // sooner. The button only shows when the cut actually hid something, so it is measured, as on the team cards.
+  const descriptionRef = useRef<HTMLParagraphElement>(null);
+  const [descriptionOpen, setDescriptionOpen] = useState(false);
+  const [descriptionCut, setDescriptionCut] = useState(false);
+
+  useEffect(() => {
+    const el = descriptionRef.current;
+    if (!el) return;
+    // The +1 absorbs sub-pixel rounding.
+    const measure = () => setDescriptionCut(el.scrollHeight > el.clientHeight + 1);
+    measure();
+    let cancelled = false;
+    // The webfont arrives after the first paint and changes how many lines the text takes.
+    document.fonts?.ready.then(() => {
+      if (!cancelled) measure();
+    });
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
+  }, [comicDetail?.description]);
+
   // Rotated ONCE here and handed to every card, so all the "GENERATING…" boxes
   // on the page show the same fact and change together. Running the hook inside
   // each card would leave them drifting out of step within seconds.
@@ -364,7 +389,7 @@ export default function PreviewViewer({
               so the hint sits right under the heading. */}
           {!adminView && (
             <div className="mt-3 flex justify-center md:hidden">
-              <ScrollDownHint targetId={FIRST_PAGE_ID} label="Scroll down to see your pages" />
+              <ScrollDownHint targetId={FIRST_PAGE_ID} label="Scroll down to see your pages" sideArrows />
             </div>
           )}
 
@@ -374,14 +399,33 @@ export default function PreviewViewer({
               title it cannot render until that query resolves, and it is null
               for comics where no admin wrote one.
 
-              Shown in full, no clamp. Safe to render as text: Comic.description
+              Shown in full from md up. Safe to render as text: Comic.description
               is plain @db.Text, not the TipTap HTML that blogs and site pages
               carry - so no sanitiser is involved. whitespace-pre-line keeps any
-              paragraph breaks the admin typed. */}
+              paragraph breaks the admin typed.
+
+              On a phone it is cut to a line and a half (1.5 × the 1.625 line
+              height) and fades out, until "Read More" opens it. Text that fits
+              is neither faded nor given the button. */}
           {comicDetail?.description && (
-            <p className={`${hankenGrotesk.className} mt-3 mx-auto max-w-2xl text-sm md:text-base text-gray-600 leading-relaxed whitespace-pre-line`}>
+            <p
+              ref={descriptionRef}
+              id="preview-description"
+              className={`${hankenGrotesk.className} mt-3 mx-auto max-w-2xl text-sm md:text-base text-gray-600 leading-relaxed whitespace-pre-line ${descriptionOpen ? "" : "max-h-[2.4375em] overflow-hidden md:max-h-none md:overflow-visible"} ${!descriptionOpen && descriptionCut ? "[mask-image:linear-gradient(to_bottom,#000_50%,transparent)] md:[mask-image:none]" : ""}`}
+            >
               {comicDetail.description}
             </p>
+          )}
+          {comicDetail?.description && (descriptionCut || descriptionOpen) && (
+            <button
+              type="button"
+              onClick={() => setDescriptionOpen((open) => !open)}
+              aria-expanded={descriptionOpen}
+              aria-controls="preview-description"
+              className={`${hankenGrotesk.className} md:hidden mt-1 text-sm font-bold text-blue-700 hover:underline cursor-pointer`}
+            >
+              {descriptionOpen ? "Read Less" : "Read More"}
+            </button>
           )}
 
           {/* Instructions for a book still being made and picked. Once it is
@@ -389,7 +433,8 @@ export default function PreviewViewer({
               speak to the customer, so the admin view drops them too. */}
           {!isSentToPrint && !adminView && (
             <div className="mt-4 flex flex-col items-center gap-2 text-gray-500 text-sm md:text-base font-medium">
-              <span className="flex items-center gap-2">
+              {/* Desktop only: on a phone the text before the first page is kept short. */}
+              <span className="hidden md:flex items-center gap-2">
                 <ImageIcon size={18} className="text-[#3F3C95]" /> Watch the story come alive one page at a time!
               </span>
               <span className="flex items-center gap-2">

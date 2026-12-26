@@ -57,14 +57,17 @@ export default function GoogleReviews({ showAllLink = true }: { showAllLink?: bo
             so centering on the whole box sat the title visibly low. The UFO
             slot stretches to this same row, so the beam follows the title.
             Title sizes are capped per breakpoint so title + UFO still fit
-            the screen width (the UFO takes most of it). */}
+            the screen width (the UFO takes most of it). On phones the title
+            breaks after "What" so the UFO can be drawn larger (205px; two
+            lines still fit the band's flat strip, and 205px + the wider second
+            line fit a 360px screen). */}
         <div className="absolute inset-x-0 top-[14.8%] bottom-[22.8%] max-w-7xl mx-auto w-full px-4 sm:px-8 flex justify-center pointer-events-none sm:-translate-x-4 md:-translate-x-6 lg:-translate-x-8 xl:-translate-x-12 2xl:-translate-x-24">
           {/* UFO slot - full band height (flex stretch), UFO width.
               Measured from ufoImg.png: the beam tip is 86.4% down the image
               and 2.9% short of its right edge (transparent margin). Centering
               that tip on the band and nudging the image right by the margin
               puts the beam level with, and touching, the title. */}
-          <div className="relative shrink-0 w-[150px] sm:w-[320px] md:w-[400px] lg:w-[540px] xl:w-[700px]">
+          <div className="relative shrink-0 w-[205px] sm:w-[320px] md:w-[400px] lg:w-[540px] xl:w-[700px]">
             <Image
               src="/assets/home_page/ufoImg.png"
               alt=""
@@ -90,13 +93,14 @@ export default function GoogleReviews({ showAllLink = true }: { showAllLink?: bo
               self-center
               shrink-0
               whitespace-nowrap
+              uppercase
               text-white
               ${BANNER_HEADING_SIZE}
               z-30
               relative
             `}
           >
-            What parents say
+            What <br className="sm:hidden" />parents say
           </h2>
         </div>
       </div>
