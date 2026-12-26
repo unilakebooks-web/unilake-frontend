@@ -360,6 +360,13 @@ export default function PreviewViewer({
                 ? "Your Complete Storybook"
                 : `Preview for ${snapshot.childName || "Your Child"}`}
           </h2>
+          {/* On a phone the first page starts below the first screen, and a long description pushes it further,
+              so the hint sits right under the heading. */}
+          {!adminView && (
+            <div className="mt-3 flex justify-center md:hidden">
+              <ScrollDownHint targetId={FIRST_PAGE_ID} label="Scroll down to see your pages" />
+            </div>
+          )}
 
           {!isPaid && !adminView && <PaidPreviewStrip snapshot={snapshot} />}
 
@@ -391,12 +398,6 @@ export default function PreviewViewer({
             </div>
           )}
           {headerAction}
-          {/* On a phone the heading fills the first screen and the first page starts below it. */}
-          {!adminView && (
-            <div className="mt-4 flex justify-center md:hidden">
-              <ScrollDownHint targetId={FIRST_PAGE_ID} label="Scroll down to see your pages" />
-            </div>
-          )}
         </div>
 
         {/* Cover Page */}
