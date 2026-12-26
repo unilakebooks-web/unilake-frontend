@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { chauPhilomeneOne, hankenGrotesk } from "@/app/fonts";
+import { toImageUrl } from "@/lib/imageUrl";
 import TeamMemberSocials from "@/components/team/TeamMemberSocials";
 import TeamMemberModal from "@/components/team/TeamMemberModal";
 import type { TeamMember } from "@/app/types/teamMember";
@@ -11,6 +12,11 @@ interface TeamMemberCardProps {
   member: TeamMember;
   /** The name's heading level: h3 under a section heading (homepage), h2 straight under the page's h1 (/team). */
   titleTag?: "h2" | "h3";
+  /**
+   * Preload the frame and photo with the page (default). The homepage turns it off: its team section is far below
+   * the fold, and a preload per card in the page head competed with the main picture on a phone connection.
+   */
+  preloadPictures?: boolean;
 }
 
 /**
@@ -24,7 +30,7 @@ interface TeamMemberCardProps {
  * here. /team is a server component and this is a client one - that is fine,
  * TeamMember is plain JSON and crosses the boundary without trouble.
  */
-export default function TeamMemberCard({ member, titleTag: Title = "h3" }: TeamMemberCardProps) {
+export default function TeamMemberCard({ member, titleTag: Title = "h3", preloadPictures = true }: TeamMemberCardProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   // "Read more" is only honest when the clamp actually cut something off, so
@@ -77,7 +83,7 @@ export default function TeamMemberCard({ member, titleTag: Title = "h3" }: TeamM
           alt=""
           fill
           className="pointer-events-none select-none z-0 object-contain"
-          priority
+          priority={preloadPictures}
         />
 
         {/* Card Content Container.
@@ -94,12 +100,12 @@ export default function TeamMemberCard({ member, titleTag: Title = "h3" }: TeamM
           <div className="relative w-full aspect-square max-w-[120px] sm:max-w-[135px] mb-3 rounded-full overflow-hidden flex items-center justify-center bg-[#914B8C]/10 border-2 border-white shadow-sm shrink-0">
             {member.imageUrl ? (
               <Image
-                src={member.imageUrl}
+                src={toImageUrl(member.imageUrl)}
                 alt={member.imageAlt || member.name}
                 fill
                 sizes="155px"
                 className="object-cover"
-                priority
+                priority={preloadPictures}
               />
             ) : (
               <span
