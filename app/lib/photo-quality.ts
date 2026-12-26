@@ -45,12 +45,14 @@ export function judgeFace(score: number, sharpness: number): FaceQuality {
 }
 
 /**
- * From this blink score up, on both eyes, the eyes are taken as closed and the customer is warned. Measured: open eyes
- * 0.01 to 0.29 on real photos, big smiles included; not yet measured on closed eyes. It is set well above that,
- * because a smile or a look downwards raises the scores part of the way, and a child with open eyes should not be
- * told otherwise.
+ * From this blink score up, on both eyes, the eyes are taken as closed and the customer is warned. Measured on real
+ * photos: with open eyes the higher score was 0.01 to 0.29, big smiles included (one strong squinting smile reached
+ * 0.46, in a photo refused as unclear before this check). With closed eyes the lower score was 0.36 to 0.70: about
+ * 0.5 for a face looking at the camera, and lowest for a face turned to the side or looking down. So a face looking
+ * at the camera with closed eyes is caught, open eyes keep a wide margin, and a turned face with closed eyes may get
+ * no warning, which is the safe way to be wrong.
  */
-export const CLOSED_EYES_MIN = 0.6;
+export const CLOSED_EYES_MIN = 0.45;
 
 /** Whether both eyes look closed, from the model's blink score for each eye (0 is open, 1 is closed). */
 export function blinkScoresLookClosed(leftBlink: number, rightBlink: number): boolean {
