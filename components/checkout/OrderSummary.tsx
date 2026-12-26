@@ -150,6 +150,9 @@ export default function OrderSummary({ snapshot, coupon }: OrderSummaryProps) {
               // shows the whole page. The fallback thumbnail keeps its old crop.
               className={summaryImage.isGenerated ? "object-contain" : "object-cover"}
               sizes={`${summaryImage.width}px`}
+              // A generated page is the child's picture: served as is, so no resized copy outlives the files when
+              // they are deleted (the optimiser keeps its copies for weeks and they cannot be cleared).
+              unoptimized={summaryImage.isGenerated}
             />
           </div>
         )}

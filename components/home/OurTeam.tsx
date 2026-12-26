@@ -100,7 +100,7 @@ export default function OurTeam({ members }: OurTeamProps) {
           {/* 3-Column Team Cards Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-16 gap-x-10 lg:gap-x-12">
             {members.map((member) => (
-              <TeamMemberCard key={member.id} member={member} />
+              <TeamMemberCard key={member.id} member={member} preloadPictures={false} />
             ))}
           </div>
         </div>
