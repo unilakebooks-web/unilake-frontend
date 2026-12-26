@@ -1,6 +1,7 @@
 // Run: npx tsx app/lib/crop-frame.check.mts (exits non-zero on failure). The frontend has no test runner.
 import assert from "node:assert/strict";
-import { HAIR_ROOM, cropKeepingHead, headCut, headRegion, startFrame, startView } from "./crop-frame";
+import { CHIN_ROOM, GOOD_FACE_PX, HAIR_ROOM, START_ZOOM_MAX, cropKeepingHead, headCut, headRegion, startFrame, startView } from "./crop-frame";
+import { MAX_SAVED_SIDE } from "./crop-image";
 
 const face = (originX: number, originY: number, size: number) => ({ originX, originY, width: size, height: size });
 const near = (a: number, b: number, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} is not ${b}`);
@@ -90,6 +91,45 @@ assert.ok(HAIR_ROOM >= 1);
   assert.deepEqual(frame, { x: 0, y: 0, width: 326, height: 326 });
 }
 
+// A close-up is not zoomed: the photo is shown whole
+{
+  const photo = { width: 3024, height: 4032 };
+  const f = face(900, 1300, 1200);
+  near(startView(photo, f, 323).zoom, 1);
+}
+
+// A normal portrait is zoomed in only slightly, where the old frame of 2.6 face widths zoomed in 1.66 times
+{
+  const photo = { width: 3024, height: 4032 };
+  const f = face(1162, 1300, 700);
+  const view = startView(photo, f, 323);
+  near(view.zoom, START_ZOOM_MAX);
+  const frame = startFrame(photo, f);
+  assert.equal(headCut(f, frame, photo).share, 0);
+  assert.ok(frame.y + frame.height >= f.originY + f.height * (1 + CHIN_ROOM));
+}
+
+// A small face in a large photo: zoomed in only as far as keeps the face GOOD_FACE_PX wide in the saved picture
+{
+  const photo = { width: 4000, height: 3000 };
+  const f = face(1900, 1200, 200);
+  const frame = startFrame(photo, f);
+  near(frame.width, (MAX_SAVED_SIDE * 200) / GOOD_FACE_PX);
+  near(f.width * Math.min(1, MAX_SAVED_SIDE / frame.width), GOOD_FACE_PX);
+  // Narrower than that it cannot look good, so the frame is just the size that is saved without shrinking
+  near(startFrame(photo, face(1900, 1200, 120)).width, MAX_SAVED_SIDE);
+}
+
+// An extreme close-up whose hair cannot fit: the frame no longer ends on the chin, it keeps room below it
+{
+  const photo = { width: 1000, height: 1600 };
+  const f = face(200, 700, 600);
+  const frame = startFrame(photo, f);
+  near(frame.width, 1000);
+  assert.ok(frame.y <= f.originY);
+  assert.ok(frame.y + frame.height >= f.originY + f.height * (1 + CHIN_ROOM));
+}
+
 // Head and hair cut by the frame: reported by share and side; nothing when the frame cannot hold it
 {
   const photo = { width: 2000, height: 2000 };
@@ -153,6 +193,19 @@ for (let i = 0; i < 20000; i++) {
     assert.ok(f.originY >= frame.y - 1e-6 && f.originY + f.height <= frame.y + frame.height + 1e-6);
   }
   if (inside.right - inside.left <= frame.width && inside.bottom - inside.top <= frame.height) assert.equal(headCut(f, frame, photo).share, 0);
+  // Zoomed in no more than slightly, unless the face would otherwise be saved smaller than looks good
+  assert.ok(
+    view.zoom <= START_ZOOM_MAX + 1e-9 || frame.width <= MAX_SAVED_SIDE * Math.max(1, f.width / GOOD_FACE_PX) + 1e-6,
+    `zoom ${view.zoom}`
+  );
+  // The face is never cut at the chin: room is kept below it, all of it whenever the frame is tall enough
+  const chin = Math.min(f.originY + f.height * (1 + CHIN_ROOM), photo.height);
+  const faceTop = Math.max(f.originY, 0);
+  if (inside.bottom - inside.top <= frame.height) {
+    assert.ok(frame.y + frame.height >= Math.min(chin, inside.top + frame.height - 1) - 1e-6);
+  } else if (chin - faceTop <= frame.height - 1) {
+    assert.ok(frame.y <= faceTop + 1e-6 && frame.y + frame.height >= chin - 1e-6);
+  }
 }
 
 console.log("crop-frame checks passed");

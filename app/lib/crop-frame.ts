@@ -1,5 +1,6 @@
 import type { Area, Point } from "react-easy-crop";
 import type { FaceBox } from "./photo-validate";
+import { MAX_SAVED_SIDE } from "./crop-image";
 
 /** Head and hair reach this many face heights above the face box (a child's hair about 0.8, big curls and a baby's tuft up to 1), and this share of the face width to each side. */
 export const HAIR_ROOM = 1;
@@ -8,6 +9,15 @@ export const HEAD_SIDE_ROOM = 0.15;
 export const FRAME_PER_FACE = 2.6;
 /** The frame is centred this share of the face height above the face: on the middle of the head and hair, so zooming in keeps both. */
 export const HAIR_LIFT = HAIR_ROOM / 2;
+/** The face box ends about at the chin, so the starting frame also keeps this share of the face height below it where it can. */
+export const CHIN_ROOM = 0.25;
+/**
+ * The starting frame is zoomed in at most this much, so the photo shows nearly whole: at most about an eighth of its
+ * short side is left out, and none of the face. A close-up is not zoomed at all.
+ */
+export const START_ZOOM_MAX = 1.15;
+/** Below this width in the saved picture a face may look soft in the book. */
+export const GOOD_FACE_PX = 160;
 
 export type Photo = { width: number; height: number };
 export type Rect = { x: number; y: number; width: number; height: number };
@@ -36,13 +46,16 @@ function headInPhoto(face: FaceBox, photo: Photo) {
 /**
  * The starting frame in photo pixels: a square around the face, or the largest square in the middle when no
  * face was found. It is never smaller than the head and hair, which the zoom limit would not allow either, and
- * where the photo is large enough it holds all of the head and hair that is in the photo.
+ * where the photo is large enough it holds all of the head and hair that is in the photo, and some room under the chin.
+ * It is zoomed in no more than START_ZOOM_MAX, unless the photo is so large and the face so small that the saved
+ * picture would shrink the face below GOOD_FACE_PX: then it is zoomed in only as far as keeps the face that wide.
  */
 export function startFrame(photo: Photo, face: FaceBox | undefined): Rect {
   const shortSide = Math.min(photo.width, photo.height);
   const head = face && headRegion(face);
   const wanted = face ? Math.max(face.width, face.height) * FRAME_PER_FACE : shortSide;
-  const side = Math.min(Math.max(wanted, head ? Math.max(head.width, head.height) : 0), shortSide);
+  const slight = face ? Math.min(shortSide / START_ZOOM_MAX, MAX_SAVED_SIDE * Math.max(1, face.width / GOOD_FACE_PX)) : shortSide;
+  const side = Math.min(Math.max(wanted, slight, head ? Math.max(head.width, head.height) : 0), shortSide);
   const centreX = face ? face.originX + face.width / 2 : photo.width / 2;
   const centreY = face ? face.originY + face.height * (0.5 - HAIR_LIFT) : photo.height / 2;
   // Kept inside the photo where the photo is large enough, centred on it where it is not.
@@ -61,9 +74,13 @@ export function startFrame(photo: Photo, face: FaceBox | undefined): Rect {
   const inside = headInPhoto(face, photo);
   const faceLeft = Math.max(face.originX, 0);
   const faceTop = Math.max(face.originY, 0);
+  // Below the head and hair, or the face, as much of the room under the chin as still fits in the frame (less a
+  // pixel, so that rounding never makes the range longer than the frame).
+  const chin = Math.min(face.originY + face.height * (1 + CHIN_ROOM), photo.height);
+  const underChin = ([from, to]: number[]) => [from, Math.max(to, Math.min(chin, from + side - 1))];
   return {
     x: side >= photo.width ? x : hold(x, photo.width, [inside.left, inside.right], [faceLeft, Math.min(face.originX + face.width, photo.width)]),
-    y: side >= photo.height ? y : hold(y, photo.height, [inside.top, inside.bottom], [faceTop, Math.min(face.originY + face.height, photo.height)]),
+    y: side >= photo.height ? y : hold(y, photo.height, underChin([inside.top, inside.bottom]), underChin([faceTop, Math.min(face.originY + face.height, photo.height)])),
     width: side,
     height: side,
   };
