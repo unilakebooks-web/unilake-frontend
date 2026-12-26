@@ -399,7 +399,7 @@ export default function PaidPreviewPanel({ snapshot }: { snapshot: SessionSnapsh
             {askState && (
               <div className="mt-5 mx-auto w-full max-w-[420px] text-left">
                 <label htmlFor="paid-preview-state" className="text-sm font-semibold text-gray-800">
-                  Your state (for your receipt)
+                  Your State
                 </label>
                 <StateSelect
                   id="paid-preview-state"
