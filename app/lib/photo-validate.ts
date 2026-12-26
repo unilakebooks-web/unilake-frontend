@@ -1,5 +1,5 @@
 import { Detection, FaceDetector, FaceLandmarker, FilesetResolver } from "@mediapipe/tasks-vision";
-import { blinkScoresLookClosed, greyLevels, laplacianVariance, SHARPNESS_SIDE } from "./photo-quality";
+import { blinkScoresLookClosed, faceNearestMiddle, greyLevels, laplacianVariance, SHARPNESS_SIDE } from "./photo-quality";
 
 /** A face found in a picture, in that picture's own pixels. */
 export type FaceBox = { originX: number; originY: number; width: number; height: number };
@@ -231,6 +231,7 @@ const EYE_CHECK_LOAD_TIME_LIMIT_MS = 20000;
 const EYE_CHECK_SIDE = 512;
 
 // Runs on the CPU, for the same reason as the face check.
+// Started only after the face check has answered: MediaPipe's loader shares one global (ModuleFactory), so two loads at once clash.
 async function createFaceLandmarker() {
   const vision = await FilesetResolver.forVisionTasks(
     "/mediapipe/wasm"
@@ -241,7 +242,8 @@ async function createFaceLandmarker() {
       delegate: "CPU",
     },
     runningMode: "IMAGE",
-    numFaces: 1,
+    // A few, so that when part of someone else is near the child, the child's own face can still be picked.
+    numFaces: 3,
     outputFaceBlendshapes: true,
   });
   return faceLandmarker;
@@ -257,9 +259,9 @@ async function initializeFaceLandmarker() {
 }
 
 /**
- * Whether the eyes of one face look closed. Only that face is looked at, with room around it, so other people in
- * the photo do not count. It loads its own files (about 3.8 MB) the first time, so it is called only once the
- * child's face is known, never on page load. Never throws: closed eyes only bring a warning, so whenever the check
+ * Whether the eyes of one face look closed. A square around that face is looked at; part of someone else can be in
+ * it too, so the face whose middle is nearest the middle of the square is taken as this one. It loads its own files
+ * (about 3.8 MB) the first time, so it is called only once the child's face is known, never on page load. Never throws: closed eyes only bring a warning, so whenever the check
  * cannot tell (it loads too slowly or not at all, or finds no face) it says the eyes are open.
  */
 export async function eyesLookClosed(image: HTMLImageElement | HTMLCanvasElement, face: FaceBox): Promise<boolean> {
@@ -289,7 +291,8 @@ export async function eyesLookClosed(image: HTMLImageElement | HTMLCanvasElement
     ctx.fillRect(0, 0, EYE_CHECK_SIDE, EYE_CHECK_SIDE);
     ctx.drawImage(image, x, y, width, height, (x - left) * scale, (y - top) * scale, width * scale, height * scale);
 
-    const scores = landmarker.detect(canvas).faceBlendshapes[0]?.categories ?? [];
+    const found = landmarker.detect(canvas);
+    const scores = found.faceBlendshapes[faceNearestMiddle(found.faceLandmarks)]?.categories ?? [];
     const blink = (name: string) => scores.find((c) => c.categoryName === name)?.score ?? 0;
     return blinkScoresLookClosed(blink("eyeBlinkLeft"), blink("eyeBlinkRight"));
   } catch {

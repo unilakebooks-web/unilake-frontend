@@ -45,13 +45,37 @@ export function judgeFace(score: number, sharpness: number): FaceQuality {
 }
 
 /**
- * From this blink score up, on both eyes, the eyes are taken as closed and the customer is warned. Not yet measured
- * on our own photos: it is set well above the middle of the scale, because a big smile or a look downwards also
- * raises the scores part of the way, and a child with open eyes should not be told otherwise.
+ * From this blink score up, on both eyes, the eyes are taken as closed and the customer is warned. Measured: open eyes
+ * 0.01 to 0.29 on real photos, big smiles included; not yet measured on closed eyes. It is set well above that,
+ * because a smile or a look downwards raises the scores part of the way, and a child with open eyes should not be
+ * told otherwise.
  */
 export const CLOSED_EYES_MIN = 0.6;
 
 /** Whether both eyes look closed, from the model's blink score for each eye (0 is open, 1 is closed). */
 export function blinkScoresLookClosed(leftBlink: number, rightBlink: number): boolean {
   return leftBlink >= CLOSED_EYES_MIN && rightBlink >= CLOSED_EYES_MIN;
+}
+
+/**
+ * Which of the faces found in a square picture is nearest its middle, from each face's points as fractions of the
+ * picture. The middle of a face is the middle of the box around its points. -1 when there is no face.
+ */
+export function faceNearestMiddle(faces: { x: number; y: number }[][]): number {
+  let nearest = -1;
+  let nearestDistance = Infinity;
+  faces.forEach((points, i) => {
+    if (!points.length) return;
+    const xs = points.map((p) => p.x);
+    const ys = points.map((p) => p.y);
+    const distance = Math.hypot(
+      (Math.min(...xs) + Math.max(...xs)) / 2 - 0.5,
+      (Math.min(...ys) + Math.max(...ys)) / 2 - 0.5,
+    );
+    if (distance < nearestDistance) {
+      nearest = i;
+      nearestDistance = distance;
+    }
+  });
+  return nearest;
 }

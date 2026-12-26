@@ -60,6 +60,8 @@ const SMALLEST_FACE_PX = 100;
 /** A larger photo is searched and shown as a copy of this size; the picture saved is still cut from the original. */
 const WORKING_SIDE = 2560;
 const ZOOM_STEP = 1.25;
+/** The eye check waits for the browser to be idle, but never longer than this; where idle time cannot be told, it waits this long. */
+const EYE_CHECK_WAIT_MS = 1500;
 
 /**
  * The photo at its original size, the copy shown on screen, and the faces in original pixels (null when the
@@ -217,17 +219,26 @@ function CropEditor({
   // it is not their child. With none, the customer frames by hand.
   const face = chosen === -1 ? undefined : faces?.[severalFaces ? (chosen ?? -1) : 0];
 
-  // Closed eyes only bring a warning, so the eye check runs in the background on the child's face alone, and the
-  // photo can be used before it answers. A face that is refused anyway is not checked.
+  // Closed eyes only bring a warning, so the eye check runs in the background on the child's face, and the photo
+  // can be used before it answers. It starts once the browser is idle, so that setting it up never holds up a quick
+  // tap on "Use photo". A face that is refused anyway is not checked.
   useEffect(() => {
     const image = originalRef.current;
     if (!face || !image || judgeFace(face.score, face.sharpness) !== "fine") return;
     let stale = false;
-    eyesLookClosed(image, face).then((closed) => {
-      if (!stale && closed) setClosedEyesFace(face);
-    });
+    const check = () => {
+      eyesLookClosed(image, face).then((closed) => {
+        if (!stale && closed) setClosedEyesFace(face);
+      });
+    };
+    const whenIdle = typeof window.requestIdleCallback === "function";
+    const waiting = whenIdle
+      ? window.requestIdleCallback(check, { timeout: EYE_CHECK_WAIT_MS })
+      : window.setTimeout(check, EYE_CHECK_WAIT_MS);
     return () => {
       stale = true;
+      if (whenIdle) window.cancelIdleCallback(waiting);
+      else window.clearTimeout(waiting);
     };
   }, [face]);
 
@@ -583,7 +594,7 @@ function CropEditor({
         )}
         <div className="flex gap-3">
           <button type="button" onClick={onCancel} disabled={isCropping} className={SECONDARY_BUTTON}>
-            {unreadable || photoRefused || faceFillsPhoto || eyesClosed ? "Change photo" : "Cancel"}
+            {unreadable || photoRefused || faceFillsPhoto ? "Change photo" : "Cancel"}
           </button>
           {step === "crop" && (
             <button
