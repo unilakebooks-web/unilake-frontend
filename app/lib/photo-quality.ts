@@ -43,3 +43,41 @@ export function judgeFace(score: number, sharpness: number): FaceQuality {
   if (sharpness < SHARP_FACE_MIN) return "blurry";
   return "fine";
 }
+
+/**
+ * From this blink score up, on both eyes, the eyes are taken as closed and the customer is warned. Measured on real
+ * photos: with open eyes the higher score was 0.01 to 0.29, big smiles included (one strong squinting smile reached
+ * 0.46, in a photo refused as unclear before this check). With closed eyes the lower score was 0.36 to 0.70: about
+ * 0.5 for a face looking at the camera, and lowest for a face turned to the side or looking down. So a face looking
+ * at the camera with closed eyes is caught, open eyes keep a wide margin, and a turned face with closed eyes may get
+ * no warning, which is the safe way to be wrong.
+ */
+export const CLOSED_EYES_MIN = 0.45;
+
+/** Whether both eyes look closed, from the model's blink score for each eye (0 is open, 1 is closed). */
+export function blinkScoresLookClosed(leftBlink: number, rightBlink: number): boolean {
+  return leftBlink >= CLOSED_EYES_MIN && rightBlink >= CLOSED_EYES_MIN;
+}
+
+/**
+ * Which of the faces found in a square picture is nearest its middle, from each face's points as fractions of the
+ * picture. The middle of a face is the middle of the box around its points. -1 when there is no face.
+ */
+export function faceNearestMiddle(faces: { x: number; y: number }[][]): number {
+  let nearest = -1;
+  let nearestDistance = Infinity;
+  faces.forEach((points, i) => {
+    if (!points.length) return;
+    const xs = points.map((p) => p.x);
+    const ys = points.map((p) => p.y);
+    const distance = Math.hypot(
+      (Math.min(...xs) + Math.max(...xs)) / 2 - 0.5,
+      (Math.min(...ys) + Math.max(...ys)) / 2 - 0.5,
+    );
+    if (distance < nearestDistance) {
+      nearest = i;
+      nearestDistance = distance;
+    }
+  });
+  return nearest;
+}
