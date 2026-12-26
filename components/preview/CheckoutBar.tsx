@@ -3,6 +3,7 @@
 import BuyButton from "./BuyButton";
 import type { CoverFormat } from "@/hooks/useCheckoutFlow";
 import type { PreviewCredit } from "@/app/types/paidPreview";
+import type { BookPages } from "@/lib/pageLabel";
 
 /**
  * Floats the Buy button at the bottom of the screen while the customer scrolls
@@ -24,7 +25,7 @@ interface CheckoutBarProps {
   /** Slides the bar in/out. It stays mounted so the transition can run. */
   visible: boolean;
   failedPageNumbers: number[];
-  lastPageNumber: number;
+  bookPages: BookPages;
   selectedFormat: CoverFormat | null;
   onSelectFormat: (format: CoverFormat) => void;
   isUpdating: boolean;

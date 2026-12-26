@@ -1,14 +1,14 @@
 import Image from "next/image";
 import { Lock } from "lucide-react";
 import { toImageUrl } from "@/lib/imageUrl";
-import { pageLabel } from "@/lib/pageLabel";
+import { pageLabel, type BookPages } from "@/lib/pageLabel";
 
 interface LockedPageOverlayProps {
   /** The page's raw artwork. Null when the admin has not uploaded it yet. */
   artworkUrl: string | null;
   pageNumber: number;
-  /** The highest page number of this book, for its name. */
-  lastPageNumber: number;
+  /** The first and last page numbers of this book, for its name. */
+  bookPages: BookPages;
 }
 
 /**
@@ -29,7 +29,7 @@ interface LockedPageOverlayProps {
 export default function LockedPageOverlay({
   artworkUrl,
   pageNumber,
-  lastPageNumber,
+  bookPages,
 }: LockedPageOverlayProps) {
   return (
     <>
@@ -78,7 +78,7 @@ export default function LockedPageOverlay({
         <p className="text-gray-700 text-lg max-w-sm font-medium drop-shadow-[0_1px_2px_rgba(255,255,255,0.8)]">
           Purchase the comic to see all pages and complete the story.
         </p>
-        <span className="sr-only">{pageLabel(pageNumber, lastPageNumber)} is locked.</span>
+        <span className="sr-only">{pageLabel(pageNumber, bookPages)} is locked.</span>
       </div>
     </>
   );

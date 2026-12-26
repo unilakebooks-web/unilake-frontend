@@ -12,7 +12,7 @@ import RegenerateSlide from "./RegenerateSlide";
 import { PublicComicDetailPage } from "@/app/types/comic";
 import { toImageUrl } from "@/lib/imageUrl";
 import { useReaderPageView } from "@/hooks/useReaderPageView";
-import { pageLabel } from "@/lib/pageLabel";
+import { pageLabel, type BookPages } from "@/lib/pageLabel";
 import { useSwipe } from "@/hooks/useSwipe";
 
 /**
@@ -66,8 +66,8 @@ interface PreviewPageCardProps {
   triesAdjustment?: number;
   /** The comic, to count this page as looked at once it has been on screen. Left out, nothing is counted (the admin view). */
   viewComicId?: string;
-  /** The highest page number of this book: that page is named the back cover. */
-  lastPageNumber: number;
+  /** The first and last page numbers of this book: those pages are named the cover and the back cover. */
+  bookPages: BookPages;
 }
 
 /** Variant caps - must match MAX_VARIANTS_BEFORE/AFTER_PAYMENT in the backend's config/generation.ts. */
@@ -88,7 +88,7 @@ export default function PreviewPageCard({
   canRetryExtraPage = false,
   triesAdjustment = 0,
   viewComicId,
-  lastPageNumber,
+  bookPages,
 }: PreviewPageCardProps) {
   const viewRef = useReaderPageView(viewComicId, page.pageNumber);
   // Every variant is navigable, including ones still generating: a pending variant is
@@ -161,8 +161,8 @@ export default function PreviewPageCard({
     awaitedVariantRef.current = null;
     onVariantChange(page.pageNumber, awaited);
     setShowRegenerateSlide(false);
-    toast.success(`${pageLabel(page.pageNumber, lastPageNumber)}: your new version is ready`);
-  }, [page.variants, page.pageNumber, lastPageNumber, onVariantChange]);
+    toast.success(`${pageLabel(page.pageNumber, bookPages)}: your new version is ready`);
+  }, [page.variants, page.pageNumber, bookPages, onVariantChange]);
 
   const handleRegenerate = async () => {
     if (isLoadingRegenerate) return;
@@ -252,7 +252,7 @@ export default function PreviewPageCard({
               <LockedPageOverlay
                 artworkUrl={page.artworkUrl}
                 pageNumber={page.pageNumber}
-                lastPageNumber={lastPageNumber}
+                bookPages={bookPages}
               />
             )}
 
@@ -301,7 +301,7 @@ export default function PreviewPageCard({
               <img
                 ref={viewRef}
                 src={toImageUrl(imageUrl)}
-                alt={pageLabel(page.pageNumber, lastPageNumber)}
+                alt={pageLabel(page.pageNumber, bookPages)}
                 className="w-full h-auto block"
               />
             )}
@@ -334,7 +334,7 @@ export default function PreviewPageCard({
         </div>
 
         <div className="mt-4 font-bold text-gray-600 uppercase tracking-widest text-sm">
-          {pageLabel(page.pageNumber, lastPageNumber)}
+          {pageLabel(page.pageNumber, bookPages)}
           {!isLocked && !showRegenerateSlide && variants.length > 1 && (
             <span className="ml-2 normal-case tracking-normal text-gray-600">
               · version {activePosition + 1} of {variants.length}

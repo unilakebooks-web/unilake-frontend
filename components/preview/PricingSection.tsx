@@ -13,7 +13,7 @@ import { BUY_OPTION_DEFAULTS, resolveBuyOption, type ResolvedBuyOption } from "@
 import type { CoverFormat } from "@/hooks/useCheckoutFlow";
 import type { PreviewCredit } from "@/app/types/paidPreview";
 import { applyPreviewCredit, PAID_PREVIEW_CURRENCY } from "@/lib/paidPreview";
-import { pageListLabel } from "@/lib/pageLabel";
+import { pageListLabel, type BookPages } from "@/lib/pageLabel";
 
 /**
  * The cover-format selector and checkout call to action. Shown in the panel that
@@ -92,8 +92,8 @@ interface PricingSectionProps {
    * with a page that does not exist, and the fix is free - regenerate it.
    */
   failedPageNumbers: number[];
-  /** The highest page number of this book, to name the covers among the failed pages. */
-  lastPageNumber: number;
+  /** The first and last page numbers of this book, to name the covers among the failed pages. */
+  bookPages: BookPages;
   selectedFormat: CoverFormat | null;
   onSelectFormat: (format: CoverFormat) => void;
   /** Drives the spinner. Shared, so every block reflects one submission. */
@@ -165,7 +165,7 @@ function PreviewCard({ offer, content }: { offer: PreviewCardOffer; content: Res
 export default function PricingSection({
   comicId,
   failedPageNumbers,
-  lastPageNumber,
+  bookPages,
   selectedFormat,
   onSelectFormat,
   isUpdating,
@@ -335,7 +335,7 @@ export default function PricingSection({
           className={`${s.warning} w-full max-w-[400px] rounded-2xl border border-amber-300 bg-amber-50 text-center text-amber-900`}
         >
           <span className="font-bold">
-            {`${pageListLabel(failedPageNumbers, lastPageNumber)} couldn't be created.`}
+            {`${pageListLabel(failedPageNumbers, bookPages)} couldn't be created.`}
           </span>{" "}
           Scroll up and hit Regenerate on {failedPageNumbers.length === 1 ? "it" : "them"} before checking out.
         </div>

@@ -34,6 +34,7 @@ import LoginModal from "../checkout/LoginModal";
 import { useCheckoutFlow } from "@/hooks/useCheckoutFlow";
 import { useSendToPrintFlow } from "@/hooks/useSendToPrintFlow";
 import { ScrollDownHint } from "@/components/shared/ScrollDownHint";
+import { bookPagesOf } from "@/lib/pageLabel";
 
 /** The first comic page, which the hint under the heading scrolls to on phones. */
 const FIRST_PAGE_ID = "first-page";
@@ -168,8 +169,9 @@ export default function PreviewViewer({
     [snapshot.pages]
   );
 
-  // The session's own page list is the whole book, so its highest page number is the back cover.
-  const lastPageNumber = Math.max(...snapshot.pages.map((page) => page.pageNumber));
+  // The session's own page list is the whole book: its lowest page number is the cover, its highest the back cover.
+  // Memoised: PreviewPageCard lists it in an effect's dependencies.
+  const bookPages = useMemo(() => bookPagesOf(snapshot.pages.map((page) => page.pageNumber)), [snapshot.pages]);
 
   // Called ONCE for the whole page. Cover selection, the in-flight flag and the
   // login modal all live here, so the Buy button in the floating CheckoutBar
@@ -187,7 +189,7 @@ export default function PreviewViewer({
     locked: checkout.isResume,
     comicId: snapshot.comicId,
     failedPageNumbers: failedPreviewPages,
-    lastPageNumber,
+    bookPages,
     previewCredit: snapshot.previewCredit,
     selectedFormat: checkout.selectedFormat,
     onSelectFormat: checkout.setSelectedFormat,
@@ -242,7 +244,7 @@ export default function PreviewViewer({
     comicId: snapshot.comicId,
     selections,
     blockedPages,
-    lastPageNumber,
+    bookPages,
     isGenerating: isGeneratingPaid || hasInFlight,
   });
 

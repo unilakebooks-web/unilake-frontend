@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import type { SendToPrintSelection } from "@/app/types/session";
 import { useSendToPrint } from "@/hooks/useSendToPrint";
 import { clearSession } from "@/app/lib/session-storage";
-import { pageListLabel } from "@/lib/pageLabel";
+import { pageListLabel, type BookPages } from "@/lib/pageLabel";
 
 /** Shown when Send to Print is clicked before every page has finished. */
 const STILL_GENERATING_MESSAGE =
@@ -22,8 +22,8 @@ interface UseSendToPrintFlowArgs {
    * either, so this list is ignored whenever `isGenerating` is true.
    */
   blockedPages: number[];
-  /** The highest page number of this book, to name the covers among the blocked pages. */
-  lastPageNumber: number;
+  /** The first and last page numbers of this book, to name the covers among the blocked pages. */
+  bookPages: BookPages;
   /**
    * The paid pages are still being created (first run, or a regeneration).
    * The button stays clickable; a click explains the wait instead of opening
@@ -47,7 +47,7 @@ export function useSendToPrintFlow({
   comicId,
   selections,
   blockedPages,
-  lastPageNumber,
+  bookPages,
   isGenerating,
 }: UseSendToPrintFlowArgs) {
   const router = useRouter();
@@ -76,7 +76,7 @@ export function useSendToPrintFlow({
   // added a page.)
   const blockReason =
     !isGenerating && blockedPages.length > 0
-      ? `${pageListLabel(blockedPages, lastPageNumber)} didn't come out right. Please regenerate ${blockedPages.length === 1 ? "it" : "them"} before sending your book to print.`
+      ? `${pageListLabel(blockedPages, bookPages)} didn't come out right. Please regenerate ${blockedPages.length === 1 ? "it" : "them"} before sending your book to print.`
       : null;
 
   const handleClick = () => {
