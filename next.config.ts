@@ -106,7 +106,9 @@ const CSP_POLICY = [
   [
     "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
     RAZORPAY_HOSTS[0],
-    process.env.NODE_ENV === "development" ? "'unsafe-eval'" : "",
+    // The HEIC photo converter's worker builds code at run time (new Function) and follows the page's policy, so
+    // without this a HEIC photo is never converted. The development server needs it as well.
+    "'unsafe-eval'",
   ]
     .filter(Boolean)
     .join(" "),
