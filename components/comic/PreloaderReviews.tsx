@@ -90,6 +90,8 @@ function VideoSlide({ video, onActive }: { video: CustomerReview; onActive: (act
           if (found) setShape(found);
         }}
         onEnded={stop}
+        // Paused any other way too (by hand, scrolled past, another video started): the cards move on again.
+        onPause={stop}
         className="w-full h-full object-contain"
       />
       {!started && (
@@ -159,6 +161,8 @@ export default function PreloaderReviews() {
 
   // An arrow or a dot is a clear choice, so unlike a swipe it also leaves a playing video (changing the card stops it).
   const goTo = (next: number) => {
+    // The card already showing: nothing changes, so a playing video is left alone.
+    if ((next + slides.length) % slides.length === position) return;
     setVideoActive(false);
     setIndex((next + slides.length) % slides.length);
   };
@@ -183,16 +187,16 @@ export default function PreloaderReviews() {
       {/* Arrows and dots on every screen size: on a laptop they move the cards, and on a phone they also show that a
           swipe left or right does. Same arrows as the review videos on the home page, same dots as a book's pictures. */}
       {slides.length > 1 && (
-        <div className="flex items-center justify-center gap-3">
+        <div className="flex items-center justify-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => goTo(position - 1)}
             aria-label="Previous review"
-            className="w-10 h-10 md:w-12 md:h-12 shrink-0 rounded-full bg-[#914B8C] flex items-center justify-center text-white shadow-md transition-all duration-300 motion-reduce:transition-none hover:scale-110 hover:bg-[#7d3f78] active:scale-95 cursor-pointer"
+            className="w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 shrink-0 rounded-full bg-[#914B8C] flex items-center justify-center text-white shadow-md transition-all duration-300 motion-reduce:transition-none hover:scale-110 hover:bg-[#7d3f78] active:scale-95 cursor-pointer"
           >
             <ChevronLeft className="w-6 h-6" />
           </button>
-          <div className="flex items-center">
+          <div className="flex items-center" role="group" aria-label="Choose a review">
             {slides.map((item, i) => (
               <button
                 key={item.id}
@@ -214,7 +218,7 @@ export default function PreloaderReviews() {
             type="button"
             onClick={() => goTo(position + 1)}
             aria-label="Next review"
-            className="w-10 h-10 md:w-12 md:h-12 shrink-0 rounded-full bg-[#914B8C] flex items-center justify-center text-white shadow-md transition-all duration-300 motion-reduce:transition-none hover:scale-110 hover:bg-[#7d3f78] active:scale-95 cursor-pointer"
+            className="w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 shrink-0 rounded-full bg-[#914B8C] flex items-center justify-center text-white shadow-md transition-all duration-300 motion-reduce:transition-none hover:scale-110 hover:bg-[#7d3f78] active:scale-95 cursor-pointer"
           >
             <ChevronRight className="w-6 h-6" />
           </button>
