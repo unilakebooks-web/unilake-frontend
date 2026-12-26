@@ -117,10 +117,13 @@ const CSP_POLICY = [
   ["media-src 'self' blob:", ...IMAGE_HOSTS].join(" "),
   "font-src 'self'",
   // The API, its socket, the storage bucket, direct uploads to it (presigned addresses) and Razorpay's API.
+  // odml.pa.googleapis.com is left out on purpose: the photo check's library sends usage statistics there once a
+  // minute, the face check works without them, and visitors' browsers should not report to Google.
   ["connect-src 'self'", API_ORIGIN, API_SOCKET, ...IMAGE_HOSTS, ...UPLOAD_HOSTS, RAZORPAY_HOSTS[1], RAZORPAY_LOGGING_HOST].join(" "),
   // The payment window, blog video players and the admin-set map on the contact page (a www.google.com/maps/embed
-  // address, as the admin form's example shows).
-  ["frame-src", ...RAZORPAY_HOSTS, "https://www.youtube-nocookie.com", "https://www.google.com"].join(" "),
+  // address, as the admin form's example shows). 'self' because live reports showed a frame of the site's own
+  // address being blocked; our own pages may always be shown in a frame on the site.
+  ["frame-src 'self'", ...RAZORPAY_HOSTS, "https://www.youtube-nocookie.com", "https://www.google.com"].join(" "),
   "object-src 'none'",
   "base-uri 'self'",
   "frame-ancestors 'self'",
