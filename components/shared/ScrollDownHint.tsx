@@ -22,7 +22,7 @@ export function ScrollDownHint({ targetId, label, hideClassName = "md:hidden", s
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.getElementById(targetId)?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   };
-  const sideArrow = <ChevronsDown size={22} strokeWidth={3} className="shrink-0 motion-safe:animate-pulse" aria-hidden />;
+  const sideArrow = <ChevronsDown size={22} strokeWidth={3} className="shrink-0 motion-safe:animate-[hint-blink_1s_step-end_infinite]" aria-hidden />;
 
   return (
     <button

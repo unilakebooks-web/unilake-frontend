@@ -216,3 +216,10 @@ body {
     width: 100%;
   }
 }
+
+/* The scroll hint's side arrows: a plain on and off blink, as the client asked. */
+@keyframes hint-blink {
+  50% {
+    opacity: 0;
+  }
+}

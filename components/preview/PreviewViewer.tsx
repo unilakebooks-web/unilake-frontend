@@ -405,11 +405,13 @@ export default function PreviewViewer({
               paragraph breaks the admin typed.
 
               On a phone it is cut to a line and a half (1.5 × the 1.625 line
-              height) and fades out, until "Read More" opens it. */}
+              height) and fades out, until "Read More" opens it. Text that fits
+              is neither faded nor given the button. */}
           {comicDetail?.description && (
             <p
               ref={descriptionRef}
-              className={`${hankenGrotesk.className} mt-3 mx-auto max-w-2xl text-sm md:text-base text-gray-600 leading-relaxed whitespace-pre-line ${descriptionOpen ? "" : "max-h-[2.4375em] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_50%,transparent)] md:max-h-none md:overflow-visible md:[mask-image:none]"}`}
+              id="preview-description"
+              className={`${hankenGrotesk.className} mt-3 mx-auto max-w-2xl text-sm md:text-base text-gray-600 leading-relaxed whitespace-pre-line ${descriptionOpen ? "" : "max-h-[2.4375em] overflow-hidden md:max-h-none md:overflow-visible"} ${!descriptionOpen && descriptionCut ? "[mask-image:linear-gradient(to_bottom,#000_50%,transparent)] md:[mask-image:none]" : ""}`}
             >
               {comicDetail.description}
             </p>
@@ -419,6 +421,7 @@ export default function PreviewViewer({
               type="button"
               onClick={() => setDescriptionOpen((open) => !open)}
               aria-expanded={descriptionOpen}
+              aria-controls="preview-description"
               className={`${hankenGrotesk.className} md:hidden mt-1 text-sm font-bold text-blue-700 hover:underline cursor-pointer`}
             >
               {descriptionOpen ? "Read Less" : "Read More"}
