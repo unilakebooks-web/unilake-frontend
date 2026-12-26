@@ -9,6 +9,8 @@ export type GoogleReview = {
   /** Description of the photo for screen readers and search; null until the admin writes one. */
   imageAlt: string | null;
   isActive: boolean;
+  /** May show on the wait screen of a free preview. Missing (older server) means yes. */
+  showOnWaitScreen?: boolean;
   /** Ids of the books this review is picked for. Only on the admin list. */
   comicIds?: string[];
   createdAt: string;

@@ -11,6 +11,7 @@ interface GoogleReviewTableProps {
   reviews: GoogleReview[];
   togglingId: string | null;
   onToggleStatus: (id: string) => void;
+  onToggleWaitScreen: (review: GoogleReview) => void;
   onEdit: (review: GoogleReview) => void;
   onDelete: (review: GoogleReview) => void;
   onReorder: (reviews: GoogleReview[]) => void;
@@ -41,6 +42,7 @@ export function GoogleReviewTable({
   reviews,
   togglingId,
   onToggleStatus,
+  onToggleWaitScreen,
   onEdit,
   onDelete,
   onReorder,
@@ -95,6 +97,19 @@ export function GoogleReviewTable({
                     Also shown on {review.comicIds.length} {review.comicIds.length === 1 ? "book" : "books"}
                   </p>
                 )}
+                {/* Whether the review may show on the free preview's wait screen. Missing means yes. */}
+                <div className="flex items-center gap-2 mt-2">
+                  <Switch
+                    checked={review.showOnWaitScreen !== false}
+                    disabled={isToggling}
+                    onCheckedChange={() => onToggleWaitScreen(review)}
+                    className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-neutral-300 cursor-pointer"
+                    aria-label={`Show ${review.customerName}'s review on the preview wait screen`}
+                  />
+                  <span className="text-xs font-bold uppercase tracking-wide text-neutral-400">
+                    Preview wait screen
+                  </span>
+                </div>
                 <GoogleReviewAltEdit key={`${review.id}:${review.imageAlt ?? ""}`} review={review} />
               </div>
             </div>

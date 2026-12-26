@@ -6,6 +6,7 @@ import { Plus, AlertCircle, RefreshCw } from "lucide-react";
 import {
   useGoogleReviews,
   useToggleGoogleReviewStatus,
+  useSetGoogleReviewWaitScreen,
   useDeleteGoogleReview,
   useReorderGoogleReviews,
 } from "@/hooks/useGoogleReviews";
@@ -27,6 +28,7 @@ export default function GoogleReviewsAdminPage() {
   const { data: reviews = [], isLoading, isError, error, refetch } =
     useGoogleReviews();
   const toggleStatus = useToggleGoogleReviewStatus();
+  const setWaitScreen = useSetGoogleReviewWaitScreen();
   const deleteReview = useDeleteGoogleReview();
   const reorderReviews = useReorderGoogleReviews();
 
@@ -102,6 +104,29 @@ export default function GoogleReviewsAdminPage() {
     } catch (err: unknown) {
       toast.error(
         "Could not change status: " + getErrorMessage(err, "Network error")
+      );
+    } finally {
+      setTogglingId(null);
+    }
+  };
+
+  const handleToggleWaitScreen = async (review: GoogleReview) => {
+    if (togglingId) return;
+    setTogglingId(review.id);
+    try {
+      const updated = await setWaitScreen.mutateAsync({
+        id: review.id,
+        showOnWaitScreen: review.showOnWaitScreen === false,
+      });
+      toast.success(
+        updated.showOnWaitScreen
+          ? "Review can show on the preview wait screen"
+          : "Review removed from the preview wait screen"
+      );
+    } catch (err: unknown) {
+      toast.error(
+        "Could not change the wait screen choice: " +
+          getErrorMessage(err, "Network error")
       );
     } finally {
       setTogglingId(null);
@@ -189,6 +214,7 @@ export default function GoogleReviewsAdminPage() {
           onReorder={handleReorder}
           togglingId={togglingId}
           onToggleStatus={handleToggleStatus}
+          onToggleWaitScreen={handleToggleWaitScreen}
           onEdit={handleEdit}
           onDelete={(target) => setDeleteTarget(target)}
         />

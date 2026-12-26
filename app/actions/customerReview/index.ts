@@ -31,6 +31,20 @@ export async function toggleCustomerReviewStatus(id: string): Promise<CustomerRe
   return data;
 }
 
+// On or off for the wait screen of a free preview; the value is set, not flipped.
+export async function setCustomerReviewWaitScreen({
+  id,
+  showOnWaitScreen,
+}: {
+  id: string;
+  showOnWaitScreen: boolean;
+}): Promise<CustomerReview> {
+  const { data } = await api.patch<CustomerReview>(`/api/admin/customer-reviews/${id}/wait-screen`, {
+    showOnWaitScreen,
+  });
+  return data;
+}
+
 export async function deleteCustomerReview(id: string): Promise<void> {
   await api.delete(`/api/admin/customer-reviews/${id}`);
 }
