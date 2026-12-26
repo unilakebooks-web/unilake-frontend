@@ -111,8 +111,8 @@ export default function ComicDetailContent({ comic }: ComicDetailContentProps) {
                 <div className="mt-4">
                   <ShareButton path={comicHref(comic)} title={comic.title} variant="pill" />
                 </div>
-                {/* On a phone only the cover fits on the first screen, and the form starts well below it. */}
-                <ScrollDownHint targetId={PERSONALISE_FORM_ID} label="Personalise your book" />
+                {/* Below lg the form stacks under the cover, and on a phone only the cover fits on the first screen. */}
+                <ScrollDownHint targetId={PERSONALISE_FORM_ID} label="Personalize your book" hideClassName="lg:hidden" />
                 <div className="hidden lg:block w-full">
                   <ComicInfoCards />
                   <PhotoGuidelines />

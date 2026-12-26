@@ -2,8 +2,6 @@
 export const SURE_FACE_MIN = 0.7;
 /** Below this sharpness the face is out of focus and the photo is refused. Measured: sharp photos 787 and up, blurred ones 53 to 445. */
 export const SHARP_FACE_MIN = 500;
-/** From the refusal limit up to this the face is soft, and the photo is still accepted. */
-export const SHARP_FACE_GOOD = 700;
 /** The face is judged as a picture of this many pixels a side, so a large face and a small one are comparable. */
 export const SHARPNESS_SIDE = 64;
 
@@ -37,12 +35,11 @@ export function laplacianVariance(grey: ArrayLike<number>, side: number): number
   return sumOfSquares / count - (sum / count) ** 2;
 }
 
-export type FaceQuality = "unclear" | "blurry" | "soft" | "fine";
+export type FaceQuality = "unclear" | "blurry" | "fine";
 
 /** Whether a found face is good enough for a book, from how sure the model was and how sharp the face is. */
 export function judgeFace(score: number, sharpness: number): FaceQuality {
   if (score < SURE_FACE_MIN) return "unclear";
   if (sharpness < SHARP_FACE_MIN) return "blurry";
-  if (sharpness < SHARP_FACE_GOOD) return "soft";
   return "fine";
 }
