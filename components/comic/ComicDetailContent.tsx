@@ -12,8 +12,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Play } from "lucide-react";
 import { OrdersPausedBanner } from "@/components/shared/OrdersPausedBanner";
+import { ScrollDownHint } from "@/components/shared/ScrollDownHint";
 import ShareButton from "@/components/share/ShareButton";
 import { comicHref } from "@/lib/comicUrl";
+
+/** The form's column, which the hint under the cover scrolls to on phones. */
+const PERSONALISE_FORM_ID = "personalise-form";
 
 interface ComicDetailContentProps {
   comic: PublicComicDetail;
@@ -107,6 +111,8 @@ export default function ComicDetailContent({ comic }: ComicDetailContentProps) {
                 <div className="mt-4">
                   <ShareButton path={comicHref(comic)} title={comic.title} variant="pill" />
                 </div>
+                {/* On a phone only the cover fits on the first screen, and the form starts well below it. */}
+                <ScrollDownHint targetId={PERSONALISE_FORM_ID} label="Personalise your book" />
                 <div className="hidden lg:block w-full">
                   <ComicInfoCards />
                   <PhotoGuidelines />
@@ -117,7 +123,7 @@ export default function ComicDetailContent({ comic }: ComicDetailContentProps) {
                   and the four tiles. The example image is not repeated here -
                   on these screens it opens from the form's "Click here for
                   Photo Guidelines: Important" button, just above the consent checkbox. */}
-              <div className="w-full lg:w-[55%] flex flex-col items-center lg:items-start">
+              <div id={PERSONALISE_FORM_ID} className="w-full lg:w-[55%] flex flex-col items-center lg:items-start scroll-mt-4">
                 <ComicPersonalizeForm
                   comic={comic}
                   onSuccess={(_name, url) => {

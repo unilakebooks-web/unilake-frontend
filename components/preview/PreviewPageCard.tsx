@@ -324,6 +324,7 @@ export default function PreviewPageCard({
                 onClick={() => step(1)}
                 disabled={!canGoNext}
                 aria-label="Next version of this page"
+                title="More versions of this page"
                 className={`${arrowClass} right-0 translate-x-4 sm:translate-x-1/2`}
               >
                 <ChevronRight size={24} />
