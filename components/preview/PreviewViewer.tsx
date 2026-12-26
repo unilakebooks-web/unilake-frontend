@@ -164,6 +164,9 @@ export default function PreviewViewer({
     [snapshot.pages]
   );
 
+  // The session's own page list is the whole book, so its highest page number is the back cover.
+  const lastPageNumber = Math.max(...snapshot.pages.map((page) => page.pageNumber));
+
   // Called ONCE for the whole page. Cover selection, the in-flight flag and the
   // login modal all live here, so the Buy button in the floating CheckoutBar
   // and the one below the last page show the same choice, and a single modal
@@ -180,6 +183,7 @@ export default function PreviewViewer({
     locked: checkout.isResume,
     comicId: snapshot.comicId,
     failedPageNumbers: failedPreviewPages,
+    lastPageNumber,
     previewCredit: snapshot.previewCredit,
     selectedFormat: checkout.selectedFormat,
     onSelectFormat: checkout.setSelectedFormat,
@@ -234,6 +238,7 @@ export default function PreviewViewer({
     comicId: snapshot.comicId,
     selections,
     blockedPages,
+    lastPageNumber,
     isGenerating: isGeneratingPaid || hasInFlight,
   });
 
@@ -524,6 +529,7 @@ export default function PreviewViewer({
                 }
                 triesAdjustment={(snapshot.photoChanges?.extraTries ?? 0) - (page.earlierPhotoVariants ?? 0)}
                 viewComicId={adminView ? undefined : snapshot.comicId}
+                lastPageNumber={lastPageNumber}
               />
               <ChevronDown size={32} className="text-gray-300 mt-4" />
             </div>

@@ -24,6 +24,7 @@ interface CheckoutBarProps {
   /** Slides the bar in/out. It stays mounted so the transition can run. */
   visible: boolean;
   failedPageNumbers: number[];
+  lastPageNumber: number;
   selectedFormat: CoverFormat | null;
   onSelectFormat: (format: CoverFormat) => void;
   isUpdating: boolean;
