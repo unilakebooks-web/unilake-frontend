@@ -110,9 +110,14 @@ const CSP_POLICY = [
   ]
     .filter(Boolean)
     .join(" "),
+  // The HEIC photo converter runs in a background worker that it builds in the browser (a blob: address). Without
+  // this the worker is refused and a HEIC photo is never converted.
+  "worker-src 'self' blob:",
   "style-src 'self' 'unsafe-inline'",
-  // data: and blob: are for inline icons and the photo crops made in the browser.
-  ["img-src 'self' data: blob:", ...IMAGE_HOSTS, ...PROFILE_PICTURE_HOSTS].join(" "),
+  // data: and blob: are for inline icons and the photo crops made in the browser. https: allows pictures from any
+  // secure host: shared books load their pages from the API, and blog posts and campaign email previews can hold
+  // pictures from anywhere. It covers pictures only; scripts, frames and connections stay limited to the hosts listed.
+  ["img-src 'self' data: blob: https:", ...IMAGE_HOSTS, ...PROFILE_PICTURE_HOSTS].join(" "),
   // blob: is for the video previews the admin pages make from a file picked on the computer.
   ["media-src 'self' blob:", ...IMAGE_HOSTS].join(" "),
   "font-src 'self'",
@@ -123,7 +128,18 @@ const CSP_POLICY = [
   // The payment window, blog video players and the admin-set map on the contact page (a www.google.com/maps/embed
   // address, as the admin form's example shows). 'self' because live reports showed a frame of the site's own
   // address being blocked; our own pages may always be shown in a frame on the site.
-  ["frame-src 'self'", ...RAZORPAY_HOSTS, "https://www.youtube-nocookie.com", "https://www.google.com"].join(" "),
+  // The settings form accepts a Google address in any country (google.com, google.co.in, google.de, with or without
+  // www), more than a policy can list, so the ones an Indian business can expect are allowed here; a map saved
+  // with any other Google address stays blank on the contact page.
+  [
+    "frame-src 'self'",
+    ...RAZORPAY_HOSTS,
+    "https://www.youtube-nocookie.com",
+    "https://www.google.com",
+    "https://google.com",
+    "https://www.google.co.in",
+    "https://google.co.in",
+  ].join(" "),
   "object-src 'none'",
   "base-uri 'self'",
   "frame-ancestors 'self'",
