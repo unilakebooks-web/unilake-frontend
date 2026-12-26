@@ -6,6 +6,7 @@ import { hankenGrotesk } from "@/app/fonts";
 import GoogleReviewCard from "@/components/reviews/GoogleReviewCard";
 import { shapeOf, type Shape } from "@/components/reviews/ReviewVideo";
 import { useVideoPlayback } from "@/hooks/useVideoPlayback";
+import { useSwipe } from "@/hooks/useSwipe";
 import { usePublicCustomerReviews, usePublicGoogleReviews } from "@/hooks/usePublicContent";
 import { playOrFallBackToMuted } from "@/lib/videoPlay";
 import type { CustomerReview } from "@/app/types/customerReview";
@@ -139,6 +140,14 @@ export default function PreloaderReviews() {
     return () => clearTimeout(id);
   }, [index, slides.length, videoActive]);
 
+  // A finger swipe steps through the cards too (and starts the wait for the next turn again), except away from a
+  // playing video, which the rotation leaves alone as well.
+  const canStep = slides.length > 1 && !videoActive;
+  const swipe = useSwipe(
+    () => canStep && setIndex((i) => i + slides.length - 1),
+    () => canStep && setIndex((i) => i + 1)
+  );
+
   if (slides.length === 0) return null;
 
   // Modulo, so a list that changes size meanwhile never leaves the index out of range.
@@ -149,6 +158,7 @@ export default function PreloaderReviews() {
     <div
       className="w-full max-w-lg min-h-[400px] flex items-center justify-center px-6 pt-8 pb-4 mb-6 animate-in fade-in duration-500 motion-reduce:animate-none"
       key={slide.id}
+      {...swipe}
     >
       {slide.kind === "review" ? (
         <div className="w-full max-w-[340px]">
