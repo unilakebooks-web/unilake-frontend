@@ -9,6 +9,7 @@ import { CustomerReview } from "@/app/types/customerReview";
 import { VideoSeekBar } from "@/components/shared/VideoSeekBar";
 import { useVideoPlayback } from "@/hooks/useVideoPlayback";
 import { useNearViewport } from "@/hooks/useNearViewport";
+import { useSwipe } from "@/hooks/useSwipe";
 import { playOrFallBackToMuted } from "@/lib/videoPlay";
 import { shapeOf, type Shape } from "@/components/reviews/ReviewVideo";
 
@@ -37,6 +38,12 @@ export default function HappyCustomers({ reviews }: HappyCustomersProps) {
     setPlayingVideoId(null);
     setCurrentPage((prev) => (prev === totalPages - 1 ? 0 : prev + 1));
   };
+
+  // A finger swipe on the videos does what the arrows do, when there are arrows.
+  const swipe = useSwipe(
+    () => totalPages > 1 && goToPrev(),
+    () => totalPages > 1 && goToNext()
+  );
 
   return (
     <>
@@ -127,7 +134,7 @@ export default function HappyCustomers({ reviews }: HappyCustomersProps) {
         <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
 
           {/* Video Grid - 3 columns */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10" {...swipe}>
             {visibleVideos.map((review) => (
               <VideoCard
                 key={review.id}

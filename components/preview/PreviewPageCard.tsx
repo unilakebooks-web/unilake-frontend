@@ -12,6 +12,8 @@ import RegenerateSlide from "./RegenerateSlide";
 import { PublicComicDetailPage } from "@/app/types/comic";
 import { toImageUrl } from "@/lib/imageUrl";
 import { useReaderPageView } from "@/hooks/useReaderPageView";
+import { pageLabel, type BookPages } from "@/lib/pageLabel";
+import { useSwipe } from "@/hooks/useSwipe";
 
 /**
  * Widest a page card is ever drawn, in px. The cap that applies to landscape
@@ -64,6 +66,8 @@ interface PreviewPageCardProps {
   triesAdjustment?: number;
   /** The comic, to count this page as looked at once it has been on screen. Left out, nothing is counted (the admin view). */
   viewComicId?: string;
+  /** The first and last page numbers of this book: those pages are named the cover and the back cover. */
+  bookPages: BookPages;
 }
 
 /** Variant caps - must match MAX_VARIANTS_BEFORE/AFTER_PAYMENT in the backend's config/generation.ts. */
@@ -84,6 +88,7 @@ export default function PreviewPageCard({
   canRetryExtraPage = false,
   triesAdjustment = 0,
   viewComicId,
+  bookPages,
 }: PreviewPageCardProps) {
   const viewRef = useReaderPageView(viewComicId, page.pageNumber);
   // Every variant is navigable, including ones still generating: a pending variant is
@@ -156,8 +161,8 @@ export default function PreviewPageCard({
     awaitedVariantRef.current = null;
     onVariantChange(page.pageNumber, awaited);
     setShowRegenerateSlide(false);
-    toast.success(`Page ${page.pageNumber}: your new version is ready`);
-  }, [page.variants, page.pageNumber, onVariantChange]);
+    toast.success(`${pageLabel(page.pageNumber, bookPages)}: your new version is ready`);
+  }, [page.variants, page.pageNumber, bookPages, onVariantChange]);
 
   const handleRegenerate = async () => {
     if (isLoadingRegenerate) return;
@@ -197,6 +202,12 @@ export default function PreviewPageCard({
     }
   };
 
+  // A swipe on the page does what the side arrows do, where they would.
+  const swipe = useSwipe(
+    () => showNavigation && canGoPrev && step(-1),
+    () => showNavigation && canGoNext && step(1)
+  );
+
   // The session snapshot carries dimensions for EVERY page; comicDetail only
   // covers preview pages, which is why a locked card used to fall through to a
   // 1024-square box and render the wrong shape. Snapshot first, comicDetail
@@ -228,7 +239,7 @@ export default function PreviewPageCard({
           maxWidth: `min(${PAGE_MAX_WIDTH_PX}px, calc(${aspectRatio} * ${PAGE_MAX_HEIGHT_VH}vh))`,
         }}
       >
-        <div className="relative w-full">
+        <div className="relative w-full" {...swipe}>
           <div
             className="relative w-full rounded-lg overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.2)] bg-slate-100 ring-1 ring-black/5"
             style={
@@ -241,6 +252,7 @@ export default function PreviewPageCard({
               <LockedPageOverlay
                 artworkUrl={page.artworkUrl}
                 pageNumber={page.pageNumber}
+                bookPages={bookPages}
               />
             )}
 
@@ -289,7 +301,7 @@ export default function PreviewPageCard({
               <img
                 ref={viewRef}
                 src={toImageUrl(imageUrl)}
-                alt={`Page ${page.pageNumber}`}
+                alt={pageLabel(page.pageNumber, bookPages)}
                 className="w-full h-auto block"
               />
             )}
@@ -312,6 +324,7 @@ export default function PreviewPageCard({
                 onClick={() => step(1)}
                 disabled={!canGoNext}
                 aria-label="Next version of this page"
+                title="More versions of this page"
                 className={`${arrowClass} right-0 translate-x-4 sm:translate-x-1/2`}
               >
                 <ChevronRight size={24} />
@@ -321,7 +334,7 @@ export default function PreviewPageCard({
         </div>
 
         <div className="mt-4 font-bold text-gray-600 uppercase tracking-widest text-sm">
-          Page {page.pageNumber}
+          {pageLabel(page.pageNumber, bookPages)}
           {!isLocked && !showRegenerateSlide && variants.length > 1 && (
             <span className="ml-2 normal-case tracking-normal text-gray-600">
               · version {activePosition + 1} of {variants.length}

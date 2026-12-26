@@ -12,17 +12,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-/** What the customer was warned about and went ahead with, for the note that stays on the form. */
-export type PhotoWarning = "small" | "soft";
-export const PHOTO_WARNING_ADDED: Record<PhotoWarning, string> = {
-  small: "Photo added. The face is small, so it may look soft in the book; a closer photo will look better.",
-  soft: "Photo added. The face is a little soft, so it may look blurry in the book; a sharper photo will look better.",
-};
-
 interface ImageCropModalProps {
   open: boolean;
   imageSrc: string | null;
-  onConfirm: (blob: Blob, warning?: PhotoWarning) => void;
+  onConfirm: (blob: Blob) => void;
   onCancel: () => void;
 }
 
@@ -57,17 +50,13 @@ export default function ImageCropModal({
 
 /** With no face to go by, zooming in stops when the frame holds this few photo pixels. */
 const SMALLEST_CROP_PX = 200;
-/** With no face to go by, the customer is told below this that the picture may look soft. */
-const SHARP_CROP_PX = 400;
-/** A head and hair that is cut by the frame for more than this share of its height cannot be saved; less than that is warned. */
+/** A head and hair that is cut by the frame for more than this share of its height cannot be saved; less than that is accepted. */
 const HEAD_CUT_REFUSED = 0.1;
-const HEAD_CUT_WARNED = 0.02;
 /**
- * How wide the face must be in the saved picture, in pixels: below the first it is refused, below the second
- * warned. Real photos with faces 104 to 126 px wide made good books, so the refusal stops just under them.
+ * How wide the face must be in the saved picture, in pixels, or it is refused. Real photos with faces 104 to
+ * 126 px wide made good books, so the refusal stops just under them.
  */
 const SMALLEST_FACE_PX = 100;
-const GOOD_FACE_PX = 160;
 /** A larger photo is searched and shown as a copy of this size; the picture saved is still cut from the original. */
 const WORKING_SIDE = 2560;
 const ZOOM_STEP = 1.25;
@@ -157,7 +146,7 @@ function CropEditor({
   onCancel,
 }: {
   imageSrc: string;
-  onConfirm: (blob: Blob, warning?: PhotoWarning) => void;
+  onConfirm: (blob: Blob) => void;
   onCancel: () => void;
 }) {
   const [photo, setPhoto] = useState<Photo | null>(null);
@@ -288,9 +277,6 @@ function CropEditor({
   const faceUnclear = quality === "unclear";
   const faceBlurry = quality === "blurry";
   const photoRefused = faceTooSmall || faceUnclear || faceBlurry;
-  // What the customer chose to go ahead with, which the form keeps showing.
-  const warning: PhotoWarning | undefined =
-    savedFaceWidth !== null && savedFaceWidth < GOOD_FACE_PX ? "small" : quality === "soft" ? "soft" : undefined;
   // After "not my child", a face we marked that is still in the frame gets blurred.
   const markedInFrame = chosen === -1 && !!pixels && !!faces?.some((f) => isInFrame(f, pixels));
 
@@ -317,17 +303,11 @@ function CropEditor({
           : "This face is too small in the photo to make a good book. Please use a photo taken closer to your child.";
   } else if (faceBlurry) {
     note = "The face in this photo is out of focus. Please choose a sharper photo of your child.";
-  } else if (cut && cut.share > HEAD_CUT_WARNED) {
+  } else if (cut && headCutOff) {
     note =
       cut.side === "top"
         ? "The top of the head is cut off. Move the photo down or zoom out."
         : "Part of the head is cut off. Move the photo or zoom out.";
-  } else if (quality === "soft") {
-    note = "The face is quite soft, so the book may look blurry. You can still use this photo, but a sharper one will look better.";
-  } else if (savedFaceWidth !== null && savedFaceWidth < GOOD_FACE_PX) {
-    note = "The face is quite small, so it may look soft in the book. You can still use this photo, but a closer one will look better.";
-  } else if (!face && pixels && Math.max(pixels.width, pixels.height) < SHARP_CROP_PX) {
-    note = "This is a very small part of the photo, so the face may look blurry in the book.";
   }
 
   const chooseFace = (index: number | null) => {
@@ -349,7 +329,7 @@ function CropEditor({
       // Only the child's face may stay readable: the book takes the largest face it can see.
       const others = faces?.filter((f) => f !== face) ?? [];
       const croppedBlob = await cropImage(originalRef.current, pixels, others, face);
-      onConfirm(croppedBlob, warning);
+      onConfirm(croppedBlob);
     } catch (e) {
       console.error("Failed to crop image:", e);
       setCropFailed(true);

@@ -33,6 +33,11 @@ import { chauPhilomeneOne, hankenGrotesk } from "@/app/fonts";
 import LoginModal from "../checkout/LoginModal";
 import { useCheckoutFlow } from "@/hooks/useCheckoutFlow";
 import { useSendToPrintFlow } from "@/hooks/useSendToPrintFlow";
+import { ScrollDownHint } from "@/components/shared/ScrollDownHint";
+import { bookPagesOf } from "@/lib/pageLabel";
+
+/** The first comic page, which the hint under the heading scrolls to on phones. */
+const FIRST_PAGE_ID = "first-page";
 
 /** Highest variantIndex that has actually finished, or null if none have. */
 function newestReadyIndex(page: SessionPage): number | null {
@@ -164,6 +169,10 @@ export default function PreviewViewer({
     [snapshot.pages]
   );
 
+  // The session's own page list is the whole book: its lowest page number is the cover, its highest the back cover.
+  // Memoised: PreviewPageCard lists it in an effect's dependencies.
+  const bookPages = useMemo(() => bookPagesOf(snapshot.pages.map((page) => page.pageNumber)), [snapshot.pages]);
+
   // Called ONCE for the whole page. Cover selection, the in-flight flag and the
   // login modal all live here, so the Buy button in the floating CheckoutBar
   // and the one below the last page show the same choice, and a single modal
@@ -180,6 +189,7 @@ export default function PreviewViewer({
     locked: checkout.isResume,
     comicId: snapshot.comicId,
     failedPageNumbers: failedPreviewPages,
+    bookPages,
     previewCredit: snapshot.previewCredit,
     selectedFormat: checkout.selectedFormat,
     onSelectFormat: checkout.setSelectedFormat,
@@ -234,6 +244,7 @@ export default function PreviewViewer({
     comicId: snapshot.comicId,
     selections,
     blockedPages,
+    bookPages,
     isGenerating: isGeneratingPaid || hasInFlight,
   });
 
@@ -349,6 +360,13 @@ export default function PreviewViewer({
                 ? "Your Complete Storybook"
                 : `Preview for ${snapshot.childName || "Your Child"}`}
           </h2>
+          {/* On a phone the first page starts below the first screen, and a long description pushes it further,
+              so the hint sits right under the heading. */}
+          {!adminView && (
+            <div className="mt-3 flex justify-center md:hidden">
+              <ScrollDownHint targetId={FIRST_PAGE_ID} label="Scroll down to see your pages" />
+            </div>
+          )}
 
           {!isPaid && !adminView && <PaidPreviewStrip snapshot={snapshot} />}
 
@@ -498,7 +516,8 @@ export default function PreviewViewer({
               key={page.pageId}
               // The first page is the bar's start signal - see the observer.
               ref={index === 0 ? firstPageRef : undefined}
-              className="w-full flex flex-col items-center"
+              id={index === 0 ? FIRST_PAGE_ID : undefined}
+              className="w-full flex flex-col items-center scroll-mt-4"
             >
               {page.pageId === firstExtraPageId && <div id={EXTRA_PAGES_ID} />}
               {index === paidPreviewIndex && (
@@ -524,8 +543,20 @@ export default function PreviewViewer({
                 }
                 triesAdjustment={(snapshot.photoChanges?.extraTries ?? 0) - (page.earlierPhotoVariants ?? 0)}
                 viewComicId={adminView ? undefined : snapshot.comicId}
+                bookPages={bookPages}
               />
-              <ChevronDown size={32} className="text-gray-300 mt-4" />
+              {/* Between the customer's pages, bold and moving, so it reads as "there is more below": the side
+                  arrows on a page only show other versions of that page, which customers took for the way to the
+                  next one. Hidden from screen readers, which would otherwise hear it after every page. Under the
+                  last page and in the admin view the plain arrow stays as it was. */}
+              {!adminView && index < snapshot.pages.length - 1 ? (
+                <div className="mt-4 flex flex-col items-center gap-1 text-[#3F3C95]" aria-hidden>
+                  <span className="text-sm font-bold">Scroll down for the next page</span>
+                  <ChevronDown size={44} strokeWidth={3} className="motion-safe:animate-bounce" />
+                </div>
+              ) : (
+                <ChevronDown size={32} className="text-gray-300 mt-4" />
+              )}
             </div>
           );
         })}

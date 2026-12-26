@@ -16,6 +16,7 @@ import { hankenGrotesk, poppins, protestStrike } from "@/app/fonts";
 import { formatAgeGroup, formatGender } from "@/lib/comicTags";
 import { toImageUrl } from "@/lib/imageUrl";
 import { comicHref } from "@/lib/comicUrl";
+import { useSwipe } from "@/hooks/useSwipe";
 
 /** Price as StoryCard already resolved it - null when not sold in the country. */
 export interface QuickViewPrice {
@@ -89,10 +90,12 @@ function CoverSlider({
 
   const previous = () => setIndex((i) => (i === 0 ? images.length - 1 : i - 1));
   const next = () => setIndex((i) => (i === images.length - 1 ? 0 : i + 1));
+  // A finger swipe on the cover does what the arrows do.
+  const swipe = useSwipe(previous, next);
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-[#F8E7D2]">
+      <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-[#F8E7D2]" {...swipe}>
         {/* object-contain so the whole cover shows. The card crops covers
             to fit its blackboard; here the point is to see all of it. */}
         {images.map((src, i) => (
