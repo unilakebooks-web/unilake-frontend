@@ -542,16 +542,20 @@ export default function PreviewViewer({
                 }
                 triesAdjustment={(snapshot.photoChanges?.extraTries ?? 0) - (page.earlierPhotoVariants ?? 0)}
                 viewComicId={adminView ? undefined : snapshot.comicId}
-                lastPageNumber={lastPageNumber}
+                bookPages={bookPages}
               />
-              {/* Bold and moving, so it reads as "there is more below". The side arrows on a page only show
-                  other versions of that page, which customers took for the way to the next one. */}
-              <div className="mt-4 flex flex-col items-center gap-1 text-[#3F3C95]">
-                {index < snapshot.pages.length - 1 && (
+              {/* Between the customer's pages, bold and moving, so it reads as "there is more below": the side
+                  arrows on a page only show other versions of that page, which customers took for the way to the
+                  next one. Hidden from screen readers, which would otherwise hear it after every page. Under the
+                  last page and in the admin view the plain arrow stays as it was. */}
+              {!adminView && index < snapshot.pages.length - 1 ? (
+                <div className="mt-4 flex flex-col items-center gap-1 text-[#3F3C95]" aria-hidden>
                   <span className="text-sm font-bold">Scroll down for the next page</span>
-                )}
-                <ChevronDown size={44} strokeWidth={3} className="motion-safe:animate-bounce" aria-hidden />
-              </div>
+                  <ChevronDown size={44} strokeWidth={3} className="motion-safe:animate-bounce" />
+                </div>
+              ) : (
+                <ChevronDown size={32} className="text-gray-300 mt-4" />
+              )}
             </div>
           );
         })}
