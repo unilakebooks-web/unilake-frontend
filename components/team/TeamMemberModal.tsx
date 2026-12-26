@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { chauPhilomeneOne, hankenGrotesk } from "@/app/fonts";
+import { toImageUrl } from "@/lib/imageUrl";
 import TeamMemberSocials from "@/components/team/TeamMemberSocials";
 import type { TeamMember } from "@/app/types/teamMember";
 
@@ -41,7 +42,7 @@ export default function TeamMemberModal({
           <div className="relative mx-auto w-full aspect-square max-w-[140px] rounded-full overflow-hidden flex items-center justify-center bg-[#914B8C]/10 border-2 border-white shadow-sm">
             {member.imageUrl ? (
               <Image
-                src={member.imageUrl}
+                src={toImageUrl(member.imageUrl)}
                 alt={member.imageAlt || member.name}
                 fill
                 sizes="140px"

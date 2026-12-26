@@ -190,6 +190,15 @@ const nextConfig: NextConfig = {
     ],
     // An allowed host that answers with a redirect would otherwise send the optimiser to any address.
     maximumRedirects: 0,
+    // Keep each optimised picture for 31 days instead of the default 4 hours. The hosting plan allows a fixed number
+    // of picture conversions a month and counts one every time an expired copy is made again, so a short lifetime
+    // spends that allowance on the same pictures over and over. A stored picture that changes is saved under a new,
+    // unique file name rather than replaced in place, so a long lifetime does not show an outdated picture. Replacing
+    // a file under /assets with the same name could keep the old version for up to 31 days: give a changed file a new
+    // name.
+    // AVIF is deliberately not turned on here yet: it would convert every picture again in the new format and could
+    // use up the monthly allowance. Turn it on only after this longer cache has settled and usage has gone down.
+    minimumCacheTTL: 2678400,
   },
 };
 
