@@ -2,7 +2,7 @@
 export const SURE_FACE_MIN = 0.7;
 /** Below this sharpness the face is out of focus and the photo is refused. Measured: sharp photos 787 and up, blurred ones 53 to 445. */
 export const SHARP_FACE_MIN = 500;
-/** From the refusal limit up to this the face is soft, and the customer is warned but may go on. */
+/** From the refusal limit up to this the face is soft, and the photo is still accepted. */
 export const SHARP_FACE_GOOD = 700;
 /** The face is judged as a picture of this many pixels a side, so a large face and a small one are comparable. */
 export const SHARPNESS_SIDE = 64;

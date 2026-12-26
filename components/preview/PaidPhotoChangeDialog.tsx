@@ -20,7 +20,7 @@ import { warmUpFaceDetector } from "@/app/lib/photo-validate";
 import { NO_CONNECTION_MESSAGE } from "@/app/lib/r2-upload";
 import { getErrorCode, getErrorMessage } from "@/lib/utils";
 import { useChangePhoto } from "@/hooks/useChangePhoto";
-import ImageCropModal, { PHOTO_WARNING_ADDED, PhotoWarning } from "@/components/comic/ImageCropModal";
+import ImageCropModal from "@/components/comic/ImageCropModal";
 
 interface PaidPhotoChangeDialogProps {
   sessionId: string;
@@ -51,7 +51,6 @@ export default function PaidPhotoChangeDialog({
   const [normalizedPhoto, setNormalizedPhoto] = useState<Blob | null>(null);
   const [photoState, setPhotoState] = useState<"idle" | "checking" | "ready" | "rejected">("idle");
   const [photoError, setPhotoError] = useState<string | null>(null);
-  const [photoWarning, setPhotoWarning] = useState<PhotoWarning | null>(null);
   const [cropModalOpen, setCropModalOpen] = useState(false);
   const [rawImageUrl, setRawImageUrl] = useState<string | null>(null);
 
@@ -63,7 +62,6 @@ export default function PaidPhotoChangeDialog({
     setPhotoPreview(null);
     setRawImageUrl(null);
     setNormalizedPhoto(null);
-    setPhotoWarning(null);
     setPhotoError(null);
     setPhotoState("idle");
   };
@@ -113,14 +111,13 @@ export default function PaidPhotoChangeDialog({
     disabled: isSending,
   });
 
-  const handleCropConfirm = (croppedBlob: Blob, warning?: PhotoWarning) => {
+  const handleCropConfirm = (croppedBlob: Blob) => {
     setCropModalOpen(false);
     if (rawImageUrl) URL.revokeObjectURL(rawImageUrl);
     setRawImageUrl(null);
     setPhotoError(null);
     setPhotoPreview(URL.createObjectURL(croppedBlob));
     setNormalizedPhoto(croppedBlob);
-    setPhotoWarning(warning ?? null);
     setPhotoState("ready");
   };
 
@@ -226,16 +223,10 @@ export default function PaidPhotoChangeDialog({
             </p>
           )}
 
-          {photoState === "ready" && !photoWarning && (
+          {photoState === "ready" && (
             <p className="flex items-center gap-2 text-xs text-emerald-700 font-semibold">
               <Check size={14} />
               Looks good
-            </p>
-          )}
-
-          {photoState === "ready" && photoWarning && (
-            <p role="status" className="text-xs text-amber-800 font-semibold">
-              {PHOTO_WARNING_ADDED[photoWarning]}
             </p>
           )}
 
