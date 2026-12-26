@@ -3,6 +3,7 @@ import {
   fetchCustomerReviews,
   createCustomerReview,
   toggleCustomerReviewStatus,
+  setCustomerReviewWaitScreen,
   deleteCustomerReview,
   reorderCustomerReviews,
 } from "@/app/actions/customerReview";
@@ -30,6 +31,17 @@ export function useToggleCustomerReviewStatus() {
   
   return useMutation({
     mutationFn: toggleCustomerReviewStatus,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-customer-reviews"] });
+    },
+  });
+}
+
+export function useSetCustomerReviewWaitScreen() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: setCustomerReviewWaitScreen,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-customer-reviews"] });
     },

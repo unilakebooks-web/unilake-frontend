@@ -52,6 +52,21 @@ export async function toggleGoogleReviewStatus(
   return data;
 }
 
+// On or off for the wait screen of a free preview; the value is set, not flipped.
+export async function setGoogleReviewWaitScreen({
+  id,
+  showOnWaitScreen,
+}: {
+  id: string;
+  showOnWaitScreen: boolean;
+}): Promise<GoogleReview> {
+  const { data } = await api.patch<GoogleReview>(
+    `/api/admin/google-reviews/${id}/wait-screen`,
+    { showOnWaitScreen }
+  );
+  return data;
+}
+
 export async function deleteGoogleReview(id: string): Promise<void> {
   await api.delete(`/api/admin/google-reviews/${id}`);
 }

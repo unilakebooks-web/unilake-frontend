@@ -10,6 +10,7 @@ interface ReviewTableProps {
   reviews: CustomerReview[];
   togglingId: string | null;
   onToggleStatus: (id: string) => void;
+  onToggleWaitScreen: (review: CustomerReview) => void;
   onDelete: (review: CustomerReview) => void;
   onAddFirst: () => void;
   onReorder: (reviews: CustomerReview[]) => void;
@@ -19,6 +20,7 @@ export function ReviewTable({
   reviews,
   togglingId,
   onToggleStatus,
+  onToggleWaitScreen,
   onDelete,
   onAddFirst,
   onReorder,
@@ -86,6 +88,19 @@ export function ReviewTable({
                 <p className="text-sm text-neutral-600 line-clamp-2">
                   {review.description}
                 </p>
+                {/* Whether the video may show on the free preview's wait screen. Missing means yes. */}
+                <div className="flex items-center gap-2 mt-2">
+                  <Switch
+                    checked={review.showOnWaitScreen !== false}
+                    disabled={isToggling}
+                    onCheckedChange={() => onToggleWaitScreen(review)}
+                    className="data-[state=checked]:bg-[#914A8C]"
+                    aria-label={`Show ${review.customerName}'s video on the preview wait screen`}
+                  />
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 select-none">
+                    Preview wait screen
+                  </span>
+                </div>
               </div>
             </div>
 

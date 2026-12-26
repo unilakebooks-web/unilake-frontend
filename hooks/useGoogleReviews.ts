@@ -4,6 +4,7 @@ import {
   deleteGoogleReview,
   fetchGoogleReviews,
   reorderGoogleReviews,
+  setGoogleReviewWaitScreen,
   toggleGoogleReviewStatus,
   updateGoogleReview,
 } from "@/app/actions/googleReview";
@@ -56,6 +57,14 @@ export function useToggleGoogleReviewStatus() {
   const invalidate = useInvalidateReviews();
   return useMutation({
     mutationFn: toggleGoogleReviewStatus,
+    onSuccess: invalidate,
+  });
+}
+
+export function useSetGoogleReviewWaitScreen() {
+  const invalidate = useInvalidateReviews();
+  return useMutation({
+    mutationFn: setGoogleReviewWaitScreen,
     onSuccess: invalidate,
   });
 }

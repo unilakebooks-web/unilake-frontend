@@ -6,6 +6,7 @@ import { CustomerReview } from "@/app/types/customerReview";
 import {
   useCustomerReviews,
   useToggleCustomerReviewStatus,
+  useSetCustomerReviewWaitScreen,
   useDeleteCustomerReview,
   useReorderCustomerReviews,
 } from "@/hooks/useCustomerReviews";
@@ -17,6 +18,7 @@ import { ReviewDeleteDialog } from "@/components/admin/customerReview/ReviewDele
 import { Skeleton } from "@/components/ui/skeleton";
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { RetryButton } from "@/components/shared/RetryButton";
+import { getErrorMessage } from "@/lib/utils";
 
 export default function CustomerReviewsPage() {
   const [isUploadOpen, setIsUploadOpen] = useState<boolean>(false);
@@ -25,6 +27,7 @@ export default function CustomerReviewsPage() {
 
   const { data: reviews = [], isLoading, isError, error, refetch } = useCustomerReviews();
   const toggleStatus = useToggleCustomerReviewStatus();
+  const setWaitScreen = useSetCustomerReviewWaitScreen();
   const deleteReview = useDeleteCustomerReview();
   const reorderReviews = useReorderCustomerReviews();
 
@@ -95,6 +98,26 @@ export default function CustomerReviewsPage() {
     }
   };
 
+  const handleToggleWaitScreen = async (review: CustomerReview) => {
+    if (togglingId) return;
+    setTogglingId(review.id);
+    try {
+      const updated = await setWaitScreen.mutateAsync({
+        id: review.id,
+        showOnWaitScreen: review.showOnWaitScreen === false,
+      });
+      toast.success(
+        updated.showOnWaitScreen
+          ? "Video can show on the preview wait screen"
+          : "Video removed from the preview wait screen"
+      );
+    } catch (err: unknown) {
+      toast.error("Could not change the wait screen choice: " + getErrorMessage(err, "Network error"));
+    } finally {
+      setTogglingId(null);
+    }
+  };
+
   const handleDeleteConfirm = async (id: string) => {
     try {
       await deleteReview.mutateAsync(id);
@@ -156,6 +179,7 @@ export default function CustomerReviewsPage() {
           onReorder={handleReorder}
           togglingId={togglingId}
           onToggleStatus={handleToggleStatus}
+          onToggleWaitScreen={handleToggleWaitScreen}
           onDelete={(target) => setDeleteTarget(target)}
           onAddFirst={() => setIsUploadOpen(true)}
         />
