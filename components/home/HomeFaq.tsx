@@ -35,7 +35,7 @@ export default function HomeFaq({ faqs }: HomeFaqProps) {
           the SVG height and these numbers must move with them. */}
       <div
         id="faq"
-        className="relative w-full overflow-visible mt-20 lg:mt-32 scroll-mt-[172px] sm:scroll-mt-[200px] md:scroll-mt-[206px] lg:scroll-mt-[250px] xl:scroll-mt-[273px]"
+        className="relative w-full overflow-visible mt-20 lg:mt-32 scroll-mt-[137px] sm:scroll-mt-[200px] md:scroll-mt-[206px] lg:scroll-mt-[250px] xl:scroll-mt-[273px]"
       >
         {/* Flared wave SVG */}
         <svg
@@ -59,9 +59,13 @@ export default function HomeFaq({ faqs }: HomeFaqProps) {
             Vertically it spans only the band's flat strip - viewBox y 46→240
             of 311, i.e. 14.8% from the top and 22.8% from the bottom - not
             the whole SVG box. The flares make the box taller below the strip
-            than above it, so centering on the box sat the text visibly low. */}
+            than above it, so centering on the box sat the text visibly low.
+            Phones are the exception: there the title is centred on the whole
+            band, like the book page's FAQ band, and the girl is drawn smaller
+            (90px, so her right edge stays clear of the centred title down to a
+            360px screen). */}
         <div className="absolute inset-x-0 top-[14.8%] bottom-[22.8%] flex items-center pointer-events-none">
-          <div className="max-w-7xl mx-auto w-full relative flex justify-center pr-4 sm:pr-8 pl-[140px] sm:pl-[212px] md:pl-[262px] lg:pl-[356px] xl:pl-[max(2rem,calc(408px_-_(100vw_-_1280px)/2))]">
+          <div className="max-w-7xl mx-auto w-full relative flex justify-center pr-4 sm:pr-8 pl-4 sm:pl-[212px] md:pl-[262px] lg:pl-[356px] xl:pl-[max(2rem,calc(408px_-_(100vw_-_1280px)/2))]">
             <h2
               className={`
                 ${boogaloo.className}
@@ -107,7 +111,7 @@ export default function HomeFaq({ faqs }: HomeFaqProps) {
             width={328}
             height={381}
             className="
-              w-[120px]
+              w-[90px]
               sm:w-[175px]
               md:w-[210px]
               lg:w-[280px]
