@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Cropper, { Area, Point } from "react-easy-crop";
 import { Loader2, ZoomIn, ZoomOut } from "lucide-react";
 import { cropImage, MAX_SAVED_SIDE } from "@/app/lib/crop-image";
-import { FaceBox, FoundFace, findFaces } from "@/app/lib/photo-validate";
+import { FaceBox, FoundFace, eyesLookClosed, findFaces } from "@/app/lib/photo-validate";
 import { judgeFace } from "@/app/lib/photo-quality";
 import { Photo, Rect, cropKeepingHead, headCut, headRegion, startView } from "@/app/lib/crop-frame";
 import {
@@ -155,6 +155,8 @@ function CropEditor({
   const [faces, setFaces] = useState<FoundFace[] | null | undefined>(undefined);
   // The child's face: its place in the list, -1 for "none of these", null before the customer has said.
   const [chosen, setChosen] = useState<number | null>(null);
+  // The face whose eyes look closed, once the eye check has said so.
+  const [closedEyesFace, setClosedEyesFace] = useState<FoundFace | null>(null);
   const [shownUrl, setShownUrl] = useState(imageSrc);
   const [crop, setCrop] = useState<Point>({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
@@ -214,6 +216,20 @@ function CropEditor({
   // The child's face, if it is known: the one chosen among several, or the only one unless the customer said
   // it is not their child. With none, the customer frames by hand.
   const face = chosen === -1 ? undefined : faces?.[severalFaces ? (chosen ?? -1) : 0];
+
+  // Closed eyes only bring a warning, so the eye check runs in the background on the child's face alone, and the
+  // photo can be used before it answers. A face that is refused anyway is not checked.
+  useEffect(() => {
+    const image = originalRef.current;
+    if (!face || !image || judgeFace(face.score, face.sharpness) !== "fine") return;
+    let stale = false;
+    eyesLookClosed(image, face).then((closed) => {
+      if (!stale && closed) setClosedEyesFace(face);
+    });
+    return () => {
+      stale = true;
+    };
+  }, [face]);
 
   useEffect(() => {
     if (!photoSized || viewSetRef.current || !photo || side <= 0) return;
@@ -279,6 +295,7 @@ function CropEditor({
   const photoRefused = faceTooSmall || faceUnclear || faceBlurry;
   // After "not my child", a face we marked that is still in the frame gets blurred.
   const markedInFrame = chosen === -1 && !!pixels && !!faces?.some((f) => isInFrame(f, pixels));
+  const eyesClosed = !!face && closedEyesFace === face;
 
   let note = "";
   if (cropFailed) {
@@ -308,6 +325,8 @@ function CropEditor({
       cut.side === "top"
         ? "The top of the head is cut off. Move the photo down or zoom out."
         : "Part of the head is cut off. Move the photo or zoom out.";
+  } else if (eyesClosed) {
+    note = "Your child's eyes look closed in this photo. A photo with open eyes gives the best result, but you can still use this one.";
   }
 
   const chooseFace = (index: number | null) => {
@@ -564,7 +583,7 @@ function CropEditor({
         )}
         <div className="flex gap-3">
           <button type="button" onClick={onCancel} disabled={isCropping} className={SECONDARY_BUTTON}>
-            {unreadable || photoRefused || faceFillsPhoto ? "Change photo" : "Cancel"}
+            {unreadable || photoRefused || faceFillsPhoto || eyesClosed ? "Change photo" : "Cancel"}
           </button>
           {step === "crop" && (
             <button

@@ -1,5 +1,5 @@
-import { Detection, FaceDetector, FilesetResolver } from "@mediapipe/tasks-vision";
-import { greyLevels, laplacianVariance, SHARPNESS_SIDE } from "./photo-quality";
+import { Detection, FaceDetector, FaceLandmarker, FilesetResolver } from "@mediapipe/tasks-vision";
+import { blinkScoresLookClosed, greyLevels, laplacianVariance, SHARPNESS_SIDE } from "./photo-quality";
 
 /** A face found in a picture, in that picture's own pixels. */
 export type FaceBox = { originX: number; originY: number; width: number; height: number };
@@ -219,4 +219,83 @@ export async function findFaces(image: HTMLImageElement | HTMLCanvasElement): Pr
   return faces
     .map((face) => ({ ...face.box, score: face.score, sharpness: faceSharpness(image, face.box) }))
     .sort((a, b) => a.originX - b.originX);
+}
+
+let faceLandmarker: FaceLandmarker | null = null;
+// Shared by every eye check, so the files are never loaded twice at once.
+let faceLandmarkerLoading: Promise<FaceLandmarker> | null = null;
+
+/** An eye check that has not loaded after this long is skipped, and the photo goes ahead without it. */
+const EYE_CHECK_LOAD_TIME_LIMIT_MS = 20000;
+/** The face is looked at in a square of this many pixels a side, which is more than the model needs. */
+const EYE_CHECK_SIDE = 512;
+
+// Runs on the CPU, for the same reason as the face check.
+async function createFaceLandmarker() {
+  const vision = await FilesetResolver.forVisionTasks(
+    "/mediapipe/wasm"
+  );
+  faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
+    baseOptions: {
+      modelAssetPath: "/mediapipe/face_landmarker.task",
+      delegate: "CPU",
+    },
+    runningMode: "IMAGE",
+    numFaces: 1,
+    outputFaceBlendshapes: true,
+  });
+  return faceLandmarker;
+}
+
+async function initializeFaceLandmarker() {
+  if (faceLandmarker) return faceLandmarker;
+  // A failed load is forgotten, so the next call tries again.
+  faceLandmarkerLoading ??= createFaceLandmarker().finally(() => {
+    faceLandmarkerLoading = null;
+  });
+  return faceLandmarkerLoading;
+}
+
+/**
+ * Whether the eyes of one face look closed. Only that face is looked at, with room around it, so other people in
+ * the photo do not count. It loads its own files (about 3.8 MB) the first time, so it is called only once the
+ * child's face is known, never on page load. Never throws: closed eyes only bring a warning, so whenever the check
+ * cannot tell (it loads too slowly or not at all, or finds no face) it says the eyes are open.
+ */
+export async function eyesLookClosed(image: HTMLImageElement | HTMLCanvasElement, face: FaceBox): Promise<boolean> {
+  const canvas = document.createElement("canvas");
+  try {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const tooSlow = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("The eye check took too long to load")), EYE_CHECK_LOAD_TIME_LIMIT_MS);
+    });
+    const landmarker = await Promise.race([initializeFaceLandmarker(), tooSlow]).finally(() => clearTimeout(timer));
+
+    // A square twice the size of the face, around its middle, so the model finds the whole face. The part of the
+    // square outside the photo is left plain grey, and only the part inside it is drawn.
+    const side = Math.max(face.width, face.height) * 2;
+    const left = face.originX + face.width / 2 - side / 2;
+    const top = face.originY + face.height / 2 - side / 2;
+    const x = Math.max(0, left);
+    const y = Math.max(0, top);
+    const width = Math.min(image.width, left + side) - x;
+    const height = Math.min(image.height, top + side) - y;
+    if (width <= 0 || height <= 0) return false;
+    canvas.width = canvas.height = EYE_CHECK_SIDE;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return false;
+    const scale = EYE_CHECK_SIDE / side;
+    ctx.fillStyle = "#808080";
+    ctx.fillRect(0, 0, EYE_CHECK_SIDE, EYE_CHECK_SIDE);
+    ctx.drawImage(image, x, y, width, height, (x - left) * scale, (y - top) * scale, width * scale, height * scale);
+
+    const scores = landmarker.detect(canvas).faceBlendshapes[0]?.categories ?? [];
+    const blink = (name: string) => scores.find((c) => c.categoryName === name)?.score ?? 0;
+    return blinkScoresLookClosed(blink("eyeBlinkLeft"), blink("eyeBlinkRight"));
+  } catch {
+    return false;
+  } finally {
+    // Frees the copy's memory at once, which phones are short of.
+    canvas.width = canvas.height = 0;
+  }
 }

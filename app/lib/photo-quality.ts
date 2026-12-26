@@ -43,3 +43,15 @@ export function judgeFace(score: number, sharpness: number): FaceQuality {
   if (sharpness < SHARP_FACE_MIN) return "blurry";
   return "fine";
 }
+
+/**
+ * From this blink score up, on both eyes, the eyes are taken as closed and the customer is warned. Not yet measured
+ * on our own photos: it is set well above the middle of the scale, because a big smile or a look downwards also
+ * raises the scores part of the way, and a child with open eyes should not be told otherwise.
+ */
+export const CLOSED_EYES_MIN = 0.6;
+
+/** Whether both eyes look closed, from the model's blink score for each eye (0 is open, 1 is closed). */
+export function blinkScoresLookClosed(leftBlink: number, rightBlink: number): boolean {
+  return leftBlink >= CLOSED_EYES_MIN && rightBlink >= CLOSED_EYES_MIN;
+}
